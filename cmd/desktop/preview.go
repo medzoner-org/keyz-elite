@@ -16,8 +16,8 @@ import (
 
 const (
 	previewOptIn       = "KEYZ_DESKTOP_PREVIEW"
-	previewBudget      = 15 * time.Second
-	cancelReadBudget   = 3 * time.Second
+	previewBudget      = 15*time.Second + engine.RetryBudget
+	cancelReadBudget   = 3*time.Second + engine.RetryBudget
 	recoveryBackupName = statedir.RecoveryBackupName
 )
 

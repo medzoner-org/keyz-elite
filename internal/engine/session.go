@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"syscall"
 	"time"
 
 	"keyz-elite-400/internal/keyz"
@@ -24,8 +25,16 @@ var (
 const (
 	readDelay    = 30 * time.Millisecond
 	writeDelay   = 100 * time.Millisecond
-	verifyBudget = 2 * time.Second
+	verifyBudget = 2*time.Second + RetryBudget
+
+	// readAttempts bounds how often one query is sent. Only queries are repeated.
+	readAttempts = 3
+	retryDelay   = 100 * time.Millisecond
 )
+
+// RetryBudget is what a deadline must add to survive two transfers which time
+// out: Linux reports each one after five seconds and cannot be interrupted.
+const RetryBudget = 10 * time.Second
 
 func Identify(ctx context.Context, device Transport) error {
 	reply, err := exchange(ctx, device, keyz.IdentityQuery())
@@ -152,11 +161,26 @@ func read(ctx context.Context, device Transport) (keyz.Profile, error) {
 	return keyz.ParseProfile(reply)
 }
 
-func exchange(ctx context.Context, device Transport, request keyz.Report) ([]byte, error) {
+// exchange sends a query again when the USB transfer times out, as can happen
+// behind a hub. It must never carry a write: a timeout does not prove that the
+// keyboard ignored it.
+func exchange(ctx context.Context, device Transport, query keyz.Report) ([]byte, error) {
+	for attempt := 1; ; attempt++ {
+		reply, err := exchangeOnce(ctx, device, query)
+		if !errors.Is(err, syscall.ETIMEDOUT) || attempt == readAttempts {
+			return reply, err
+		}
+		if waitErr := wait(ctx, time.Duration(attempt)*retryDelay); waitErr != nil {
+			return nil, errors.Join(err, waitErr)
+		}
+	}
+}
+
+func exchangeOnce(ctx context.Context, device Transport, query keyz.Report) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if err := device.Send(ctx, request); err != nil {
+	if err := device.Send(ctx, query); err != nil {
 		return nil, err
 	}
 	if err := wait(ctx, readDelay); err != nil {

@@ -25,7 +25,7 @@ const (
 	gamesFileName = "games.json"
 	gamesService  = "keyz-games.service"
 	// Stopping the service can wait for the keyboard, see its unit file.
-	serviceBudget = 45 * time.Second
+	serviceBudget = 115 * time.Second
 	// serviceSettle lets a service which fails at once report it.
 	serviceSettle = 500 * time.Millisecond
 )

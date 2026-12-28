@@ -28,12 +28,12 @@ const usage = "Usage: keyz discover | diagnose | identify | status | receiver-st
 	"preview NAME BACKUP | preview-speed TIER BACKUP | preview-colorful on|off BACKUP\n" + profileUsage + "\n" + inputPlanUsage + "\n" + macroUsage + "\n" + keysUsage + "\n" + gamesUsage + "\nUsage: keyz version"
 
 const (
-	ioBudget = 5 * time.Second
+	ioBudget = 5*time.Second + engine.RetryBudget
 	// keysBudget covers slow flash writes and their verification.
-	keysBudget = 10 * time.Second
+	keysBudget = 10*time.Second + engine.RetryBudget
 	// previewBudget covers the five second preview plus reads, write and
 	// restoration, which run under the same context.
-	previewBudget = 15 * time.Second
+	previewBudget = 15*time.Second + engine.RetryBudget
 	// Receiver status allows 2s for identification then 5s per profile.
 	receiverBudget = 15 * time.Second
 	// The diagnosis makes twelve reads of at most 5s, with short pauses. This

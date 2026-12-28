@@ -21,7 +21,7 @@ import (
 
 const (
 	pollInterval = 3 * time.Second
-	deviceBudget = 10 * time.Second
+	deviceBudget = 10*time.Second + engine.RetryBudget
 	// maxRestoreWrites bounds the writes when the keyboard never confirms one.
 	maxRestoreWrites = 3
 

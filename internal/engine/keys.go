@@ -11,8 +11,8 @@ import (
 
 const (
 	keysWriteDelay = 300 * time.Millisecond
-	keysSendBudget = 2 * time.Second // One write, even after a cancellation.
-	keysReadBudget = 4 * time.Second // Readback after a rollback.
+	keysSendBudget = 2 * time.Second             // One write, even after a cancellation.
+	keysReadBudget = 4*time.Second + RetryBudget // Readback after a rollback.
 )
 
 // Any other error of ApplyKeys means that nothing was written.

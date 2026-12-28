@@ -15,7 +15,7 @@ import (
 	"keyz-elite-400/internal/receiver"
 )
 
-const keyboardReadBudget = 3 * time.Second
+const keyboardReadBudget = 3*time.Second + engine.RetryBudget
 
 // Keyboard publishes status and guarded lighting operations to Wails.
 // Reports and backup paths are never accepted from the webview.
