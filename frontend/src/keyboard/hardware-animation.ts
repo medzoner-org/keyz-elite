@@ -1,4 +1,4 @@
-import { msg, t } from "../i18n.svelte";
+import { msg } from "../i18n.svelte";
 
 // Aperçus d'animation Neon Stream (vitesse 1-5 et multicolore) : lecture de
 // l'éligibilité via le binding Wails, en lecture seule. Aucun octet brut, aucun
@@ -103,7 +103,7 @@ export async function probeAnimation(
   try {
     const settings = parseAnimationSettings(await bindings.read());
     if (!settings.allowed) {
-      return { phase: "refuse", message: t(ANIMATION_REFUSED) };
+      return { phase: "refuse", message: ANIMATION_REFUSED };
     }
     return {
       phase: "autorise",

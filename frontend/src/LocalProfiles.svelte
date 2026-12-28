@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from "./i18n.svelte";
+  import { msg, t } from "./i18n.svelte";
   import { onMount } from "svelte";
   import type { Settings } from "./keyboard/engine";
   import {
@@ -26,8 +26,8 @@
   let confirmingDelete = $state(false);
   let busy = $state(false);
   let binding = $state<ReturnType<typeof wailsProfiles>>(null);
-  let message = $state(
-    t("Local profiles require the desktop app. Simulation stays available."),
+  let message = $state<string>(
+    msg("Local profiles require the desktop app. Simulation stays available."),
   );
   const selected = $derived(profiles.find(({ id }) => id === selectedID));
   const named = $derived(name.length > 0);
@@ -74,8 +74,8 @@
       profiles = parseProfiles(await api.List());
       select(profiles.find(({ id }) => id === selectedID));
       return profiles.length === 0
-        ? t("No local profiles yet.")
-        : t("Local profiles are ready.");
+        ? msg("No local profiles yet.")
+        : msg("Local profiles are ready.");
     });
   }
 
@@ -358,6 +358,6 @@
     role="status"
     aria-label={t("Local profile feedback")}
   >
-    {message}
+    {t(message)}
   </p>
 </section>

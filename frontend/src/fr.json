@@ -62,9 +62,9 @@
   "Cancel hardware preview": "Annuler l’aperçu sur le clavier",
   "Hardware preview": "Aperçu sur le clavier",
   "Hardware preview feedback": "Résultat de l’aperçu sur le clavier",
-  "Neon Stream animation preview": "Aperçu de l’animation Neon Stream",
+  "Neon Stream animation preview": "Aperçu de l’animation Flux néon",
   "and": "et",
-  ": five seconds on the connected keyboard while Neon Stream is active, then the original profile comes back. No permanent setting.": " : cinq secondes sur le clavier branché quand Neon Stream est actif, puis retour au profil d’origine. Aucun réglage permanent.",
+  ": five seconds on the connected keyboard while Neon Stream is active, then the original profile comes back. No permanent setting.": " : cinq secondes sur le clavier branché quand Flux néon est actif, puis retour au profil d’origine. Aucun réglage permanent.",
   "Speed tier": "Palier de vitesse",
   "Multicolor": "Multicolore",
   "Preview the speed tier": "Aperçu du palier de vitesse",
@@ -370,7 +370,7 @@
   "Nothing to undo.": "Rien à annuler.",
   "Change cancelled, previous state restored.": "Changement annulé, état précédent restauré.",
   "Preview finished, previous setting restored.": "Aperçu terminé, réglage précédent restauré.",
-  "Animation preview refused: the active effect is not Neon Stream or the animation byte is not recognized.": "Aperçu de l’animation refusé : l’effet actif n’est pas Neon Stream ou l’octet d’animation n’est pas reconnu.",
+  "Animation preview refused: the active effect is not Neon Stream or the animation byte is not recognized.": "Aperçu de l’animation refusé : l’effet actif n’est pas Flux néon ou l’octet d’animation n’est pas reconnu.",
   "speed tier {0}": "palier de vitesse {0}",
   "multicolor on": "multicolore activé",
   "multicolor off": "multicolore désactivé",
@@ -409,5 +409,6 @@
   "Sine wave": "Onde sinusoïdale",
   "Windmill": "Moulin à vent",
   "Waterfall": "Cascade",
-  "Blossoming": "Floraison"
+  "Blossoming": "Floraison",
+  "unexpected games": "réponse inattendue pour les jeux"
 }

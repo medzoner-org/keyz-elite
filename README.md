@@ -142,8 +142,8 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
 - The desktop **Audio-reactive RGB demo** animates three simulated lighting
   zones with a short synthetic signal. It does not use a microphone, system
   audio, or the keyboard.
-- The CLI supports six brightness levels and 15 ordinary effects. Only a
-  subset has been verified on hardware. Five-second speed and multicolor
+- The CLI supports six brightness levels and 15 ordinary effects, all
+  tried on one keyboard. Five-second speed and multicolor
   previews have been verified through the CLI on wired Neon Stream only.
   Some effects flash rapidly.
 - `keyz power` shows the raw sleep value and the debounce level. `keyz debounce`

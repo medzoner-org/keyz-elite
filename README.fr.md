@@ -16,8 +16,9 @@ Autres vues : [réglages](docs/screenshots/settings.png),
 [couleurs par touche](docs/screenshots/per-key.png) et
 [macros](docs/screenshots/macros.png).
 
-L’application et la CLI sont en anglais. Les noms d’écrans et de boutons sont donc
-cités en anglais ici.
+L’application suit la langue du système, en français ou en anglais ; **Réglages >
+Langue** permet d’en changer. La CLI et les détails techniques des erreurs restent en
+anglais.
 
 ## Installer sur Ubuntu 24.04
 
@@ -121,7 +122,7 @@ l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/rece
   Il est donc désactivé, sauf si l’application est lancée avec
   `KEYZ_DESKTOP_APPLY=1`. Les réglages simulés ne changent jamais le clavier.
 - `KEYZ_DESKTOP_PREVIEW=1` autorise des aperçus de cinq secondes, y compris la vitesse
-  et le multicolore si le clavier est déjà en Neon Stream avec des réglages reconnus.
+  et le multicolore si le clavier est déjà en Flux néon (`neon-stream`) avec des réglages reconnus.
 - **Démo RGB réactive au son** est une simulation : ni micro, ni son du système, ni
   clavier.
 - 15 effets et six luminosités sont pris en charge. Les 15 effets ont été essayés sur un
@@ -231,7 +232,7 @@ Un [profil local](docs/protocol/local-profile.md) n’est pas une sauvegarde du 
 `restore` le refuse. La CLI peut garder un
 [historique de profils](docs/protocol/local-history.md). L’[import DCT
 expérimental](docs/protocol/dct-import.md), `keyz profile import-dct NOM PROFIL_DCT`, ne
-convertit que l’effet **Respire** sélectionné. `input-plan` décrit seulement un plan :
+convertit que l’effet **Respire** du logiciel Windows (`breathe`, **Respiration** dans KEYZ). `input-plan` décrit seulement un plan :
 il ne lit aucune frappe, n’injecte rien et ne modifie pas le système.
 
 ## Compiler

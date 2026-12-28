@@ -20,7 +20,7 @@
   let frame = $state<number | null>(null);
   const levels = $derived(frame === null ? null : frames[frame]);
   let timer: ReturnType<typeof setInterval> | undefined;
-  let feedback = $state(t("Ready."));
+  let feedback = $state<string>(msg("Ready."));
 
   function clearTimer(): void {
     clearInterval(timer);
@@ -96,5 +96,5 @@
       {t("Stop sample")}
     </button>
   </div>
-  <p role="status" class="mt-3 text-sm text-zinc-200">{feedback}</p>
+  <p role="status" class="mt-3 text-sm text-zinc-200">{t(feedback)}</p>
 </section>

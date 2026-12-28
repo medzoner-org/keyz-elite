@@ -1,4 +1,4 @@
-import { t } from "../i18n.svelte";
+import { msg, t } from "../i18n.svelte";
 
 // Petit moteur de simulation : il reproduit les cas d'utilisation de la CLI
 // (luminosité, effet, aperçu, application, annulation) sans matériel, sans
@@ -78,7 +78,9 @@ export class FakeEngine {
   #device: Settings = { level: 80, effect: "static" };
   #draft: Settings = { level: 80, effect: "static" };
   #snapshot: Settings | null = null;
-  #message: string = t("Offline simulation: nothing is sent to the keyboard.");
+  #message: string = msg(
+    "Offline simulation: nothing is sent to the keyboard.",
+  );
 
   constructor(scheduler: Scheduler = timeoutScheduler) {
     this.#scheduler = scheduler;

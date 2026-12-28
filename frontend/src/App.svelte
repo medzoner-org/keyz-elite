@@ -542,7 +542,7 @@
             aria-live="polite"
             aria-label={t("Simulation feedback")}
           >
-            {view.message}
+            {t(view.message)}
           </p>
         </section>
 
@@ -625,7 +625,7 @@
             aria-live="polite"
             aria-label={t("Hardware preview feedback")}
           >
-            {previewState.message}
+            {t(previewState.message)}
           </p>
         </section>
 
@@ -742,7 +742,7 @@
                 <p class="mt-4 text-sm text-amber-100">
                   {t(
                     "Animation previews need the hardware preview opt-in: {0}",
-                    previewState.message,
+                    t(previewState.message),
                   )}
                 </p>
               {/if}
@@ -753,7 +753,7 @@
                 aria-live="polite"
                 aria-label={t("Animation preview feedback")}
               >
-                {animationState.message}
+                {t(animationState.message)}
               </p>
             {:else if animationState.phase === "lecture"}
               <p class="mt-4 text-sm text-zinc-400">

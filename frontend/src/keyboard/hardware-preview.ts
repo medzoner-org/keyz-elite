@@ -148,7 +148,7 @@ const bound = (message: string): string =>
 export class HardwarePreview {
   readonly #manual: boolean;
   readonly #gateway: PreviewGateway | null;
-  #state: PreviewState = unavailable("binding", t(BINDING_MISSING));
+  #state: PreviewState = unavailable("binding", BINDING_MISSING);
   #running: Promise<PreviewState> | null = null;
   #cancelling = false;
 
@@ -165,12 +165,12 @@ export class HardwarePreview {
   async init(): Promise<PreviewState> {
     const gateway = this.#current();
     if (!gateway) {
-      this.#state = unavailable("binding", t(BINDING_MISSING));
+      this.#state = unavailable("binding", BINDING_MISSING);
       return this.#state;
     }
     try {
       if (!parseCanPreview(await gateway.canPreview())) {
-        this.#state = unavailable("optin", t(OPT_IN_ABSENT));
+        this.#state = unavailable("optin", OPT_IN_ABSENT);
         return this.#state;
       }
     } catch (error) {
@@ -182,7 +182,9 @@ export class HardwarePreview {
     }
     this.#state = {
       phase: "inactif",
-      message: t("Hardware preview available: opt-in confirmed by CanPreview."),
+      message: msg(
+        "Hardware preview available: opt-in confirmed by CanPreview.",
+      ),
     };
     return this.#state;
   }
@@ -225,7 +227,7 @@ export class HardwarePreview {
     if (this.#running) return this.#running;
     const gateway = this.#current();
     if (!gateway) {
-      this.#state = unavailable("binding", t(BINDING_MISSING));
+      this.#state = unavailable("binding", BINDING_MISSING);
       return Promise.resolve(this.#state);
     }
     const target = this.#state.target;

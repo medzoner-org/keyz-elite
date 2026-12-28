@@ -37,7 +37,7 @@ export interface SteamGamesBinding {
 }
 
 function fail(): never {
-  throw new Error("unexpected games");
+  throw new Error(t("unexpected games"));
 }
 
 function parseService(value: unknown): Service {
