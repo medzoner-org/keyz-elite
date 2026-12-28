@@ -64,7 +64,7 @@ func setRecoveryAside(dir string, now time.Time) error {
 	return releaseGame(dir, prefix+"-game.json", func() error {
 		for i, name := range statedir.RecoveryNames() {
 			aside := fmt.Sprintf("%s-%d.json", prefix, i)
-			err := renameNew(filepath.Join(dir, name), aside)
+			err := statedir.RenameNew(filepath.Join(dir, name), aside)
 			if err != nil && !errors.Is(err, os.ErrNotExist) {
 				return err
 			}

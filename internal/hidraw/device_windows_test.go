@@ -164,3 +164,9 @@ func TestArrivalDate(t *testing.T) {
 		t.Error("missing device accepted")
 	}
 }
+
+func TestConnectionIsEmptyWithoutArrivalDate(t *testing.T) {
+	if got := (&Device{path: `\\?\hid#missing`}).Connection(); got != "" {
+		t.Errorf("connection %q", got)
+	}
+}

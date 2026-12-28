@@ -1,6 +1,7 @@
 package hidraw
 
 import (
+	"errors"
 	"fmt"
 	"unsafe"
 
@@ -49,6 +50,9 @@ func arrivalDate(path string) (windows.Filetime, error) {
 		uintptr(unsafe.Pointer(&kind)), uintptr(unsafe.Pointer(&id)), uintptr(unsafe.Pointer(&size)), 0)); err != nil {
 		return date, fmt.Errorf("HID instance: %w", err)
 	}
+	if windows.DEVPROPTYPE(kind) != windows.DEVPROP_TYPE_STRING {
+		return date, errors.New("HID instance: unexpected type")
+	}
 	var node uint32
 	if err := configError(locateNode.Call(uintptr(unsafe.Pointer(&node)), uintptr(unsafe.Pointer(&id)), 0)); err != nil {
 		return date, fmt.Errorf("HID node: %w", err)
@@ -57,6 +61,9 @@ func arrivalDate(path string) (windows.Filetime, error) {
 	if err := configError(getNodeProperty.Call(uintptr(node), uintptr(unsafe.Pointer(&lastArrival)),
 		uintptr(unsafe.Pointer(&kind)), uintptr(unsafe.Pointer(&date)), uintptr(unsafe.Pointer(&size)), 0)); err != nil {
 		return date, fmt.Errorf("HID arrival: %w", err)
+	}
+	if windows.DEVPROPTYPE(kind) != windows.DEVPROP_TYPE_FILETIME || size != uint32(unsafe.Sizeof(date)) || date == (windows.Filetime{}) {
+		return date, errors.New("HID arrival: unexpected value")
 	}
 	return date, nil
 }

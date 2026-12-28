@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"golang.org/x/sys/unix"
 )
 
 // Path returns the directory without creating it.
@@ -50,4 +52,9 @@ func EnsureTree(dir string) error {
 	}
 	defer d.Close()
 	return d.Sync()
+}
+
+// RenameNew never replaces an existing file.
+func RenameNew(from, to string) error {
+	return unix.Renameat2(unix.AT_FDCWD, from, unix.AT_FDCWD, to, unix.RENAME_NOREPLACE)
 }

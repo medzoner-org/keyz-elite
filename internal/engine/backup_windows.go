@@ -1,9 +1,12 @@
 package engine
 
 import (
+	"fmt"
 	"os"
 
 	"golang.org/x/sys/windows"
+
+	"keyz-elite-400/internal/statedir"
 )
 
 // openBackup opens a link itself, which is then refused as not regular.
@@ -15,6 +18,10 @@ func openBackup(path string) (*os.File, error) {
 // access rights of its directory.
 func private(os.FileInfo) bool { return true }
 
-// syncDirectory does nothing: Windows cannot flush a directory. The file itself
-// was flushed before its publication.
-func syncDirectory(*os.File) error { return nil }
+// publishBackup moves the file: Windows cannot flush the directory of a link.
+func publishBackup(_ *os.File, temporary, path string) error {
+	if err := statedir.RenameNew(temporary, path); err != nil {
+		return fmt.Errorf("publishing the backup: %w", err)
+	}
+	return nil
+}

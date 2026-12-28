@@ -38,19 +38,15 @@ func SaveBackup(path string, profile keyz.Profile) (err error) {
 		return fmt.Errorf("creating the temporary file: %w", err)
 	}
 	defer func() {
-		err = errors.Join(err, os.Remove(f.Name()))
+		if removeErr := os.Remove(f.Name()); !errors.Is(removeErr, os.ErrNotExist) {
+			err = errors.Join(err, removeErr)
+		}
 	}()
 	if err := errors.Join(writeBackup(f, profile), f.Close()); err != nil {
 		return err
 	}
 	// Publish only a complete file and do not replace any existing path.
-	if err := os.Link(f.Name(), path); err != nil {
-		return fmt.Errorf("publishing the backup: %w", err)
-	}
-	if err := syncDirectory(dir); err != nil {
-		return fmt.Errorf("backup persistence not confirmed: %w", err)
-	}
-	return nil
+	return publishBackup(dir, f.Name(), path)
 }
 
 func writeBackup(f *os.File, profile keyz.Profile) error {
