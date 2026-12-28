@@ -455,8 +455,7 @@ Essai filaire du 28 décembre 2026, depuis l’application `0.8.0` : l’utilisa
 essayé `flash-away`, `raindrops`, `ripples`, `stars`, `shadow`, `snake`, `reaction`,
 `windmill`, `waterfall` et `blossoming`, et n’a signalé aucun défaut d’affichage.
 Avec `static`, `breathe`, `rainbow`, `neon-stream` et `sine-wave`, déjà vus, les 15
-effets pris en charge ont été essayés. Leur conservation après débranchement n’a
-pas été vérifiée.
+effets pris en charge ont été essayés.
 
 Derrière un hub USB, 3 lectures sur 9 ont échoué avec `SET_FEATURE: connection timed
 out`. Branché directement sur le PC, le même clavier a répondu à 9 lectures sur 9. Le

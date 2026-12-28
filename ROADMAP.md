@@ -24,7 +24,7 @@ figurent pas.
 | Sujet | État | Reste à faire |
 | --- | --- | --- |
 | Éclairage par jeu | [Validé avec deux jeux](docs/games.md#hardware-trial) sous Proton, Steam en Flatpak | Essayer sur le clavier un jeu natif, un réglage de luminosité, une reprise après incident et un changement pendant la partie. |
-| Effets | [Les 15 effets essayés](docs/retro-engineering.md#essai-des-effets-et-du-hub-usb) sur le clavier | Vérifier leur conservation après débranchement. |
+| Effets | [Les 15 effets essayés](docs/retro-engineering.md#essai-des-effets-et-du-hub-usb) sur le clavier ; `static` conservé après débranchement du câble | Vérifier la conservation après une coupure complète, batterie comprise. |
 | Macros du bureau | Envoi validé par la CLI, simulé depuis le bureau | Envoyer une macro depuis le bureau sur le clavier. |
 | Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
