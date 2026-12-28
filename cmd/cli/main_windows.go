@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"slices"
+	"time"
 
 	"keyz-elite-400/internal/buildinfo"
 	"keyz-elite-400/internal/hidpolicy"
@@ -17,6 +18,10 @@ import (
 const usage = "Usage: keyz version | discover | identify | status | animation | power | effects | backup PATH | " +
 	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP\n" +
 	"This Windows build is experimental."
+
+// budget leaves room for a slow write after retried reads: running out of time then
+// rolls the write back.
+const budget = 30 * time.Second
 
 // commands are the ones tried on Windows.
 var commands = []string{
@@ -29,7 +34,7 @@ func main() { os.Exit(execute()) }
 func execute() int {
 	ctx, stop := untilStopped(context.Background())
 	defer stop()
-	ctx, cancel := context.WithTimeout(ctx, ioBudget)
+	ctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 	if err := run(ctx, os.Args[1:], os.Stdout); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
