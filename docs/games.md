@@ -96,5 +96,9 @@ a Flatpak, Cyberpunk 2077 (Proton) switched the keyboard from `neon-stream` to
 Enhanced did the same with `rainbow`, through the user service. The service also
 started by itself after a reboot, at login.
 
-Native games, brightness settings, crash recovery and changes made during a game
-have only been tested with a simulated keyboard and simulated processes.
+On 28 December 2026, with version 0.8.0, Grand Theft Auto V Enhanced was set to a
+brightness instead of an effect. The user confirmed the result, and the service log
+shows the lighting applied, then restored, in three runs in a row.
+
+Native games, crash recovery and changes made during a game have only been tested
+with a simulated keyboard and simulated processes.
