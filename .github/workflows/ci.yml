@@ -74,6 +74,7 @@ jobs:
           reported="$("$staging/usr/bin/keyz" version)"
           test "$reported" = "keyz $version (${commit:0:12})"
           test -f "$staging/usr/share/applications/keyz-elite-400.desktop"
+          test -f "$staging/usr/share/icons/hicolor/scalable/apps/keyz-elite-400.svg"
           KEYZ_HID_MODE=off "$staging/usr/bin/keyz" diagnose |
             jq -e '.hid == "disabled"'
           appdir="$(sh packaging/build-appimage.sh --stage-only "$version" "$staging")"

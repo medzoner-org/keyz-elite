@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>KEYZ Elite 400</title>
+  <defs>
+    <linearGradient id="glow" x1="8" x2="120" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff3d71"/>
+      <stop offset=".35" stop-color="#fdc60a"/>
+      <stop offset=".65" stop-color="#2ee6a8"/>
+      <stop offset="1" stop-color="#4d8dff"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#glow)"/>
+  <rect x="13" y="13" width="102" height="102" rx="22" fill="#18181b"/>
+  <rect x="25" y="20" width="78" height="76" rx="15" fill="#3f3f46"/>
+  <path d="M48 37v42M80 37 52 59l28 20" fill="none" stroke="#fafafa" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 106h54" stroke="url(#glow)" stroke-width="6" stroke-linecap="round"/>
+</svg>

@@ -6,3 +6,5 @@ Exec=keyz-desktop
 TryExec=keyz-desktop
 Terminal=false
 Categories=Settings;HardwareSettings;
+Icon=keyz-elite-400
+StartupWMClass=Keyz-desktop

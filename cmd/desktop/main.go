@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	_ "embed"
 	"log"
 	"os"
 	"os/signal"
@@ -10,10 +11,17 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/linux"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
 	"keyz-elite-400/frontend"
 )
+
+// icon is a rendering of packaging/keyz-elite-400.svg, for desktops which show the
+// icon of the window rather than the one of the launcher.
+//
+//go:embed icon.png
+var icon []byte
 
 func main() {
 	if err := runDesktop(); err != nil {
@@ -30,11 +38,13 @@ func runDesktop() error {
 	games := newGames()
 	profiles := &LocalProfiles{library: desktopProfileLibrary}
 	return wails.Run(&options.App{
-		Title:       "KEYZ Elite 400",
-		Width:       1200,
-		Height:      760,
-		MinWidth:    480,
-		MinHeight:   420,
+		Title:     "KEYZ Elite 400",
+		Width:     1200,
+		Height:    760,
+		MinWidth:  480,
+		MinHeight: 420,
+		// The policy is the Wails default, which any other option here would replace.
+		Linux:       &linux.Options{Icon: icon, WebviewGpuPolicy: linux.WebviewGpuPolicyNever},
 		AssetServer: &assetserver.Options{Assets: frontend.Assets},
 		Bind:        bindings(keyboard, profiles, games),
 		OnStartup: func(ctx context.Context) {

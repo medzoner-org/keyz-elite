@@ -121,18 +121,10 @@ chmod 755 -- "$stage/AppRun"
 
 desktop="$stage/keyz-elite-400.desktop"
 cat "$repo/packaging/keyz-elite-400.desktop" > "$desktop"
-printf 'Icon=keyz-elite-400\n' >> "$desktop"
 chmod 644 -- "$desktop"
 install -m 644 -- "$desktop" "$stage/usr/share/applications/"
 install -m 644 -- "$repo/LICENSE" "$repo/README.md" "$stage/usr/share/doc/keyz-elite-400/"
-cat > "$stage/keyz-elite-400.svg" <<'EOF'
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect x="8" y="30" width="112" height="68" rx="12" fill="#18181b"/>
-  <path d="M25 51h8m12 0h8m12 0h8m12 0h18M25 64h8m12 0h8m12 0h8m12 0h18m-78 13h8m12 0h48m10 0h0"
-        fill="none" stroke="#67e8f9" stroke-width="5" stroke-linecap="round"/>
-</svg>
-EOF
-chmod 644 -- "$stage/keyz-elite-400.svg"
+install -m 644 -- "$repo/packaging/keyz-elite-400.svg" "$stage/"
 ln -s -- keyz-elite-400.svg "$stage/.DirIcon"
 
 if [ "$mode" = --stage-only ]; then

@@ -30,7 +30,7 @@ reject() {
 cd -- "$tmp"
 mkdir bin packaging cmd frontend internal 'output dir'
 cp -- "$repo/Makefile" "$repo/LICENSE" "$repo/README.md" .
-cp -- "$repo/packaging/"build-appimage.sh "$repo/packaging/"keyz-elite-400.desktop packaging/
+cp -- "$repo/packaging/"build-appimage.sh "$repo/packaging/"keyz-elite-400.desktop "$repo/packaging/"keyz-elite-400.svg packaging/
 printf '%s\n' 'int main(void) { return 0; }' | cc -x c - -o bin/keyz
 printf '%s\n' 'int main(void) { return 42; }' | cc -x c - -o bin/keyz-desktop
 cp -- bin/keyz fixture-elf
