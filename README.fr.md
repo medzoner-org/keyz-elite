@@ -28,7 +28,7 @@ lancer dans le dossier de téléchargement :
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.9.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.10.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```

@@ -1,6 +1,6 @@
 # KEYZ Elite 400 — feuille de route
 
-État au 28 décembre 2026, avec la `v0.9.0`. Les essais matériels cités portent
+État au 28 décembre 2026, avec la `v0.10.0`. Les essais matériels cités portent
 sur **un seul clavier filaire**.
 
 ## Livré
@@ -14,6 +14,7 @@ sur **un seul clavier filaire**.
 | `0.7.0` | Effets et luminosité sans option de lancement, bouton **Keep the current lighting**. |
 | `0.8.0` | Dépôt public. Prototype Python retiré ([ADR 0002](docs/adr/0002-migration.md)), import DCT porté dans `keyz profile import-dct`. |
 | `0.9.0` | **Rupture :** `keyz sleep` retirée. Relecture automatique après un délai USB dépassé, README français réécrit, les 15 effets essayés sur le clavier. |
+| `0.10.0` | Application de bureau en français et en anglais, icône du lanceur et de la fenêtre. |
 
 Détail dans les
 [notes de version](https://github.com/medzoner-org/keyz-elite/releases).
@@ -30,6 +31,7 @@ figurent pas.
 | Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
+| Windows | Étudié, rien de disponible | Lire d’abord le clavier, sans écriture, depuis une machine virtuelle. Rien ne sera publié sans essai sous Windows. |
 
 La `1.0.0` demande que les parcours publics soient documentés et validés sur le
 clavier, procédure de récupération comprise.
