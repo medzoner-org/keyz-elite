@@ -2,206 +2,60 @@
 
 [English](README.md)
 
-La CLI Go et l’application de bureau permettent de diagnostiquer le clavier
-filaire, régler la luminosité et sélectionner 15 effets RGB. L’envoi des
-couleurs par touche reste volontaire. Le remappage et les macros exécutés par le clavier
-passent par la commande expérimentale [`keyz keys`](docs/protocol/keys.md).
+Configurateur Linux non officiel pour le clavier The G-Lab KEYZ Elite 400
+**filaire**. Il comprend une application de bureau et une CLI pour lire l’éclairage
+du clavier, le modifier et prévisualiser un effet. Le projet est indépendant de
+The G-Lab et ne distribue ni son pilote ni ses ressources. Le dongle est seulement
+lu, à titre expérimental, avec `receiver-status` ; toute configuration demande le
+câble. Le Bluetooth et les autres modèles ne sont pas pris en charge.
 
-Les observations matérielles, la méthode de rétrodéveloppement et les
-prochaines étapes sont dans [docs/retro-engineering.md](docs/retro-engineering.md).
-Le projet est indépendant de The G‑Lab ; il ne distribue ni le pilote officiel
-ni ses ressources.
-
-## Licence
-
-Le code et la documentation de ce dépôt sont sous licence
-[Apache 2.0](LICENSE). Cette licence ne s'applique pas au logiciel
-ni aux ressources de The G‑Lab.
-
-## Application desktop — phase 3 en cours
-
-![Menu d’éclairage du desktop avec le clavier AZERTY simulé](docs/screenshots/lighting.png)
+![Menu d’éclairage de l’application avec le clavier AZERTY simulé](docs/screenshots/lighting.png)
 
 Autres vues : [réglages](docs/screenshots/settings.png),
 [touches](docs/screenshots/keys.png),
 [couleurs par touche](docs/screenshots/per-key.png) et
 [macros](docs/screenshots/macros.png).
 
-La fenêtre Go/Wails embarque Svelte 5, TypeScript et Tailwind CSS. Le
-clavier AZERTY et les réglages restent simulés. Le bouton **Lire l’état**
-lit, à la demande dans Wails, l’effet et la luminosité du clavier filaire
-sans les modifier. L’application permanente est expérimentale et
-désactivée par défaut.
+L’application et la CLI sont en anglais. Les noms d’écrans et de boutons sont donc
+cités en anglais ici.
 
-Sur Ubuntu, prérequis : `build-essential`, `pkg-config`, `libgtk-3-dev`
-et `libwebkit2gtk-4.1-dev`. Les versions de Go et Node sont
-dans `mise.toml`. Utiliser un terminal où ces versions sont actives
-(`mise install` puis `mise exec -- make …` si nécessaire).
+## Installer sur Ubuntu 24.04
 
-```sh
-make deps        # modules Go et installation npm depuis le verrou
-make check       # frontend, contrôles, tests et compilation Linux
-./bin/keyz-desktop
-```
-
-Lancer sans `sudo`. `make build` recompile sans lancer les tests ;
-`make fmt` formate Go et le frontend. Pour travailler sur l'UI seule :
-`npm --prefix frontend run dev`. La compilation Go embarque `frontend/dist`
-produit par `make ui` ; passer par Make sur un dépôt fraîchement cloné.
-La CLI Wails globale n'est pas nécessaire.
-
-Les parcours navigateur se testent sans USB ni Wails :
-
-```sh
-(cd frontend && npm exec -- playwright install chromium --only-shell)
-make e2e
-```
-
-Le navigateur utilise une compilation isolée et un pont Wails simulé.
-La CI exécute ces tests en plus de `make check`.
-
-### Paquet Debian de développement
-
-Sur Linux avec `dpkg-deb` et les prérequis de compilation déjà présents :
-
-```sh
-make deb VERSION=0.3.0~dev1
-dpkg-deb --info bin/keyz-elite-400_0.3.0~dev1_amd64.deb
-```
-
-Le paquet local ne modifie pas les droits HID, n’active pas de service
-et n’active aucune règle udev. Adapter le suffixe à `arm64` le cas échéant. Ce build de
-développement n’est pas une publication ; AppImage et validation
-d’installation restent distinctes.
-
-`make appdir VERSION=0.3.0~dev1` prépare localement le répertoire
-de distribution AppImage. L’[assemblage expérimental](docs/appimage.md)
-demande un runtime type 2 vérifié fourni séparément ; le bureau dépend
-toujours de GTK 3 et WebKitGTK 4.1 sur la machine cible.
-
-### Versions Linux
-
-Les tags `vX.Y.Z` et `vX.Y.Z-rc.N` déclenchent un build Linux `amd64`. La CI
-installe le `.deb` sur Ubuntu 24.04 sans USB, démarre la CLI et le bureau
-en mode `off`, puis désinstalle le paquet. Le `.deb` et `SHA256SUMS`
-sont les seuls fichiers distribuables par ce parcours ; aucun AppImage
-ni support sur d’autres distributions n’est garanti.
-
-Après avoir téléchargé les deux fichiers depuis la même version :
+Télécharger le `.deb` `amd64` et `SHA256SUMS` depuis la même
+[version GitHub](https://github.com/medzoner-org/keyz-elite/releases), puis
+lancer dans le dossier de téléchargement :
 
 ```sh
 sha256sum -c SHA256SUMS
 sudo apt install ./keyz-elite-400_0.8.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
-# Désinstallation : sudo apt remove keyz-elite-400
+KEYZ_HID_MODE=off keyz-desktop
 ```
 
-Le paquet n’active aucune règle udev ni service et ne donne aucun accès au
-clavier. Le remappage et les macros enregistrés dans le clavier filaire sont
-expérimentaux et demandent une confirmation : voir [`keyz keys`](docs/protocol/keys.md).
+Le paquet n’active ni service ni règle udev et ne donne aucun accès au clavier ; une
+[règle facultative](#accès-permanent-facultatif) est fournie. Pour désinstaller :
+`sudo apt remove keyz-elite-400`. Aucune AppImage n’est distribuée.
 
-### Éclairage par jeu Steam — expérimental
+## Brancher le clavier
 
-`keyz games watch FICHIER` applique un effet ou une luminosité pendant un jeu
-Steam, puis rétablit l’éclairage précédent. Confirmé sur le clavier
-filaire avec deux jeux : voir le [format et les limites](docs/games.md).
-Il se règle dans l’application, sous **Lighting > Steam games**.
-Un service facultatif peut le [lancer à l’ouverture de session](docs/games.md#start-with-your-session).
-
-### Aperçu matériel du bureau — expérimental, désactivé par défaut
-
-`KEYZ_DESKTOP_PREVIEW=1 ./bin/keyz-desktop` autorise uniquement un aperçu
-de l’effet sélectionné, pour cinq secondes. `KEYZ_HID_MODE=read-only`
-et `off` sont prioritaires. Certains effets peuvent clignoter.
-
-L’annulation demande la restauration et attend sa confirmation. Fermer
-la fenêtre pendant un aperçu demande aussi l’annulation sans fermer
-immédiatement la session ; attendre le résultat avant de fermer à nouveau.
-Un premier `Ctrl+C` ou `SIGTERM` suit le même principe. Ne pas débrancher
-le clavier ni arrêter le processus de force : un second signal ou un
-arrêt forcé peut interrompre la restauration, même avec la sauvegarde
-conservée.
-
-Si l’état initial ne peut pas être confirmé, le client conserve
-`keyz-elite-400/recovery-backup.json` dans `$XDG_STATE_HOME` (par défaut
-`~/.local/state`). Un nouvel aperçu est bloqué tant que cette sauvegarde
-existe. Après reconnexion, tenter `./bin/keyz restore CHEMIN` sur le même
-clavier ; n’archiver la sauvegarde qu’après confirmation. L’aperçu
-matériel du bureau a été confirmé côté utilisateur sur le clavier réel,
-avec relecture indépendante du profil d’origine. L’annulation et les
-échecs de restauration restent testés sur faux transport.
-
-### Application permanente du bureau — expérimentale
-
-**Hardware lighting** permet, après confirmation,
-d’appliquer un effet ou de régler la luminosité de l’effet actif, un réglage
-à la fois. On peut essayer plusieurs paliers de luminosité tant que la
-connexion et le profil vérifié n’ont pas changé. La restauration revient
-au profil d’avant le premier réglage. Le curseur de simulation ne modifie
-pas le clavier. Les coupe-circuits HID restent prioritaires.
-**Keep the current lighting** garde l’éclairage actuel et débloque les autres
-changements ; l’ancienne sauvegarde devient `previous-lighting-*.json`.
-La confirmation conserve l’effet sélectionné au moment de la demande.
-
-Démarrer avec `KEYZ_DESKTOP_APPLY=1` permet aussi d’envoyer le dessin **Per-key RGB draft** au clavier
-filaire. L’envoi remplace définitivement les couleurs par touche déjà
-enregistrées : elles ne peuvent être ni relues ni restaurées. L’annulation
-rétablit seulement le profil d’éclairage. Les 20 derniers dessins envoyés
-sont conservés localement et peuvent être renvoyés. L’envoi depuis
-le bureau a été confirmé sur le clavier réel. Lors d’un essai, le
-dessin était toujours affiché après débranchement et rebranchement du câble.
-
-La sauvegarde de récupération est conservée après application. Pour
-annuler avant de quitter, utiliser **Restaurer le profil d’origine** ;
-l’annulation refuse une reconnexion, une sauvegarde modifiée ou un
-profil courant différent du profil appliqué et du profil d’origine.
-Après fermeture ou perte de la session, utiliser la procédure
-`keyz restore` ci-dessus, puis archiver la sauvegarde vérifiée avant tout
-nouvel aperçu ou application. Le verrou HID est coopératif : fermer les
-autres clients avant toute écriture. Sur le clavier filaire testé,
-l’application de `static` n’a changé que l’octet d’effet et l’annulation
-a rétabli les 128 octets d’origine, vérifiés par la CLI en lecture seule.
-
-Voir la [feuille de route](ROADMAP.md), les décisions
-[d'architecture](docs/adr/0001-desktop.md) et de
-[migration](docs/adr/0002-migration.md), et le [contrat HID](docs/protocol/README.md).
-
-## CLI Go — phase 1 expérimentale
-
-Linux amd64 et arm64 ; la compilation ne nécessite ni Node ni les
-bibliothèques graphiques. Utiliser le clavier filaire et fermer les autres
-clients, y compris le logiciel Windows, avant les essais.
+Ne garder qu’un seul clavier compatible branché en USB et fermer les autres
+logiciels de configuration. Lancer `keyz discover` et vérifier le nœud
+affiché. Son numéro peut changer après un rebranchement.
 
 ```sh
-make cli
-./bin/keyz diagnose                      # diagnostic partageable, sans ouvrir de nœud
-./bin/keyz discover                     # candidats sysfs, sans ouvrir de nœud
-./bin/keyz identify                     # confirme la signature du modèle
-./bin/keyz status                       # JSON : effet et luminosité en %
-./bin/keyz backup "$HOME/keyz-profile.go.json"
+# Remplacer N par le numéro hidraw confirmé. Ne pas lancer keyz en root.
+sudo setfacl -m "u:$(id -un):rw" /dev/hidrawN
+KEYZ_HID_MODE=read-only keyz status
+sudo setfacl -x "u:$(id -un)" /dev/hidrawN
 ```
-
-Le fichier de sauvegarde doit être un **nouveau chemin** dans un répertoire
-privé. Il est créé en mode `0600`, au format v1, et ne
-contient que le profil RGB. La signature vérifie le modèle, pas le numéro
-de série : ne réutiliser cette sauvegarde que sur le même clavier physique.
-La CLI Go refuse la sauvegarde d’un mode que `restore` ne prend pas en charge.
-
-`identify`, `status` et `backup` exigent la permission de lecture **et**
-d’écriture sur le nœud exact : le protocole envoie les requêtes de lecture
-via `SET_FEATURE` avant de recevoir les réponses, sans modifier les réglages.
-Si nécessaire, après `discover`, faire accorder temporairement ces droits par
-un administrateur (`sudo setfacl -m "u:$(id -un):rw" /dev/hidrawN`), puis les
-retirer (`sudo setfacl -x "u:$(id -un)" /dev/hidrawN`). Remplacer `N` par le
-numéro confirmé et ne pas réutiliser ce chemin après débranchement.
-Ne pas exécuter le client en root.
 
 Si Ctrl droite se comporte comme AltGr, vérifier l’interrupteur `WIN/IOS` du
 clavier : Linux attend la position `WIN`, `IOS` échange les modificateurs.
 
-**Accès permanent facultatif.** Les paquets de développement contiennent une
-règle udev inactive. Elle donne à l’utilisateur local actif l’accès à
-l’interface de configuration filaire, sans `sudo` :
+### Accès permanent facultatif
+
+Le paquet contient une règle udev inactive. Elle donne à l’utilisateur local actif
+l’accès à l’interface de configuration filaire, sans `sudo` :
 
 ```sh
 sudo install -m644 /usr/share/keyz-elite-400/70-keyz-elite-400.rules /etc/udev/rules.d/
@@ -209,128 +63,186 @@ sudo udevadm control --reload
 # Débrancher puis rebrancher le clavier.
 ```
 
-**Cet accès dépasse l’éclairage.** Tout programme de la session pourrait
-modifier les réglages, y compris les affectations de touches. L’interface
-déclare aussi les touches multimédias et un rapport clavier supplémentaire :
-certaines frappes pourraient être lisibles. Elle accepte peut-être aussi des
-commandes de mise à jour du firmware ; ce point n’a pas été testé.
+**Cet accès dépasse l’éclairage.** Tout programme de la session pourrait modifier
+les réglages, y compris les touches enregistrées. La même interface déclare aussi
+les touches multimédias et un rapport clavier supplémentaire : certaines frappes
+pourraient être lisibles. Elle accepte peut-être aussi des commandes de mise à jour
+du firmware ; ce point n’a pas été testé. En cas de doute, préférer l’accès
+temporaire.
 
-Pour révoquer l’accès : `sudo rm /etc/udev/rules.d/70-keyz-elite-400.rules`,
-`sudo udevadm control --reload`, puis rebrancher le clavier. Désinstaller le
-paquet ne supprime pas une règle copiée à la main.
-
-Les lectures de profil sont faites deux fois sous verrou exclusif. Ce verrou
-ne couvre que les clients qui le prennent. La commande expérimentale
-`./bin/keyz restore "$HOME/keyz-profile.go.json"` restaure le profil RGB à
-partir d’une sauvegarde privée du même clavier. Elle ne modifie rien si
-le profil est déjà identique ou si la différence ne se limite pas à la
-luminosité active ou à un seul changement d’effet pris en charge.
-Garder le clavier branché et la sauvegarde intacte jusqu’à confirmation
-de la relecture. En cas d’échec, ne pas répéter à l’aveugle : relire l’état
-après reconnexion et utiliser la sauvegarde d’origine.
-
-### Éclairage Go — phase 2 expérimentale
+Pour révoquer l’accès, retirer la règle, recharger, puis rebrancher le clavier :
 
 ```sh
-./bin/keyz effects
-./bin/keyz preview breathe "$HOME/keyz-profile.go.json"
-./bin/keyz brightness 60 "$HOME/keyz-profile.go.json"
-./bin/keyz restore "$HOME/keyz-profile.go.json"
+sudo rm /etc/udev/rules.d/70-keyz-elite-400.rules
+sudo udevadm control --reload
 ```
 
-`effects` fonctionne sans clavier. `brightness` accepte les paliers de
-0 à 100 % par pas de 20 ; `effect NOM SAUVEGARDE` laisse l’effet actif.
-Les 15 effets ordinaires sont pris en charge en simulation. Certains
-peuvent clignoter. L’aperçu dure cinq secondes et restaure le profil
-sauf si une modification concurrente empêche de le faire sans écraser un
-autre réglage. Après un changement permanent, reprendre une sauvegarde
-de l’état courant avant le changement suivant.
+Désinstaller le paquet ne supprime pas une règle copiée à la main.
 
-Le changement de luminosité et le retour après un aperçu ont été vérifiés
-sur le clavier filaire par relecture indépendante du profil complet. L’effet
-fixe appliqué par Go a persisté après une reconnexion ; le profil
-d’origine a ensuite été restauré. Les 15 effets n’ont pas tous été
-essayés sur le clavier réel. Vitesse et multicolore restent à vérifier
-séparément. Pas d’écriture de palette ou de macros.
+### Couper l’accès matériel
 
-#### Couper l’accès matériel
+Le protocole demande les droits de lecture **et** d’écriture, même pour lire l’état.
 
-- `KEYZ_HID_MODE=read-only ./bin/keyz status` autorise les lectures mais
-  refuse `restore`, `brightness`, `effect` et `preview`.
-- `KEYZ_HID_MODE=off ./bin/keyz-desktop` ou `KEYZ_HID_MODE=off ./bin/keyz …`
-  bloque même la découverte HID. Les profils locaux et `effects` restent
-  disponibles. Une valeur inconnue est traitée comme `off` pour le matériel.
-- Ces modes ne stoppent pas une commande déjà lancée. Pendant un aperçu, utiliser
-  `Ctrl+C` une fois et laisser la relecture et la restauration se terminer
-  sans débrancher le clavier. Conserver la sauvegarde si l’état final n’a
-  pas pu être relu. Un arrêt forcé ne garantit pas la restauration.
+- `KEYZ_HID_MODE=read-only` autorise les lectures et refuse toute écriture.
+- `KEYZ_HID_MODE=off` bloque aussi la recherche du clavier. Le schéma, les profils
+  locaux et les plans de touches restent disponibles. Une valeur inconnue équivaut
+  à `off`.
 
-### Profils locaux hors ligne — phase 4
+Ces modes n’arrêtent pas une commande déjà lancée.
+
+### Dongle 2,4 GHz
+
+`KEYZ_HID_MODE=read-only keyz receiver-status` affiche l’effet et la luminosité
+après deux lectures identiques. Dans l’application, utiliser **Read receiver
+status** pour le dongle et **Read status** pour l’USB. L’un ne remplace jamais
+l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/receiver.md).
+
+## Éclairage et récupération
+
+- **Hardware lighting**, dans l’application, applique un effet ou règle la
+  luminosité de l’effet actif, avec une confirmation, une sauvegarde privée et une
+  relecture. On peut essayer plusieurs luminosités à la suite. **Restore the
+  original profile** revient à l’éclairage d’avant le premier changement. **Keep the
+  current lighting** garde l’éclairage actuel : la sauvegarde devient
+  `previous-lighting-*.json` et n’est jamais supprimée. L’application de `static` et
+  son annulation ont été vérifiées sur le clavier, sur les 128 octets du profil.
+- **Per-key RGB draft** colorie le schéma, touche par touche ou en glissant avec
+  **Paint**. **Erase** redonne la couleur **Uncolored keys** sans éteindre la touche.
+  **Send drawing to the keyboard** remplace définitivement les couleurs par touche
+  du clavier : elles ne peuvent être ni relues ni restaurées. Les 20 derniers
+  dessins envoyés sont gardés sur l’ordinateur. L’envoi a été confirmé sur le
+  clavier ; lors d’un essai, le dessin est resté après un débranchement.
+- L’envoi de touches, de macros ou de couleurs par touche ne peut pas être annulé.
+  Il est donc désactivé, sauf si l’application est lancée avec
+  `KEYZ_DESKTOP_APPLY=1`. Les réglages simulés ne changent jamais le clavier.
+- `KEYZ_DESKTOP_PREVIEW=1` autorise des aperçus de cinq secondes, y compris la vitesse
+  et le multicolore si le clavier est déjà en Neon Stream.
+- **Audio-reactive RGB demo** est une simulation : ni micro, ni son du système, ni
+  clavier.
+- 15 effets et six luminosités sont pris en charge, mais tous n’ont pas été essayés
+  sur le clavier. Certains clignotent rapidement.
+- `keyz power` affiche la valeur brute de veille et le niveau d’anti-rebond. `keyz
+  debounce` change ce dernier ; son effet n’a pas été mesuré. Il n’y a pas de
+  commande de veille : aucune mise en veille n’a été constatée pendant nos essais.
+  Voir les [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
+
+### En ligne de commande
 
 ```sh
-./bin/keyz profile create Bureau static 60 > bureau.json
-./bin/keyz profile import bureau.json > bureau.normalise.json
+keyz effects                               # sans clavier
+keyz backup avant.json                     # nouveau fichier, dossier privé
+keyz preview breathe avant.json            # cinq secondes, puis restauration
+keyz brightness 60 avant.json              # 0 à 100, par pas de 20
+keyz restore avant.json
 ```
 
-`profile import` valide et réémet le JSON sans chercher de clavier. Ne
-pas rediriger la sortie vers le fichier d’entrée. Le [format de profil
-local](docs/protocol/local-profile.md) n’est pas une sauvegarde matérielle :
-il ne peut ni être passé à `restore`, ni être appliqué au clavier pour
-l’instant. L’[import DCT expérimental](docs/protocol/dct-import.md)
-peut convertir le profil **Respire** sélectionné dans `profile.dct`
-en JSON local, sans USB ; les autres effets sont refusés.
+La sauvegarde ne contient que les 128 octets du profil d’éclairage, pas tout le
+clavier. Ne l’utiliser que sur le même clavier. Elle doit correspondre à l’état
+actuel : en faire une nouvelle après chaque changement conservé. `keyz effect NOM
+SAUVEGARDE` laisse l’effet actif.
 
-L’[historique local](docs/protocol/local-history.md) conserve les 64
-dernières révisions dans un dossier privé. La restauration écrit le JSON
-sur la sortie standard et ne change aucun réglage matériel :
+### Récupération
+
+L’application garde une sauvegarde dans
+`$XDG_STATE_HOME/keyz-elite-400/recovery-backup.json` (par défaut dans
+`~/.local/state`). Tant qu’elle existe, elle bloque les autres changements et
+l’éclairage par jeu.
+
+Pendant une écriture ou un aperçu, ne pas débrancher le clavier ni forcer l’arrêt.
+Fermer la fenêtre ou faire `Ctrl+C` **une fois** demande l’annulation ; laisser
+l’opération se terminer.
+
+Si le résultat est incertain :
+
+1. Garder la sauvegarde et ne pas répéter l’opération à l’aveugle.
+2. Rebrancher le même clavier et lire son état avec
+   `KEYZ_HID_MODE=read-only keyz status`.
+3. Dans l’application, choisir **Keep the current lighting** si l’éclairage
+   convient. Sinon, fermer l’application et lancer
+   `keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json`.
+4. Après une restauration confirmée, déplacer la sauvegarde ailleurs pour débloquer
+   les changements.
+
+`keyz restore` refuse d’écraser des réglages sans rapport, dont la vitesse et le
+multicolore. S’il refuse, garder la sauvegarde.
+
+## Touches et macros dans le clavier
+
+`keyz keys`, ou **Keys in the keyboard** dans l’application lancée avec
+`KEYZ_DESKTOP_APPLY=1`, change des touches et enregistre des macros que le clavier
+filaire exécute lui-même. C’est expérimental et cela remplace toutes les
+affectations déjà enregistrées : lire d’abord
+[le format et ses limites](docs/protocol/keys.md) (en anglais).
+
+## Éclairage par jeu Steam
+
+`keyz games watch FICHIER` applique un effet ou une luminosité pendant un jeu Steam,
+puis rétablit l’éclairage précédent. C’est expérimental et confirmé sur le clavier
+avec deux jeux : voir [le format et ses limites](docs/games.md) (en anglais). Il se
+règle dans l’application, sous **Lighting > Steam games**. Un service facultatif peut
+le [lancer à l’ouverture de session](docs/games.md#start-with-your-session).
+
+## Version et diagnostic
+
+`keyz version` affiche la version et le commit. **Settings > About** montre aussi les
+informations système utiles à un rapport de bug ; **Copy details** les copie sans nom
+d’utilisateur ni chemin personnalisé. Les relire avant de les publier : un nom de
+système ou de noyau personnalisé est affiché tel quel.
+
+`keyz diagnose` indique le type de session, l’état de l’accès au clavier et si les
+écritures sont autorisées, sans ouvrir le clavier. `candidate` signifie qu’une seule
+interface a été trouvée avec des droits qui semblent suffisants. Les autres états sont
+`disabled`, `absent`, `ambiguous`, `permission-denied` et `unavailable`.
+
+## Outils hors ligne
 
 ```sh
-mkdir -m 700 mon-historique
-id=$(./bin/keyz profile history save mon-historique bureau.json)
-./bin/keyz profile history list mon-historique
-(umask 077; ./bin/keyz profile history restore mon-historique "$id" > bureau-restaure.json)
+keyz profile create Bureau static 60 > bureau.json
+keyz profile import bureau.json
+keyz input-plan remap
+keyz input-plan macro 2 63:1:0 63:0:100
 ```
 
-### Plans de touches et de macros hors ligne
+Un [profil local](docs/protocol/local-profile.md) n’est pas une sauvegarde du clavier :
+`restore` le refuse. La CLI peut garder un
+[historique de profils](docs/protocol/local-history.md). L’[import DCT
+expérimental](docs/protocol/dct-import.md), `keyz profile import-dct NOM PROFIL_DCT`, ne
+convertit que l’effet **Respire** sélectionné. `input-plan` décrit seulement un plan :
+il ne lit aucune frappe, n’injecte rien et ne modifie pas le système.
+
+## Compiler
+
+Sur Ubuntu, installer `build-essential`, `pkg-config`, `libgtk-3-dev`,
+`libwebkit2gtk-4.1-dev`, et les versions de Go et Node de [`mise.toml`](mise.toml).
 
 ```sh
-./bin/keyz input-plan remap
-./bin/keyz input-plan remap reverse
-./bin/keyz input-plan macro 2 63:1:0 63:0:100
+make deps
+make check
+(cd frontend && npm exec -- playwright install chromium --only-shell)
+make e2e
+KEYZ_HID_MODE=off ./bin/keyz-desktop
 ```
 
-Le remappage décrit Caps Lock → F5 (ou l’inverse) sur deux interfaces
-fictives. La macro décrit deux cycles : appui du code Linux 63, puis
-relâchement après 100 ms. La sortie JSON décrit le plan ; aucun plan ne
-capte de frappe, n’injecte d’événement ni ne modifie le système.
+Les tests du navigateur simulent l’application et ne touchent jamais à l’USB. `make
+cli` compile la CLI sans Node ni GTK. `make deb VERSION=0.3.0~dev1` construit un
+paquet local. L’[assemblage AppImage](docs/appimage.md) reste expérimental.
 
-## Diagnostic
+### Publication
 
-`keyz diagnose` rapporte le type de session (`wayland`, `x11`, `tty` ou
-`unknown`), un état HID et si la politique logicielle autorise les
-écritures. Le JSON ne contient ni chemin, ni profil, ni identité
-utilisateur. `candidate` signifie que sysfs a trouvé une seule interface
-et que les permissions semblent suffisantes : ni l’identité du clavier ni
-l’ouverture du nœud ne sont vérifiées. Les autres états sont `disabled`,
-`absent`, `ambiguous`, `permission-denied` et `unavailable`. En mode `off`,
-le diagnostic ne parcourt pas sysfs.
+Un tag `vX.Y.Z` publie une version stable, `vX.Y.Z-rc.N` une préversion. La CI teste
+d’abord une installation neuve et une mise à niveau dans des conteneurs Ubuntu
+propres, sans clavier. Ne jamais déplacer ni supprimer un tag publié.
 
-Le format du profil est dérivé de l'exécutable officiel 2.0 : lecture/écriture des
-128 octets dans le chemin `0x49f7cd`–`0x49f92c`, marqueur `5a a5`,
-table des effets à `0x38`–`0x5f` dans le chemin `0x49ea19`–`0x49ea7d`.
+## En savoir plus
 
-## Faits vérifiés et suite
+- [Feuille de route](ROADMAP.md)
+- [Contrat du protocole](docs/protocol/README.md) et
+  [notes de rétrodéveloppement](docs/retro-engineering.md)
+- Décisions : [architecture](docs/adr/0001-desktop.md),
+  [migration](docs/adr/0002-migration.md),
+  [touches et macros sous Linux](docs/adr/0003-linux-keymap.md)
 
-- `Dev/kb/KB.ini` de l’installateur 2.0 confirme `258a:019d` en USB filaire
-  et déclare `258a:0150` pour le récepteur, non testé. Le VID/PID filaire est
-  partagé par d’autres claviers.
-- Le descripteur Linux observé expose `FF02:0002`, avec un rapport Feature
-  `0x09` de 520 octets, et une collection `FF00:0001` distincte avec
-  les rapports Feature `0x05` et `0x06`. La collection et la taille ne suffisent
-  pas à valider la compatibilité des commandes entre modèles.
-- L’exécutable officiel appelle `HidD_SetFeature` et `HidD_GetFeature` ; un
-  chemin manipule explicitement des rapports `0x09` de 520 octets. La luminosité
-  et les effets fixe, respiration, arc-en-ciel et vague ont été testés
-  puis restaurés avec vérification par relecture du profil.
-- Sur le clavier testé, la seconde page de la matrice Base et de la palette
-  répète la première. Voir les [résultats détaillés](docs/retro-engineering.md).
+## Licence
+
+Code et documentation sous [licence Apache 2.0](LICENSE). Elle ne s’applique pas au
+logiciel ni aux ressources de The G-Lab.

@@ -29,7 +29,6 @@ figurent pas.
 | Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
-| Documentation | Guides en anglais, notes de protocole en français | Remettre `README.fr.md` au niveau du README anglais. |
 
 La `1.0.0` demande que les parcours publics soient documentés et validés sur le
 clavier, procédure de récupération comprise.

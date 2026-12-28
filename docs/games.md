@@ -76,7 +76,7 @@ Do not delete it: `keyz games watch` removes it after restoring.
 
 - after a change from the desktop app, undo it there, choose **Keep the
   current lighting**, or follow its
-  [recovery procedure](../README.md#lighting-and-recovery);
+  [recovery procedure](../README.md#recovery);
 - after an interrupted game lighting which cannot be identified, KEYZ writes the
   original there and says so. Try `keyz restore` with that file. It
   refuses if other settings differ too: keep the file in that case. Move it away

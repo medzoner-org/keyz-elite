@@ -35,6 +35,6 @@ KEYZ_HID_MODE=read-only ./bin/keyz status
 The desktop can permanently change the effect and brightness, after a
 confirmation. Five-second previews, and sending keys, macros or per-key colors,
 are disabled by default. Read the
-[recovery instructions](../README.md#lighting-and-recovery) first. Keep the private RGB backup until the original profile has
+[recovery instructions](../README.md#recovery) first. Keep the private RGB backup until the original profile has
 been verified. It covers the 128-byte RGB profile only, not the entire
 keyboard, and should only be used with the same physical keyboard.

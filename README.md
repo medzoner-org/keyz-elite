@@ -167,14 +167,28 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
 - Take a private backup before testing: `./bin/keyz backup PATH` expects
   a new filename in a private directory. It only stores the 128-byte RGB
   profile, not the whole keyboard. Use it with the same physical device.
-- Wails writes keep a recovery file in
-  `$XDG_STATE_HOME/keyz-elite-400/recovery-backup.json` (default state
-  directory: `~/.local/state`). If the result is uncertain, keep the
-  file, do not repeat the operation blindly, and see the
-  [detailed recovery instructions](README.fr.md#aperçu-matériel-du-bureau--expérimental-désactivé-par-défaut).
-  Closing the window during an operation requests cancellation; let the
-  operation finish. Do not unplug the device or force-quit mid-write.
-  The generic `restore` command refuses animation differences.
+
+### Recovery
+
+The desktop app keeps a backup in
+`$XDG_STATE_HOME/keyz-elite-400/recovery-backup.json` (by default in
+`~/.local/state`). While it exists, it blocks other changes and game lighting.
+
+During a write or a preview, do not unplug the keyboard or force-quit. Closing the
+window or pressing `Ctrl+C` **once** requests cancellation; let the operation finish.
+
+If the result is uncertain:
+
+1. Keep the backup and do not repeat the operation blindly.
+2. Reconnect the same keyboard and read it with
+   `KEYZ_HID_MODE=read-only keyz status`.
+3. In the desktop app, choose **Keep the current lighting** if it looks right.
+   Otherwise, close the app and run
+   `keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json`.
+4. After a confirmed restore, move the backup elsewhere to allow changes again.
+
+`keyz restore` refuses to overwrite unrelated settings, including speed and
+multicolor. If it refuses, keep the backup.
 
 ## Keys and macros in the keyboard
 

@@ -20,6 +20,9 @@ réimplémentant son protocole HID. Pas de modification ni de flashage de firmwa
   `innoextract` sans l'exécuter. `KB.ini` décrit le modèle ; le désassemblage
   ciblé de `OemDrv.exe` avec `objdump -d -Mintel` sert à retrouver les appels
   aux API HID et leurs formats.
+- Le profil de 128 octets est lu et écrit dans le chemin `0x49f7cd`–`0x49f92c`
+  (marqueur `5a a5`) ; la table des effets, à `0x38`–`0x5f`, vient du chemin
+  `0x49ea19`–`0x49ea7d`.
 
 | Fichier officiel | SHA-256 |
 | --- | --- |
