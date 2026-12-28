@@ -8,8 +8,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -31,6 +33,9 @@ const (
 	ioctlSetFeature = 0xb0191
 	ioctlGetFeature = 0xb0192
 	hidpSuccess     = 0x110000
+
+	// transferTimeout is the Linux one, which engine.RetryBudget relies on.
+	transferTimeout = 5 * time.Second
 )
 
 // ErrReadOnly is returned before a report which could change the keyboard.
@@ -112,7 +117,7 @@ func open(path string, access, share uint32) (windows.Handle, error) {
 	if err != nil {
 		return 0, err
 	}
-	return windows.CreateFile(name, access, share, nil, windows.OPEN_EXISTING, 0, 0)
+	return windows.CreateFile(name, access, share, nil, windows.OPEN_EXISTING, windows.FILE_FLAG_OVERLAPPED, 0)
 }
 
 func match(handle windows.Handle) (bool, error) {
@@ -163,32 +168,72 @@ func (d *Device) Send(ctx context.Context, report keyz.Report) error {
 	if report != keyz.IdentityQuery().Report() && report != keyz.ProfileQuery().Report() {
 		return ErrReadOnly
 	}
-	if err := ctx.Err(); err != nil {
-		return err
+	if _, err := transfer(ctx, d.handle, ioctlSetFeature, report[:], nil); err != nil {
+		return fmt.Errorf("SET_FEATURE: %w", err)
 	}
-	var n uint32
-	if err := windows.DeviceIoControl(d.handle, ioctlSetFeature, &report[0], uint32(size), nil, 0, &n, nil); err != nil {
-		return fmt.Errorf("SET_FEATURE: %w", timeout(err))
-	}
-	return ctx.Err()
+	return nil
 }
 
 func (d *Device) Receive(ctx context.Context) ([]byte, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
 	report := keyz.Report{0x09}
-	var n uint32
-	if err := windows.DeviceIoControl(d.handle, ioctlGetFeature, &report[0], uint32(size), &report[0], uint32(size), &n, nil); err != nil {
-		return nil, fmt.Errorf("GET_FEATURE: %w", timeout(err))
+	n, err := transfer(ctx, d.handle, ioctlGetFeature, report[:], report[:])
+	if err != nil {
+		return nil, fmt.Errorf("GET_FEATURE: %w", err)
 	}
-	if n < 1 || int(n) > size {
+	if n < 1 || n > size {
 		return nil, fmt.Errorf("invalid GET_FEATURE length (%d bytes)", n)
 	}
-	return report[:n:n], ctx.Err()
+	return report[:n:n], nil
 }
 
 func (d *Device) Close() error { return windows.CloseHandle(d.handle) }
+
+// transfer never returns while Windows can still use the buffers. A transfer
+// which is cancelled may already have reached the keyboard.
+func transfer(ctx context.Context, handle windows.Handle, code uint32, in, out []byte) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, err
+	}
+	event, err := windows.CreateEvent(nil, 1, 0, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer windows.CloseHandle(event)
+	pending := &windows.Overlapped{HEvent: event}
+	inData, outData := unsafe.SliceData(in), unsafe.SliceData(out)
+	var pinner runtime.Pinner
+	defer pinner.Unpin()
+	pinner.Pin(pending)
+	if inData != nil {
+		pinner.Pin(inData)
+	}
+	if outData != nil {
+		pinner.Pin(outData)
+	}
+	err = windows.DeviceIoControl(handle, code, inData, uint32(len(in)), outData, uint32(len(out)), nil, pending)
+	if err != nil && !errors.Is(err, windows.ERROR_IO_PENDING) {
+		return 0, timeout(err)
+	}
+	limited, cancel := context.WithTimeoutCause(ctx, transferTimeout, syscall.ETIMEDOUT)
+	defer cancel()
+	cancelled := make(chan struct{})
+	stop := context.AfterFunc(limited, func() {
+		defer close(cancelled)
+		_ = windows.CancelIoEx(handle, pending)
+	})
+	var n uint32
+	err = windows.GetOverlappedResult(handle, pending, &n, true)
+	if !stop() {
+		<-cancelled
+	}
+	if errors.Is(err, windows.ERROR_OPERATION_ABORTED) && limited.Err() != nil {
+		return 0, context.Cause(limited)
+	}
+	if err != nil {
+		return 0, timeout(err)
+	}
+	return int(n), ctx.Err()
+}
 
 // timeout lets the engine recognize a transfer which timed out, and only that.
 func timeout(err error) error {

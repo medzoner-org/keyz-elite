@@ -3,8 +3,10 @@ package hidraw
 import (
 	"context"
 	"errors"
+	"fmt"
 	"syscall"
 	"testing"
+	"time"
 	"unsafe"
 
 	"golang.org/x/sys/windows"
@@ -73,5 +75,41 @@ func TestOnlyTimeoutsCanBeRetried(t *testing.T) {
 	}
 	if err := timeout(windows.ERROR_GEN_FAILURE); errors.Is(err, syscall.ETIMEDOUT) {
 		t.Errorf("failure taken for a timeout: %v", err)
+	}
+}
+
+// listen is a request which stays pending until a client opens the pipe.
+const listen = 0x110008
+
+func newPipe(t *testing.T) windows.Handle {
+	t.Helper()
+	name, err := windows.UTF16PtrFromString(fmt.Sprintf(`\\.\pipe\keyz-test-%d-%s`, windows.GetCurrentProcessId(), t.Name()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pipe, err := windows.CreateNamedPipe(name, windows.PIPE_ACCESS_DUPLEX|windows.FILE_FLAG_OVERLAPPED, 0, 1, 512, 512, 0, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = windows.CloseHandle(pipe) })
+	return pipe
+}
+
+func TestPendingTransferIsCancelled(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	_, err := transfer(ctx, newPipe(t), listen, nil, nil)
+	if !errors.Is(err, context.DeadlineExceeded) || errors.Is(err, syscall.ETIMEDOUT) {
+		t.Errorf("cancelled transfer: %v", err)
+	}
+	if elapsed := time.Since(start); elapsed > transferTimeout/2 {
+		t.Errorf("returned after %v", elapsed)
+	}
+}
+
+func TestPendingTransferTimesOut(t *testing.T) {
+	if _, err := transfer(context.Background(), newPipe(t), listen, nil, nil); !errors.Is(err, syscall.ETIMEDOUT) {
+		t.Errorf("pending transfer: %v", err)
 	}
 }
