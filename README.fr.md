@@ -39,7 +39,8 @@ Le paquet n’active ni service ni règle udev et ne donne aucun accès au clavi
 ## Brancher le clavier
 
 Ne garder qu’un seul clavier compatible branché en USB et fermer les autres
-logiciels de configuration. Lancer `keyz discover` et vérifier le nœud
+logiciels de configuration : le verrou pris par KEYZ n’arrête que les programmes qui
+l’utilisent aussi. Lancer `keyz discover` et vérifier le nœud
 affiché. Son numéro peut changer après un rebranchement.
 
 ```sh
@@ -48,6 +49,8 @@ sudo setfacl -m "u:$(id -un):rw" /dev/hidrawN
 KEYZ_HID_MODE=read-only keyz status
 sudo setfacl -x "u:$(id -un)" /dev/hidrawN
 ```
+
+Après une compilation, remplacer `keyz` par `./bin/keyz` dans toutes les commandes.
 
 Si Ctrl droite se comporte comme AltGr, vérifier l’interrupteur `WIN/IOS` du
 clavier : Linux attend la position `WIN`, `IOS` échange les modificateurs.
@@ -102,7 +105,8 @@ l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/rece
 - **Hardware lighting**, dans l’application, applique un effet ou règle la
   luminosité de l’effet actif, avec une confirmation, une sauvegarde privée et une
   relecture. On peut essayer plusieurs luminosités à la suite. **Restore the
-  original profile** revient à l’éclairage d’avant le premier changement. **Keep the
+  original profile** revient à l’éclairage d’avant le premier changement, dans la même
+  session et sans rebranchement seulement. **Keep the
   current lighting** garde l’éclairage actuel : la sauvegarde devient
   `previous-lighting-*.json` et n’est jamais supprimée. L’application de `static` et
   son annulation ont été vérifiées sur le clavier, sur les 128 octets du profil.
@@ -110,20 +114,21 @@ l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/rece
   **Paint**. **Erase** redonne la couleur **Uncolored keys** sans éteindre la touche.
   **Send drawing to the keyboard** remplace définitivement les couleurs par touche
   du clavier : elles ne peuvent être ni relues ni restaurées. Les 20 derniers
-  dessins envoyés sont gardés sur l’ordinateur. L’envoi a été confirmé sur le
+  dessins sont gardés sur l’ordinateur juste avant l’envoi : l’un d’eux peut donc y
+  figurer même si l’envoi a échoué. L’envoi a été confirmé sur le
   clavier ; lors d’un essai, le dessin est resté après un débranchement.
 - L’envoi de touches, de macros ou de couleurs par touche ne peut pas être annulé.
   Il est donc désactivé, sauf si l’application est lancée avec
   `KEYZ_DESKTOP_APPLY=1`. Les réglages simulés ne changent jamais le clavier.
 - `KEYZ_DESKTOP_PREVIEW=1` autorise des aperçus de cinq secondes, y compris la vitesse
-  et le multicolore si le clavier est déjà en Neon Stream.
+  et le multicolore si le clavier est déjà en Neon Stream avec des réglages reconnus.
 - **Audio-reactive RGB demo** est une simulation : ni micro, ni son du système, ni
   clavier.
 - 15 effets et six luminosités sont pris en charge, mais tous n’ont pas été essayés
   sur le clavier. Certains clignotent rapidement.
 - `keyz power` affiche la valeur brute de veille et le niveau d’anti-rebond. `keyz
-  debounce` change ce dernier ; son effet n’a pas été mesuré. Il n’y a pas de
-  commande de veille : aucune mise en veille n’a été constatée pendant nos essais.
+  debounce` change ce dernier ; son effet n’a pas été mesuré. Il n’y a plus de
+  commande de veille après la `v0.8.0` : aucune mise en veille n’a été constatée pendant nos essais.
   Voir les [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
 
 ### En ligne de commande
@@ -143,28 +148,42 @@ SAUVEGARDE` laisse l’effet actif.
 
 ### Récupération
 
-L’application garde une sauvegarde dans
-`$XDG_STATE_HOME/keyz-elite-400/recovery-backup.json` (par défaut dans
-`~/.local/state`). Tant qu’elle existe, elle bloque les autres changements et
-l’éclairage par jeu.
+L’application garde une sauvegarde dans `recovery-backup.json`, dans
+`$XDG_STATE_HOME/keyz-elite-400` (par défaut `~/.local/state/keyz-elite-400`). Tant
+qu’elle existe, l’application ne lance aucun nouveau changement d’éclairage, et
+l’éclairage par jeu n’applique ni ne rétablit rien. `preview-backup.json`, laissé par
+une ancienne préversion, a le même effet. L’envoi de touches et les commandes de la
+CLI ne sont pas bloqués.
 
 Pendant une écriture ou un aperçu, ne pas débrancher le clavier ni forcer l’arrêt.
 Fermer la fenêtre ou faire `Ctrl+C` **une fois** demande l’annulation ; laisser
-l’opération se terminer.
+l’opération se terminer. Un second signal peut interrompre la restauration.
 
 Si le résultat est incertain :
 
 1. Garder la sauvegarde et ne pas répéter l’opération à l’aveugle.
-2. Rebrancher le même clavier et lire son état avec
-   `KEYZ_HID_MODE=read-only keyz status`.
-3. Dans l’application, choisir **Keep the current lighting** si l’éclairage
-   convient. Sinon, fermer l’application et lancer
-   `keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json`.
-4. Après une restauration confirmée, déplacer la sauvegarde ailleurs pour débloquer
-   les changements.
+2. Lire le clavier avec `KEYZ_HID_MODE=read-only keyz status`. S’il ne répond pas, le
+   rebrancher, puis revérifier le nœud et ses droits
+   ([Brancher le clavier](#brancher-le-clavier)).
+3. Si l’éclairage convient, choisir **Keep the current lighting** dans
+   l’application. Après un redémarrage, le bouton est sous **Lighting > Steam games**.
+4. Sinon, fermer l’application et, **sur le même clavier physique**, lancer :
 
-`keyz restore` refuse d’écraser des réglages sans rapport, dont la vitesse et le
-multicolore. S’il refuse, garder la sauvegarde.
+   ```sh
+   keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json
+   ```
+
+   Une fois la restauration confirmée, déplacer ce fichier ailleurs pour débloquer les
+   changements.
+
+`keyz restore` n’annule qu’un seul type de changement : l’effet, la luminosité de
+l’effet actif, ou les valeurs de veille et d’anti-rebond. Il refuse tout le reste, dont
+plusieurs changements à la fois, la vitesse et le multicolore, et ne restaure jamais les
+couleurs par touche. S’il refuse, garder la sauvegarde. KEYZ reconnaît le modèle, pas
+votre exemplaire : la sauvegarde d’un autre clavier serait acceptée.
+
+Si un jeu était lancé, son [fichier de récupération](docs/games.md#recovery) est
+distinct : l’éclairage d’avant le jeu peut encore revenir.
 
 ## Touches et macros dans le clavier
 

@@ -73,16 +73,18 @@ verified build, the draft stays private.
 ## Connect the keyboard
 
 Keep only one compatible wired keyboard connected and close other
-configuration clients. Run `./bin/keyz discover` (or `keyz discover` if
-installed) and confirm the candidate node. The Linux HID node may change
+configuration clients: the lock KEYZ takes only stops programs which use it too. Run
+`keyz discover` and confirm the candidate node. The Linux HID node may change
 after reconnecting.
 
 ```sh
 # Replace N with the confirmed hidraw number. Do not run keyz as root.
 sudo setfacl -m "u:$(id -un):rw" /dev/hidrawN
-KEYZ_HID_MODE=read-only ./bin/keyz status
+KEYZ_HID_MODE=read-only keyz status
 sudo setfacl -x "u:$(id -un)" /dev/hidrawN
 ```
+
+From a source build, replace `keyz` with `./bin/keyz` in every command.
 
 If the right-hand Ctrl types AltGr characters, check the `WIN/IOS` switch on
 the keyboard. Linux needs the `WIN` position; `IOS` swaps modifier keys.
@@ -132,7 +134,8 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
   `KEYZ_DESKTOP_APPLY=1`, **Send drawing to the keyboard** writes it to a
   wired keyboard after confirmation. This permanently replaces the per-key
   colors stored in the keyboard, which cannot be read back or restored. The
-  last 20 drawings sent are saved locally and can be sent again. The write
+  last 20 drawings are saved locally just before sending, so one may be listed even
+  if it failed; they can be sent again. The write
   was confirmed on hardware from the desktop. In one trial, the
   drawing was still shown after unplugging and reconnecting the cable.
 - The desktop **Audio-reactive RGB demo** animates three simulated lighting
@@ -144,12 +147,14 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
   Some effects flash rapidly.
 - `keyz power` shows the raw sleep value and the debounce level. `keyz debounce`
   changes the latter over USB with a backup; its effect was not measured. There is
-  no sleep command: in our trials, the value was stored but no sleep was observed.
+  no sleep command after `v0.8.0`: in our trials, the value was stored but no sleep was observed.
   See the [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
 - **Hardware lighting** in the desktop app permanently applies one effect or
   sets the active effect’s brightness, with a confirmation, a private backup and
   a confirmed readback. You can try several brightness levels on the same
-  connection; Undo restores the profile from before the first change. **Keep the
+  connection; **Restore the original profile** goes back to
+  the lighting from before the first change, in the same session and on the same
+  connection only. **Keep the
   current lighting** ends the change instead: the backup is set aside as
   `previous-lighting-*.json`, next to the recovery file, and never deleted.
   Applying `static` and undoing it were verified on hardware by comparing all 128
@@ -164,31 +169,46 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
   preview and an independent read confirmed the original 128-byte
   profile. The visual change was not confirmed in that desktop test.
   Every write respects `KEYZ_HID_MODE` and requires confirmation.
-- Take a private backup before testing: `./bin/keyz backup PATH` expects
+- Take a private backup before testing: `keyz backup PATH` expects
   a new filename in a private directory. It only stores the 128-byte RGB
   profile, not the whole keyboard. Use it with the same physical device.
 
 ### Recovery
 
-The desktop app keeps a backup in
-`$XDG_STATE_HOME/keyz-elite-400/recovery-backup.json` (by default in
-`~/.local/state`). While it exists, it blocks other changes and game lighting.
+The desktop app keeps a backup in `recovery-backup.json`, in
+`$XDG_STATE_HOME/keyz-elite-400` (by default `~/.local/state/keyz-elite-400`). While
+it exists, the app starts no new lighting change and game lighting neither applies
+nor restores anything. `preview-backup.json`, left by an old preview version, has
+the same effect. Sending keys and the CLI commands are not blocked.
 
 During a write or a preview, do not unplug the keyboard or force-quit. Closing the
 window or pressing `Ctrl+C` **once** requests cancellation; let the operation finish.
+A second signal can interrupt the restore.
 
 If the result is uncertain:
 
 1. Keep the backup and do not repeat the operation blindly.
-2. Reconnect the same keyboard and read it with
-   `KEYZ_HID_MODE=read-only keyz status`.
-3. In the desktop app, choose **Keep the current lighting** if it looks right.
-   Otherwise, close the app and run
-   `keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json`.
-4. After a confirmed restore, move the backup elsewhere to allow changes again.
+2. Read the keyboard with `KEYZ_HID_MODE=read-only keyz status`. If it does not
+   answer, reconnect it, then check the node and its access again
+   ([Connect the keyboard](#connect-the-keyboard)).
+3. If the lighting looks right, choose **Keep the current lighting** in the desktop
+   app. After a restart, the button is under **Lighting > Steam games**.
+4. Otherwise, close the app and, **on the same physical keyboard**, run:
 
-`keyz restore` refuses to overwrite unrelated settings, including speed and
-multicolor. If it refuses, keep the backup.
+   ```sh
+   keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json
+   ```
+
+   Once the restore is confirmed, move that file elsewhere to allow changes again.
+
+`keyz restore` only undoes one kind of change: the effect, the brightness of the
+active effect, or the sleep and debounce values. It refuses anything else, including
+several changes at once, speed and multicolor, and never restores per-key colors. If
+it refuses, keep the backup. KEYZ recognizes the model, not your own keyboard: a
+backup from another one would be accepted.
+
+If a game was running, its own [recovery file](docs/games.md#recovery) is separate:
+the lighting from before the game may still come back.
 
 ## Keys and macros in the keyboard
 
