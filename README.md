@@ -178,8 +178,8 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
 The desktop app keeps a backup in `recovery-backup.json`, in
 `$XDG_STATE_HOME/keyz-elite-400` (by default `~/.local/state/keyz-elite-400`). While
 it exists, the app starts no new lighting change and game lighting neither applies
-nor restores anything. You can still adjust the change in progress until you close
-the app or reconnect the keyboard. `preview-backup.json`, left by an old preview
+nor restores anything. The only exception is a verified brightness or per-key drawing,
+which you can still adjust in the same session if nothing else changed. `preview-backup.json`, left by an old preview
 version, has the same effect. Sending keys and the CLI commands are not blocked.
 
 During a write or a preview, do not unplug the keyboard or force-quit. Closing the
@@ -200,8 +200,8 @@ If the result is uncertain:
    keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json
    ```
 
-   Adapt the path if you set `XDG_STATE_HOME`, or if the file is
-   `preview-backup.json`. `KEYZ_HID_MODE` must be unset or `enabled`. Once the restore
+   Adapt the path if `XDG_STATE_HOME` is set to an absolute path, or if the file is
+   `preview-backup.json`. `KEYZ_HID_MODE` must not be `read-only` or `off`. Once the restore
    is confirmed, move the file elsewhere. Changes stay blocked while either file
    remains.
 

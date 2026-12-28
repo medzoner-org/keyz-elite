@@ -151,8 +151,9 @@ SAUVEGARDE` laisse l’effet actif.
 L’application garde une sauvegarde dans `recovery-backup.json`, dans
 `$XDG_STATE_HOME/keyz-elite-400` (par défaut `~/.local/state/keyz-elite-400`). Tant
 qu’elle existe, l’application ne lance aucun nouveau changement d’éclairage, et
-l’éclairage par jeu n’applique ni ne rétablit rien. Le changement en cours reste
-réglable jusqu’à la fermeture de l’application ou un rebranchement. `preview-backup.json`, laissé par une
+l’éclairage par jeu n’applique ni ne rétablit rien. Seule exception :
+une luminosité ou un dessin par touche déjà vérifié reste réglable dans la même session,
+si rien d’autre n’a changé. `preview-backup.json`, laissé par une
 ancienne préversion, a le même effet. L’envoi de touches et les commandes de la
 CLI ne sont pas bloqués.
 
@@ -174,8 +175,8 @@ Si le résultat est incertain :
    keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json
    ```
 
-   Adapter le chemin si `XDG_STATE_HOME` est défini ou si le fichier est
-   `preview-backup.json`. `KEYZ_HID_MODE` doit être absent ou valoir `enabled`. Une fois
+   Adapter le chemin si `XDG_STATE_HOME` contient un chemin absolu ou si le fichier est
+   `preview-backup.json`. `KEYZ_HID_MODE` ne doit pas valoir `read-only` ni `off`. Une fois
    la restauration confirmée, déplacer le fichier ailleurs. Les changements restent
    bloqués tant que l’un des deux fichiers est là.
 
