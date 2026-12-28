@@ -20,7 +20,7 @@ More views: [settings](docs/screenshots/settings.png),
 ## Install on Ubuntu 24.04
 
 Download the `amd64` `.deb` and `SHA256SUMS` from the same
-[GitHub release](https://github.com/medzoner-org/keyz-elite-400/releases).
+[GitHub release](https://github.com/medzoner-org/keyz-elite/releases).
 Then run these commands from the download directory:
 
 ```sh

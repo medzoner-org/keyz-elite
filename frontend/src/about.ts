@@ -1,6 +1,6 @@
 import { isRecord } from "./input-planner";
 
-const REPOSITORY = "https://github.com/medzoner-org/keyz-elite-400";
+const REPOSITORY = "https://github.com/medzoner-org/keyz-elite";
 
 export const LINKS = [
   { label: "Source code", url: REPOSITORY },

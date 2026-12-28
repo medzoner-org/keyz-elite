@@ -15,7 +15,7 @@ sur **un seul clavier filaire**.
 | Prochaine | Prototype Python retiré ([ADR 0002](docs/adr/0002-migration.md)), import DCT porté dans `keyz profile import-dct`. |
 
 Détail dans les
-[notes de version](https://github.com/medzoner-org/keyz-elite-400/releases).
+[notes de version](https://github.com/medzoner-org/keyz-elite/releases).
 
 ## À faire avant la 1.0
 
