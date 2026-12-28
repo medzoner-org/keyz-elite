@@ -1,0 +1,77 @@
+package hidraw
+
+import (
+	"context"
+	"errors"
+	"syscall"
+	"testing"
+	"unsafe"
+
+	"golang.org/x/sys/windows"
+
+	"keyz-elite-400/internal/keyz"
+)
+
+func TestStructuresHaveTheWindowsSize(t *testing.T) {
+	if got := unsafe.Sizeof(attributes{}); got != 12 {
+		t.Errorf("HIDD_ATTRIBUTES: %d bytes", got)
+	}
+	if got := unsafe.Sizeof(capabilities{}); got != 64 {
+		t.Errorf("HIDP_CAPS: %d bytes", got)
+	}
+}
+
+func TestMatchPath(t *testing.T) {
+	for path, want := range map[string]bool{
+		`\\?\HID#VID_258A&PID_019D&MI_01&Col05#8&1&0&0004#{4d1e55b2-f16f-11cf-88cb-001111000030}`: true,
+		`\\?\hid#vid_258a&pid_019d&mi_00#8&1&0&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}`:       false,
+		`\\?\hid#vid_258a&pid_0150&mi_01&col05#8&1&0&0004#{4d1e55b2-f16f-11cf-88cb-001111000030}`: false,
+		`C:\hid#vid_258a&pid_019d&mi_01&col05`:                                                    false,
+	} {
+		if got := matchPath(path); got != want {
+			t.Errorf("matchPath(%q) = %v", path, got)
+		}
+	}
+}
+
+func TestMatchCapabilities(t *testing.T) {
+	vendor := capabilities{usagePage: usagePage, usage: usage, featureSize: 520}
+	if !vendor.match() {
+		t.Error("vendor collection refused")
+	}
+	for _, other := range []capabilities{
+		{usagePage: 1, usage: 6},
+		{usagePage: usagePage, usage: usage, featureSize: 64},
+		{usagePage: usagePage, usage: 1, featureSize: 520},
+	} {
+		if other.match() {
+			t.Errorf("unexpected collection accepted: %+v", other)
+		}
+	}
+}
+
+func TestSendRefusesEverythingButReads(t *testing.T) {
+	device := &Device{handle: windows.InvalidHandle}
+	for name, report := range map[string]keyz.Report{
+		"empty":  {},
+		"keymap": keyz.KeymapQuery().Report(),
+		"almost": func() keyz.Report { r := keyz.ProfileQuery().Report(); r[519] ^= 1; return r }(),
+	} {
+		if err := device.Send(context.Background(), report); !errors.Is(err, ErrReadOnly) {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+	err := device.Send(context.Background(), keyz.ProfileQuery().Report())
+	if err == nil || errors.Is(err, ErrReadOnly) {
+		t.Errorf("query stopped before the device: %v", err)
+	}
+}
+
+func TestOnlyTimeoutsCanBeRetried(t *testing.T) {
+	if err := timeout(windows.ERROR_SEM_TIMEOUT); !errors.Is(err, syscall.ETIMEDOUT) || !errors.Is(err, windows.ERROR_SEM_TIMEOUT) {
+		t.Errorf("timeout not recognized: %v", err)
+	}
+	if err := timeout(windows.ERROR_GEN_FAILURE); errors.Is(err, syscall.ETIMEDOUT) {
+		t.Errorf("failure taken for a timeout: %v", err)
+	}
+}
