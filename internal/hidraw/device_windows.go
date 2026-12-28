@@ -218,17 +218,14 @@ func transfer(ctx context.Context, handle windows.Handle, code uint32, in, out [
 	}
 	limited, cancel := context.WithTimeout(ctx, transferTimeout)
 	defer cancel()
-	cancelled := make(chan struct{})
+	cancelled := make(chan error, 1)
 	stop := context.AfterFunc(limited, func() {
-		defer close(cancelled)
-		_ = windows.CancelIoEx(handle, pending)
+		cancelled <- windows.CancelIoEx(handle, pending)
 	})
 	var n uint32
 	err = windows.GetOverlappedResult(handle, pending, &n, true)
-	expired := !stop()
-	if expired {
-		<-cancelled
-	}
+	// Someone else may have cancelled first: only our own success is a timeout.
+	expired := !stop() && <-cancelled == nil
 	if ctx.Err() != nil {
 		return 0, ctx.Err()
 	}
