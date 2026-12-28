@@ -6,6 +6,7 @@
 // confirme l'opt-in ; la passerelle est injectée : les tests n'accèdent jamais
 // au matériel.
 
+import { msg, t } from "../i18n.svelte";
 import type { Effect } from "./engine";
 import {
   wailsAnimationBindings,
@@ -37,8 +38,8 @@ export type PreviewState =
 /** Libellé lisible d'une cible, utilisé dans les messages d'état. */
 export function targetLabel(target: PreviewTarget): string {
   if (target.kind === "effect") return target.effect;
-  if (target.kind === "speed") return `speed tier ${target.tier}`;
-  return `multicolor ${target.enabled ? "on" : "off"}`;
+  if (target.kind === "speed") return t("speed tier {0}", target.tier);
+  return target.enabled ? t("multicolor on") : t("multicolor off");
 }
 
 /** Effets aux transitions rapides : l'avertissement photosensible s'affiche. */
@@ -59,10 +60,12 @@ export function flashes(effect: Effect): boolean {
   return (FLASHING_EFFECTS as readonly string[]).includes(effect);
 }
 
-const BINDING_MISSING =
-  "Hardware preview unavailable: incomplete Wails binding.";
-const OPT_IN_ABSENT =
-  "Hardware preview disabled: CanPreview does not confirm the opt-in.";
+const BINDING_MISSING = msg(
+  "Hardware preview unavailable: incomplete Wails binding.",
+);
+const OPT_IN_ABSENT = msg(
+  "Hardware preview disabled: CanPreview does not confirm the opt-in.",
+);
 const MAX_MESSAGE = 200;
 
 const unavailable = (
@@ -121,7 +124,7 @@ export function wailsPreviewGateway(): PreviewGateway | null {
       if (target.kind === "effect")
         return preview.call(keyboard, target.effect);
       const animation = wailsAnimationBindings();
-      if (!animation) return Promise.reject(new Error(BINDING_MISSING));
+      if (!animation) return Promise.reject(new Error(t(BINDING_MISSING)));
       return target.kind === "speed"
         ? animation.speed(target.tier)
         : animation.colorful(target.enabled);
@@ -145,7 +148,7 @@ const bound = (message: string): string =>
 export class HardwarePreview {
   readonly #manual: boolean;
   readonly #gateway: PreviewGateway | null;
-  #state: PreviewState = unavailable("binding", BINDING_MISSING);
+  #state: PreviewState = unavailable("binding", t(BINDING_MISSING));
   #running: Promise<PreviewState> | null = null;
   #cancelling = false;
 
@@ -162,24 +165,24 @@ export class HardwarePreview {
   async init(): Promise<PreviewState> {
     const gateway = this.#current();
     if (!gateway) {
-      this.#state = unavailable("binding", BINDING_MISSING);
+      this.#state = unavailable("binding", t(BINDING_MISSING));
       return this.#state;
     }
     try {
       if (!parseCanPreview(await gateway.canPreview())) {
-        this.#state = unavailable("optin", OPT_IN_ABSENT);
+        this.#state = unavailable("optin", t(OPT_IN_ABSENT));
         return this.#state;
       }
     } catch (error) {
       this.#state = unavailable(
         "erreur",
-        bound(`Hardware preview unavailable: ${describeError(error)}`),
+        bound(t("Hardware preview unavailable: {0}", describeError(error))),
       );
       return this.#state;
     }
     this.#state = {
       phase: "inactif",
-      message: "Hardware preview available: opt-in confirmed by CanPreview.",
+      message: t("Hardware preview available: opt-in confirmed by CanPreview."),
     };
     return this.#state;
   }
@@ -204,7 +207,10 @@ export class HardwarePreview {
       this.#state = {
         phase: "confirmation",
         target,
-        message: `Explicit confirmation required to preview ${targetLabel(target)}.`,
+        message: t(
+          "Explicit confirmation required to preview {0}.",
+          targetLabel(target),
+        ),
       };
       return this.#state;
     }
@@ -219,14 +225,17 @@ export class HardwarePreview {
     if (this.#running) return this.#running;
     const gateway = this.#current();
     if (!gateway) {
-      this.#state = unavailable("binding", BINDING_MISSING);
+      this.#state = unavailable("binding", t(BINDING_MISSING));
       return Promise.resolve(this.#state);
     }
     const target = this.#state.target;
     this.#state = {
       phase: "preview",
       target,
-      message: `Hardware preview of ${targetLabel(target)} running, cancellation possible.`,
+      message: t(
+        "Hardware preview of {0} running, cancellation possible.",
+        targetLabel(target),
+      ),
     };
     const running = this.#run(gateway, target).finally(() => {
       this.#running = null;
@@ -243,7 +252,7 @@ export class HardwarePreview {
     if (this.#state.phase === "confirmation") {
       this.#state = {
         phase: "inactif",
-        message: "Confirmation closed: nothing was written to the keyboard.",
+        message: t("Confirmation closed: nothing was written to the keyboard."),
       };
       return this.#state;
     }
@@ -262,7 +271,7 @@ export class HardwarePreview {
     } catch (error) {
       this.#state = {
         ...this.#state,
-        message: bound(`Cancellation failed: ${describeError(error)}`),
+        message: bound(t("Cancellation failed: {0}", describeError(error))),
       };
     } finally {
       this.#cancelling = false;
@@ -271,8 +280,9 @@ export class HardwarePreview {
   }
 
   #cancelMessage(cancelled: boolean): string {
-    if (!cancelled) return "No hardware preview to cancel on the native side.";
-    return "Cancellation requested: original profile is being restored.";
+    if (!cancelled)
+      return t("No hardware preview to cancel on the native side.");
+    return t("Cancellation requested: original profile is being restored.");
   }
 
   async #run(
@@ -285,13 +295,13 @@ export class HardwarePreview {
         phase: "inactif",
         message:
           outcome === "cancelled"
-            ? "Hardware preview cancelled: original profile restored."
-            : "Hardware preview finished: original profile restored.",
+            ? t("Hardware preview cancelled: original profile restored.")
+            : t("Hardware preview finished: original profile restored."),
       };
     } catch (error) {
       this.#state = {
         phase: "inactif",
-        message: bound(`Hardware preview failed: ${describeError(error)}`),
+        message: bound(t("Hardware preview failed: {0}", describeError(error))),
       };
     }
     return this.#state;

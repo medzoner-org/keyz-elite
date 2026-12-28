@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "./i18n.svelte";
   import {
     MAX_CODE,
     MAX_CYCLES,
@@ -39,7 +40,7 @@
   let triggerId = $state("");
   let assignment = $state.raw<Assignment>();
   let macroId = $state("demo-f5");
-  let macroName = $state("Demo F5");
+  let macroName = $state(t("Demo F5"));
   let documentText = $state("");
   let documentMessage = $state("");
   let documentFailed = $state(false);
@@ -78,7 +79,7 @@
   async function planDraft(): Promise<MacroPlan> {
     const count = cycles;
     if (!integer(count, 1, MAX_CYCLES))
-      throw new Error(`enter between 1 and ${MAX_CYCLES} cycles.`);
+      throw new Error(t("enter between 1 and {0} cycles.", MAX_CYCLES));
     const events: MacroEvent[] = [];
     let cycleDuration = 0;
     for (const [index, row] of draft.entries()) {
@@ -86,7 +87,7 @@
         !integer(row.code, 1, MAX_CODE) ||
         !integer(row.delay_ms, 0, MAX_DELAY)
       )
-        throw new Error(`event ${index + 1}: invalid code or delay.`);
+        throw new Error(t("event {0}: invalid code or delay.", index + 1));
       events.push({
         code: row.code,
         action: row.action,
@@ -95,10 +96,10 @@
       cycleDuration += row.delay_ms;
     }
     if (count * cycleDuration > MAX_DURATION)
-      throw new Error(`the total duration exceeds ${MAX_DURATION} ms.`);
+      throw new Error(t("the total duration exceeds {0} ms.", MAX_DURATION));
     const plan = await planner.Macro(events, count);
     if (!isMacroPlan(plan, events.length * count))
-      throw new Error("invalid macro response.");
+      throw new Error(t("invalid macro response."));
     return plan;
   }
 
@@ -142,7 +143,7 @@
       value.events.length < 1 ||
       value.events.length > MAX_EVENTS
     )
-      throw new Error("invalid macro document response");
+      throw new Error(t("invalid macro document response"));
     const events: MacroEvent[] = [];
     for (const event of value.events as unknown[]) {
       if (
@@ -151,7 +152,7 @@
         (event.action !== 0 && event.action !== 1) ||
         !integer(event.delay_ms, 0, MAX_DELAY)
       )
-        throw new Error("invalid macro event response");
+        throw new Error(t("invalid macro event response"));
       events.push({
         code: event.code,
         action: event.action,
@@ -163,10 +164,10 @@
 
   function saveMacro(macro: SavedMacro): void {
     if (collection.some(({ id }) => id === macro.id))
-      throw new Error("that macro ID is already in the collection.");
+      throw new Error(t("that macro ID is already in the collection."));
     if (collection.length >= MAX_SAVED_MACROS)
       throw new Error(
-        `the collection is limited to ${MAX_SAVED_MACROS} macros.`,
+        t("the collection is limited to {0} macros.", MAX_SAVED_MACROS),
       );
     collection = [...collection, macro];
     selectedMacroId = macro.id;
@@ -177,7 +178,7 @@
     collection = collection.filter(({ id }) => id !== selectedMacroId);
     selectedMacroId = "";
     documentFailed = false;
-    documentMessage = "Macro removed from the session collection.";
+    documentMessage = t("Macro removed from the session collection.");
   }
 
   function isRevision(value: unknown): value is string {
@@ -205,13 +206,13 @@
       value.documents.length > MAX_SAVED_MACROS ||
       (value.revision === "" && value.documents.length !== 0)
     )
-      throw new Error("invalid saved collection response");
+      throw new Error(t("invalid saved collection response"));
     const next = new Map<string, SavedMacro>();
     for (const document of value.documents as unknown[]) {
       if (!isDocument(document))
-        throw new Error("invalid saved macro document");
+        throw new Error(t("invalid saved macro document"));
       const { id, name } = readDocument(document);
-      if (next.has(id)) throw new Error("duplicate saved macro ID");
+      if (next.has(id)) throw new Error(t("duplicate saved macro ID"));
       next.set(id, { id, name, document });
     }
     collection = [...next.values()];
@@ -224,7 +225,7 @@
     if (!load) return;
     void withDocumentFeedback(async () => {
       replaceCollection(await load());
-      documentMessage = "Saved collection loaded into the session.";
+      documentMessage = t("Saved collection loaded into the session.");
     });
   }
 
@@ -237,9 +238,9 @@
         collection.map(({ document }) => document),
       );
       if (!isRevision(revision))
-        throw new Error("invalid save revision; reload before saving");
+        throw new Error(t("invalid save revision; reload before saving"));
       collectionRevision = revision;
-      documentMessage = "Collection saved on this computer.";
+      documentMessage = t("Collection saved on this computer.");
     });
   }
 
@@ -265,14 +266,14 @@
               })),
             }));
       if (!isDocument(text))
-        throw new Error("macro document exceeds 8192 bytes");
+        throw new Error(t("macro document exceeds 8192 bytes"));
       const normalized = await normalize(text);
       if (!isDocument(normalized))
-        throw new Error("invalid macro document response");
+        throw new Error(t("invalid macro document response"));
       const loaded = readDocument(normalized);
       if (action === "save") {
         saveMacro({ id: loaded.id, name: loaded.name, document: normalized });
-        documentMessage = "Macro added to the session collection.";
+        documentMessage = t("Macro added to the session collection.");
         return;
       }
       if (action === "import" || action === "load") {
@@ -286,8 +287,8 @@
       documentText = normalized;
       documentMessage =
         action === "export"
-          ? "Validated JSON is ready to copy."
-          : "Macro loaded into the editor.";
+          ? t("Validated JSON is ready to copy.")
+          : t("Macro loaded into the editor.");
     });
   }
 
@@ -305,8 +306,8 @@
       documentFailed = true;
       documentMessage =
         typeof detail === "string"
-          ? `Macro document unavailable: ${detail.slice(0, 240)}`
-          : "Macro document unavailable.";
+          ? t("Macro document unavailable: {0}", detail.slice(0, 240))
+          : t("Macro document unavailable.");
     } finally {
       busy = false;
     }
@@ -314,24 +315,31 @@
 </script>
 
 <section class="panel" aria-labelledby="offline-macros-title" aria-busy={busy}>
-  <h2 id="offline-macros-title" class="text-lg font-medium">Offline macros</h2>
+  <h2 id="offline-macros-title" class="text-lg font-medium">
+    {t("Offline macros")}
+  </h2>
   <p class="mt-2 text-sm text-zinc-400">
-    No keyboard is required or queried. Plans use Linux codes; no macro event is
-    ever executed.
+    {t(
+      "No keyboard is required or queried. Plans use Linux codes; no macro event is ever executed.",
+    )}
   </p>
   <form id="macro-sequence" class="mt-6" onsubmit={calculateMacro} novalidate>
     <fieldset disabled={busy}>
-      <legend class="font-medium">Macro sequence</legend>
+      <legend class="font-medium">{t("Macro sequence")}</legend>
       <p class="my-2 text-sm text-zinc-400">
-        At most {MAX_EVENTS} events per cycle, at most {MAX_CYCLES} cycles, a delay
-        of 0 to {MAX_DELAY} ms per event, and a total duration of at most
-        {MAX_DURATION} ms.
+        {t(
+          "At most {0} events per cycle, at most {1} cycles, a delay of 0 to {2} ms per event, and a total duration of at most {3} ms.",
+          MAX_EVENTS,
+          MAX_CYCLES,
+          MAX_DELAY,
+          MAX_DURATION,
+        )}
       </p>
       <ol class="grid gap-3">
         {#each draft as row, index (row.id)}
           <li class="flex flex-wrap items-end gap-3">
             <label>
-              Linux code {index + 1}
+              {t("Linux code {0}", index + 1)}
               <input
                 type="number"
                 min="1"
@@ -341,14 +349,14 @@
               />
             </label>
             <label>
-              Action {index + 1}
+              {t("Action {0}", index + 1)}
               <select bind:value={row.action}>
-                <option value={1}>Press (1)</option>
-                <option value={0}>Release (0)</option>
+                <option value={1}>{t("Press (1)")}</option>
+                <option value={0}>{t("Release (0)")}</option>
               </select>
             </label>
             <label>
-              Delay {index + 1} (ms)
+              {t("Delay {0} (ms)", index + 1)}
               <input
                 type="number"
                 min="0"
@@ -359,12 +367,12 @@
             </label>
             <button
               type="button"
-              aria-label={`Remove event ${index + 1}`}
+              aria-label={t("Remove event {0}", index + 1)}
               disabled={draft.length === 1}
               onclick={() =>
                 (draft = draft.filter((item) => item.id !== row.id))}
             >
-              Remove
+              {t("Remove")}
             </button>
           </li>
         {/each}
@@ -375,10 +383,10 @@
           disabled={draft.length >= MAX_EVENTS}
           onclick={addEvent}
         >
-          Add an event
+          {t("Add an event")}
         </button>
         <label>
-          Cycles
+          {t("Cycles")}
           <input
             type="number"
             min="1"
@@ -387,62 +395,72 @@
             bind:value={cycles}
           />
         </label>
-        <button type="submit">Calculate the macro plan</button>
+        <button type="submit">{t("Calculate the macro plan")}</button>
       </div>
     </fieldset>
   </form>
 
   <fieldset id="macro-trigger" class="mt-6 grid gap-3" disabled={busy}>
-    <legend class="font-medium">Simulated macro assignment</legend>
+    <legend class="font-medium">{t("Simulated macro assignment")}</legend>
     <p class="text-sm text-zinc-400">
-      Assign a snapshot of this draft to one diagram key. Preview from this
-      panel only; pressing the key on a real keyboard does not trigger it. The
-      assignment is not saved.
+      {t(
+        "Assign a snapshot of this draft to one diagram key. Preview from this panel only; pressing the key on a real keyboard does not trigger it. The assignment is not saved.",
+      )}
     </p>
     <div class="flex flex-wrap items-end gap-3">
       <label>
-        Diagram trigger key
+        {t("Diagram trigger key")}
         <select bind:value={triggerId}>
-          <option value="">Choose a key</option>
+          <option value="">{t("Choose a key")}</option>
           {#each keys as key (key.id)}
             <option value={key.id}>{key.name} ({key.id})</option>
           {/each}
         </select>
       </label>
       <button type="button" disabled={!triggerId} onclick={assignDraft}>
-        Assign draft
+        {t("Assign draft")}
       </button>
       {#if assignment}
         <button type="button" onclick={previewAssignment}>
-          Preview assigned macro
+          {t("Preview assigned macro")}
         </button>
         <button type="button" onclick={clearAssignment}>
-          Clear assignment
+          {t("Clear assignment")}
         </button>
       {/if}
     </div>
     {#if assignment}
       <p class="text-sm" aria-live="polite">
-        Assigned diagram key: {assignment.key.name} ({assignment.key.id}).
+        {t(
+          "Assigned diagram key: {0} ({1}).",
+          assignment.key.name,
+          assignment.key.id,
+        )}
       </p>
     {/if}
   </fieldset>
 
   {#if planner.NormalizeMacro}
     <fieldset id="macro-document" class="mt-6 grid gap-3" disabled={busy}>
-      <legend class="font-medium">Portable macro document</legend>
+      <legend class="font-medium">{t("Portable macro document")}</legend>
       <p class="text-sm text-zinc-400">
-        Paste a v1 document to load it, or export the current draft and copy its
-        JSON. Nothing is saved automatically.
+        {t(
+          "Paste a v1 document to load it, or export the current draft and copy its JSON. Nothing is saved automatically.",
+        )}
       </p>
       <div class="flex flex-wrap gap-3">
-        <label>Macro ID <input bind:value={macroId} maxlength="48" /></label>
         <label>
-          Macro name <input bind:value={macroName} maxlength="100" />
+          {t("Macro ID")}
+          <input bind:value={macroId} maxlength="48" />
+        </label>
+        <label>
+          {t("Macro name")}
+          <input bind:value={macroName} maxlength="100" />
         </label>
       </div>
       <label>
-        Macro JSON <textarea
+        {t("Macro JSON")}
+        <textarea
           class="rounded-lg border p-2 font-mono"
           rows="4"
           maxlength={MAX_DOCUMENT}
@@ -450,60 +468,63 @@
       </label>
       <div class="flex flex-wrap gap-3">
         <button type="button" onclick={() => void exchangeDocument("import")}>
-          Load macro JSON
+          {t("Load macro JSON")}
         </button>
         <button type="button" onclick={() => void exchangeDocument("export")}>
-          Export macro JSON
+          {t("Export macro JSON")}
         </button>
       </div>
     </fieldset>
     <fieldset id="macro-collection" class="mt-6 grid gap-3" disabled={busy}>
-      <legend class="font-medium">Session macro collection</legend>
+      <legend class="font-medium">{t("Session macro collection")}</legend>
       <p class="text-sm text-zinc-400">
-        Keep up to {MAX_SAVED_MACROS} validated drafts during this session. Nothing
-        here is automatically saved or restored.
+        {t(
+          "Keep up to {0} validated drafts during this session. Nothing here is automatically saved or restored.",
+          MAX_SAVED_MACROS,
+        )}
       </p>
       <div class="flex flex-wrap items-end gap-3">
         <label>
-          Saved macro
+          {t("Saved macro")}
           <select bind:value={selectedMacroId}>
-            <option value="">Choose a macro</option>
+            <option value="">{t("Choose a macro")}</option>
             {#each collection as macro (macro.id)}
               <option value={macro.id}>{macro.name} ({macro.id})</option>
             {/each}
           </select>
         </label>
         <button type="button" onclick={() => void exchangeDocument("save")}>
-          Add draft to collection
+          {t("Add draft to collection")}
         </button>
         <button
           type="button"
           onclick={() => void exchangeDocument("load")}
           disabled={!selectedMacro}
         >
-          Load saved macro
+          {t("Load saved macro")}
         </button>
         <button type="button" onclick={removeMacro} disabled={!selectedMacro}>
-          Remove saved macro
+          {t("Remove saved macro")}
         </button>
       </div>
       {#if planner.LoadMacroCollection && planner.SaveMacroCollection}
         <p class="text-sm text-zinc-400">
-          Loading replaces the session collection, but not the current draft or
-          simulated assignment. Saving writes only the collection.
+          {t(
+            "Loading replaces the session collection, but not the current draft or simulated assignment. Saving writes only the collection.",
+          )}
         </p>
         <div class="flex flex-wrap gap-3">
           <button type="button" onclick={loadStoredCollection}>
             {collection.length === 0
-              ? "Load collection from disk"
-              : "Replace session with collection from disk"}
+              ? t("Load collection from disk")
+              : t("Replace session with collection from disk")}
           </button>
           <button
             type="button"
             onclick={saveStoredCollection}
             disabled={collection.length === 0 && collectionRevision === ""}
           >
-            Save collection to disk
+            {t("Save collection to disk")}
           </button>
         </div>
       {/if}
@@ -516,7 +537,7 @@
   {/if}
 
   {#if busy}
-    <p class="mt-4 text-sm" role="status">Working…</p>
+    <p class="mt-4 text-sm" role="status">{t("Working…")}</p>
   {/if}
   {#if message}
     <p class="mt-4 text-sm text-amber-100" role="alert">{message}</p>
@@ -525,14 +546,28 @@
     <div class="mt-4 text-sm">
       {#if preview.trigger}
         <p>
-          Simulated trigger: {preview.trigger.name} ({preview.trigger.id}).
+          {t(
+            "Simulated trigger: {0} ({1}).",
+            preview.trigger.name,
+            preview.trigger.id,
+          )}
         </p>
       {/if}
-      <p role="status">Planned duration: {preview.plan.duration_ms} ms</p>
-      <ol class="mt-2 list-inside list-decimal" aria-label="Planned events">
+      <p role="status">
+        {t("Planned duration: {0} ms", preview.plan.duration_ms)}
+      </p>
+      <ol
+        class="mt-2 list-inside list-decimal"
+        aria-label={t("Planned events")}
+      >
         {#each preview.plan.events as event}
           <li>
-            {event.at_ms} ms — {event.action === 1 ? "press" : "release"}, code {event.code}
+            {t(
+              "{0} ms — {1}, code {2}",
+              event.at_ms,
+              event.action === 1 ? t("press") : t("release"),
+              event.code,
+            )}
           </li>
         {/each}
       </ol>

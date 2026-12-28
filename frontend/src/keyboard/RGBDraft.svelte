@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, msg, t } from "../i18n.svelte";
   import { onMount } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { applyFailure, isRecoveryPending } from "./apply-failure";
@@ -32,9 +33,9 @@
   } = $props();
 
   const tools = {
-    select: { label: "One key", keyPrefix: "Draft key" },
-    paint: { label: "Paint", keyPrefix: "Paint key" },
-    erase: { label: "Erase", keyPrefix: "Erase key" },
+    select: { label: msg("One key"), keyPrefix: msg("Draft key") },
+    paint: { label: msg("Paint"), keyPrefix: msg("Paint key") },
+    erase: { label: msg("Erase"), keyPrefix: msg("Erase key") },
   } as const;
   type Tool = keyof typeof tools;
 
@@ -100,7 +101,7 @@
     if (kept === 0) return;
     undoable = false;
     pending = false;
-    message = "The current lighting is kept.";
+    message = t("The current lighting is kept.");
   });
 
   onMount(() => void connect());
@@ -116,7 +117,7 @@
       sent = parseSentDrawings(await binding.SentDrawings());
     } catch {
       sent = [];
-      message = "The history of sent drawings is unavailable.";
+      message = t("The history of sent drawings is unavailable.");
     }
   }
 
@@ -130,14 +131,14 @@
     const drawing = confirmed;
     confirmed = undefined;
     busy = true;
-    message = "Sending…";
+    message = t("Sending…");
     try {
       const result = (await binding.ApplyPerKey(drawing)) as {
         undoable?: unknown;
       } | null;
       if (typeof result?.undoable !== "boolean") throw new Error();
       undoable = result.undoable;
-      message = "Drawing sent. Per-key mode verified on the keyboard.";
+      message = t("Drawing sent. Per-key mode verified on the keyboard.");
     } catch (error) {
       message = applyFailure(error);
       pending = isRecoveryPending(error);
@@ -150,16 +151,18 @@
   async function undo(): Promise<void> {
     if (!binding || blocked || busy || !undoable) return;
     busy = true;
-    message = "Restoring…";
+    message = t("Restoring…");
     try {
       if ((await binding.UndoEffect()) !== true) throw new Error();
       pending = false;
       undoable = false;
-      message =
-        "Original lighting profile restored. The keyboard keeps the drawing you sent.";
+      message = t(
+        "Original lighting profile restored. The keyboard keeps the drawing you sent.",
+      );
     } catch {
-      message =
-        "Undo not confirmed. Keep the backup and consult the recovery procedure.";
+      message = t(
+        "Undo not confirmed. Keep the backup and consult the recovery procedure.",
+      );
     } finally {
       busy = false;
     }
@@ -174,19 +177,21 @@
     for (const [id, value] of Object.entries(entry.drawing.keys))
       keyColors.set(id, value);
     chooseTool("select");
-    message = "Drawing loaded into the draft. Nothing sent.";
+    message = t("Drawing loaded into the draft. Nothing sent.");
   }
 </script>
 
 <section class="panel" aria-labelledby={headingId}>
-  <h2 id={headingId} class="text-lg font-medium">Per-key RGB draft</h2>
+  <h2 id={headingId} class="text-lg font-medium">{t("Per-key RGB draft")}</h2>
   <p class="mt-2 text-sm text-zinc-400">
     {#if binding}
-      Colors stay in this diagram until you send them. Sent drawings are saved
-      on this computer.
+      {t(
+        "Colors stay in this diagram until you send them. Sent drawings are saved on this computer.",
+      )}
     {:else}
-      Offline only: colors affect this diagram, not the physical keyboard. The
-      draft is not saved.
+      {t(
+        "Offline only: colors affect this diagram, not the physical keyboard. The draft is not saved.",
+      )}
     {/if}
   </p>
 
@@ -194,7 +199,7 @@
     class="mt-4 flex flex-wrap items-center gap-4 text-sm"
     disabled={busy}
   >
-    <legend class="sr-only">Coloring tool</legend>
+    <legend class="sr-only">{t("Coloring tool")}</legend>
     {#each Object.entries(tools) as [value, { label }] (value)}
       <label class="flex items-center gap-2">
         <input
@@ -204,28 +209,28 @@
           checked={tool === value}
           onchange={() => chooseTool(value as Tool)}
         />
-        {label}
+        {t(label)}
       </label>
     {/each}
   </fieldset>
 
   <div class="mt-4 flex flex-wrap items-end gap-3">
     <label class="grid gap-1 text-sm">
-      Diagram key
+      {t("Diagram key")}
       <select
         class="rounded-lg border border-white/15 bg-zinc-950 p-2 disabled:opacity-50"
         disabled={busy || tool !== "select"}
         value={selected?.id ?? ""}
         onchange={(event) => selectKey(event.currentTarget.value)}
       >
-        <option value="">Select a key</option>
+        <option value="">{t("Select a key")}</option>
         {#each keys as key (key.id)}
           <option value={key.id}>{key.name} ({key.id})</option>
         {/each}
       </select>
     </label>
     <label class="grid gap-1 text-sm">
-      Draft color
+      {t("Draft color")}
       <input
         class="h-9 w-16 rounded-lg border border-white/15 bg-zinc-950 p-1 disabled:opacity-50"
         type="color"
@@ -239,7 +244,7 @@
       disabled={busy || !selected || tool !== "select"}
       onclick={applyColor}
     >
-      Apply draft color
+      {t("Apply draft color")}
     </button>
     <button
       type="button"
@@ -247,18 +252,26 @@
       disabled={busy || !selected || tool !== "select"}
       onclick={resetColor}
     >
-      Reset key color
+      {t("Reset key color")}
     </button>
   </div>
 
   <p class="mt-3 text-sm text-zinc-200" role="status">
     {#if tool !== "select"}
-      Click or drag across the diagram to {tool} keys. Colored keys: {keyColors.size}.
+      {tool === "paint"
+        ? t(
+            "Click or drag across the diagram to paint keys. Colored keys: {0}.",
+            keyColors.size,
+          )
+        : t(
+            "Click or drag across the diagram to erase keys. Colored keys: {0}.",
+            keyColors.size,
+          )}
     {:else if selected}
       {selected.name} ({selected.id}): {appliedColor ??
-        "no draft color applied"}
+        t("no draft color applied")}
     {:else}
-      Select a key in the list or diagram.
+      {t("Select a key in the list or diagram.")}
     {/if}
   </p>
 
@@ -277,7 +290,7 @@
   {#if binding}
     <div class="mt-4 flex flex-wrap items-end gap-3">
       <label class="grid gap-1 text-sm">
-        Uncolored keys
+        {t("Uncolored keys")}
         <input
           class="h-9 w-16 rounded-lg border border-white/15 bg-zinc-950 p-1"
           type="color"
@@ -288,7 +301,7 @@
       </label>
       {#if sent.length > 0}
         <label class="grid gap-1 text-sm">
-          Sent drawings
+          {t("Sent drawings")}
           <select
             class="rounded-lg border border-white/15 bg-zinc-950 p-2"
             disabled={busy}
@@ -299,10 +312,10 @@
               if (value !== "") load(Number(value));
             }}
           >
-            <option value="">Load a drawing</option>
+            <option value="">{t("Load a drawing")}</option>
             {#each sent as entry, index (index)}
               <option value={index}>
-                {new Date(entry.sentAt).toLocaleString()}
+                {new Date(entry.sentAt).toLocaleString(locale())}
               </option>
             {/each}
           </select>
@@ -310,8 +323,9 @@
       {/if}
       {#if confirmed}
         <p class="text-sm text-amber-100">
-          Send this drawing? It permanently replaces the per-key colors stored
-          in the keyboard. Only drawings sent from this app can be sent again.
+          {t(
+            "Send this drawing? It permanently replaces the per-key colors stored in the keyboard. Only drawings sent from this app can be sent again.",
+          )}
         </p>
         <button
           type="button"
@@ -319,14 +333,14 @@
           disabled={blocked || busy}
           onclick={send}
         >
-          Replace the keyboard colors
+          {t("Replace the keyboard colors")}
         </button>
         <button
           type="button"
           class="rounded-lg border border-white/15 px-4 py-2 text-sm"
           onclick={() => (confirmed = undefined)}
         >
-          Back
+          {t("Back")}
         </button>
       {:else}
         <button
@@ -335,7 +349,7 @@
           disabled={blocked || busy}
           onclick={prepare}
         >
-          Send drawing to the keyboard
+          {t("Send drawing to the keyboard")}
         </button>
       {/if}
       {#if undoable}
@@ -345,7 +359,7 @@
           disabled={blocked || busy}
           onclick={undo}
         >
-          Restore the previous lighting
+          {t("Restore the previous lighting")}
         </button>
       {/if}
       {#if undoable || pending}
@@ -355,15 +369,16 @@
     <p
       class="mt-3 text-sm text-zinc-200"
       role="status"
-      aria-label="Per-key hardware feedback"
+      aria-label={t("Per-key hardware feedback")}
     >
       {message}
     </p>
   {:else}
     <p class="mt-4 text-sm text-zinc-400">
-      This drawing stays on this computer. Sending it permanently replaces the
-      colors stored in the keyboard, so it must be allowed first: start the app
-      with <code class="font-mono">KEYZ_DESKTOP_APPLY=1 keyz-desktop</code>.
+      {t(
+        "This drawing stays on this computer. Sending it permanently replaces the colors stored in the keyboard, so it must be allowed first: start the app with",
+      )}
+      <code class="font-mono">KEYZ_DESKTOP_APPLY=1 keyz-desktop</code>.
     </p>
   {/if}
 </section>

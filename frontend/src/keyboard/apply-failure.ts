@@ -1,3 +1,5 @@
+import { t } from "../i18n.svelte";
+
 const RECOVERY_PENDING = "lighting-recovery-pending";
 
 const codeOf = (error: unknown): unknown =>
@@ -10,14 +12,22 @@ export const isRecoveryPending = (error: unknown): boolean =>
 export function applyFailure(error: unknown): string {
   switch (codeOf(error)) {
     case "lighting-access-denied":
-      return "Linux denied access to the wired keyboard. Check the temporary permissions on its hidraw node. No write performed.";
+      return t(
+        "Linux denied access to the wired keyboard. Check the temporary permissions on its hidraw node. No write performed.",
+      );
     case "lighting-no-wired-keyboard":
-      return "No wired KEYZ detected. Connect via USB; the receiver is read-only. No write performed.";
+      return t(
+        "No wired KEYZ detected. Connect via USB; the receiver is read-only. No write performed.",
+      );
     case RECOVERY_PENDING:
-      return "A recovery backup exists or is inaccessible. An earlier lighting change is still pending. If the keyboard looks right, keep the current lighting; otherwise follow the recovery procedure.";
+      return t(
+        "A recovery backup exists or is inaccessible. An earlier lighting change is still pending. If the keyboard looks right, keep the current lighting; otherwise follow the recovery procedure.",
+      );
     case "lighting-drawing-not-saved":
-      return "The drawing could not be saved locally. No write performed.";
+      return t("The drawing could not be saved locally. No write performed.");
     default:
-      return "Apply not confirmed. If a backup exists, keep it and consult the recovery procedure.";
+      return t(
+        "Apply not confirmed. If a backup exists, keep it and consult the recovery procedure.",
+      );
   }
 }

@@ -1,3 +1,4 @@
+import { t } from "./i18n.svelte";
 import { isRecord } from "./input-planner";
 import { EFFECTS, LEVELS } from "./keyboard/engine";
 
@@ -93,7 +94,7 @@ export function parseSnapshot(payload: unknown): Snapshot {
   const known = new Set(installed.map(({ id }) => id));
   const others = [...settings.keys()]
     .filter((id) => !known.has(id))
-    .map((id) => ({ id, name: `Steam game ${id} (not found)` }));
+    .map((id) => ({ id, name: t("Steam game {0} (not found)", id) }));
   return {
     revision: payload.revision,
     error: payload.error,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n.svelte";
   import { onMount } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { keys, type Key } from "./model";
@@ -57,7 +58,7 @@
       for (const macro of saved.macros) macros.set(macro.id, macro);
       for (const [id, target] of saved.targets) targets.set(id, target);
     } catch {
-      message = "The last sent configuration is unavailable.";
+      message = t("The last sent configuration is unavailable.");
       return;
     }
     // A macro already sent keeps its content until an explicit reload.
@@ -75,7 +76,7 @@
       for (const macro of collection)
         if (replace || !macros.has(macro.id)) macros.set(macro.id, macro);
     } catch {
-      message = "The saved macro collection is unavailable.";
+      message = t("The saved macro collection is unavailable.");
     } finally {
       loading = false;
     }
@@ -95,8 +96,8 @@
 
   function describe(target: Target): string {
     if ("macro" in target)
-      return `macro ${macros.get(target.macro)?.name ?? target.macro}`;
-    return labelByCode.get(target.key) ?? `Linux code ${target.key}`;
+      return t("macro {0}", macros.get(target.macro)?.name ?? target.macro);
+    return labelByCode.get(target.key) ?? t("Linux code {0}", target.key);
   }
 
   function assign(event: Event): void {
@@ -132,13 +133,13 @@
     const { document, reset } = pending;
     pending = undefined;
     busy = true;
-    message = "Sending…";
+    message = t("Sending…");
     try {
       if ((await binding.ApplyKeys(document)) !== true) throw new Error();
       if (reset) targets.clear();
       message = reset
-        ? "Factory keys sent. The readable part was verified."
-        : "Keys and macros stored. The readable part was verified.";
+        ? t("Factory keys sent. The readable part was verified.")
+        : t("Keys and macros stored. The readable part was verified.");
     } catch (error) {
       const code = error instanceof Error ? error.message : error;
       if (reset && code === KEYS_NOT_SAVED) targets.clear();
@@ -151,36 +152,38 @@
 
 <section class="panel" aria-labelledby="stored-keys-title">
   <h2 id="stored-keys-title" class="text-lg font-medium">
-    Keys in the keyboard
+    {t("Keys in the keyboard")}
   </h2>
   <p class="mt-2 text-sm text-zinc-400">
-    Experimental, wired USB only. The keyboard runs these keys and macros by
-    itself. The list starts from the last configuration verified from this
-    computer, not from a reading of the keyboard. Keep its WIN/IOS switch on
-    WIN.
+    {t(
+      "Experimental, wired USB only. The keyboard runs these keys and macros by itself. The list starts from the last configuration verified from this computer, not from a reading of the keyboard. Keep its WIN/IOS switch on WIN.",
+    )}
   </p>
 
   {#if ready}
     <div class="mt-4 flex flex-wrap items-end gap-3">
       {#if !selected}
         <p class="text-sm text-zinc-300">
-          Select a key on the diagram to change it.
+          {t("Select a key on the diagram to change it.")}
         </p>
       {:else if !assignable}
         <p class="text-sm text-amber-100">
-          {selected.name} cannot be changed: its setting cannot be verified.
+          {t(
+            "{0} cannot be changed: its setting cannot be verified.",
+            selected.name,
+          )}
         </p>
       {:else}
         <label class="grid gap-1 text-sm">
-          Action of {selected.name}
+          {t("Action of {0}", selected.name)}
           <select
             class="rounded-lg border border-white/15 bg-zinc-950 p-2"
             {value}
             disabled={busy}
             onchange={assign}
           >
-            <option value="">Factory action</option>
-            <optgroup label="Keys">
+            <option value="">{t("Factory action")}</option>
+            <optgroup label={t("Keys")}>
               {#each keys as key (key.id)}
                 {const choice = $derived(choiceById.get(key.id))}
                 {#if choice}
@@ -189,7 +192,7 @@
               {/each}
             </optgroup>
             {#if macros.size > 0}
-              <optgroup label="Macros">
+              <optgroup label={t("Macros")}>
                 {#each macros.values() as macro (macro.id)}
                   <option value={`macro:${macro.id}`}>{macro.name}</option>
                 {/each}
@@ -204,23 +207,23 @@
           disabled={busy || loading}
           onclick={() => loadMacros(true)}
         >
-          Reload saved macros
+          {t("Reload saved macros")}
         </button>
       {/if}
     </div>
 
     {#if targets.size > 0}
-      <ul class="mt-4 grid gap-2 text-sm" aria-label="Changed keys">
+      <ul class="mt-4 grid gap-2 text-sm" aria-label={t("Changed keys")}>
         {#each targets as [id, target] (id)}
           <li class="flex items-center gap-3">
             <span>{labels.get(id) ?? id} → {describe(target)}</span>
             <button
               type="button"
-              aria-label={`Remove ${labels.get(id) ?? id}`}
+              aria-label={t("Remove {0}", labels.get(id) ?? id)}
               disabled={busy}
               onclick={() => remove(id)}
             >
-              Remove
+              {t("Remove")}
             </button>
           </li>
         {/each}
@@ -231,16 +234,17 @@
       {#if pending}
         <p class="text-sm text-amber-100">
           {pending.reset
-            ? "Restore the factory keys?"
-            : "Store these keys in the keyboard?"} This replaces every assignment
-          and macro already stored, including those made with other software. They
-          cannot be fully backed up.
+            ? t("Restore the factory keys?")
+            : t("Store these keys in the keyboard?")}
+          {t(
+            "This replaces every assignment and macro already stored, including those made with other software. They cannot be fully backed up.",
+          )}
         </p>
         <button type="button" disabled={blocked || busy} onclick={send}>
-          Replace the keyboard keys
+          {t("Replace the keyboard keys")}
         </button>
         <button type="button" onclick={() => (pending = undefined)}>
-          Back
+          {t("Back")}
         </button>
       {:else}
         <button
@@ -248,14 +252,14 @@
           disabled={blocked || busy || loading || targets.size === 0}
           onclick={() => prepare(false)}
         >
-          Send keys to the keyboard
+          {t("Send keys to the keyboard")}
         </button>
         <button
           type="button"
           disabled={blocked || busy || loading}
           onclick={() => prepare(true)}
         >
-          Restore factory keys
+          {t("Restore factory keys")}
         </button>
       {/if}
     </div>
@@ -264,7 +268,7 @@
   <p
     class="mt-3 text-sm text-zinc-200"
     role="status"
-    aria-label="Stored keys feedback"
+    aria-label={t("Stored keys feedback")}
   >
     {message}
   </p>

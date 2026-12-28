@@ -14,6 +14,7 @@
 </script>
 
 <script lang="ts">
+  import { t } from "../i18n.svelte";
   import { onMount } from "svelte";
 
   let {
@@ -51,12 +52,13 @@
     disabled={disabled || busy}
     onclick={keep}
   >
-    Keep the current lighting
+    {t("Keep the current lighting")}
   </button>
   {#if failed}
     <p class="text-sm text-amber-100" role="alert">
-      Nothing changed: the current lighting could not be verified. Connect the
-      keyboard over USB and try again.
+      {t(
+        "Nothing changed: the current lighting could not be verified. Connect the keyboard over USB and try again.",
+      )}
     </p>
   {/if}
 {/if}

@@ -1,3 +1,5 @@
+import { t } from "../i18n.svelte";
+
 // Petit moteur de simulation : il reproduit les cas d'utilisation de la CLI
 // (luminosité, effet, aperçu, application, annulation) sans matériel, sans
 // stockage et sans appel natif. Aucune écriture n'est possible depuis l'UI.
@@ -76,7 +78,7 @@ export class FakeEngine {
   #device: Settings = { level: 80, effect: "static" };
   #draft: Settings = { level: 80, effect: "static" };
   #snapshot: Settings | null = null;
-  #message = "Offline simulation: nothing is sent to the keyboard.";
+  #message: string = t("Offline simulation: nothing is sent to the keyboard.");
 
   constructor(scheduler: Scheduler = timeoutScheduler) {
     this.#scheduler = scheduler;
@@ -95,28 +97,31 @@ export class FakeEngine {
   setLevel(value: number): void {
     const level = snapLevel(value);
     this.#draft = { ...this.#draft, level };
-    this.#message = `Draft at ${level} %, not applied.`;
+    this.#message = t("Draft at {0} %, not applied.", level);
   }
 
   setEffect(effect: Effect): void {
     this.#draft = { ...this.#draft, effect };
-    this.#message = `Draft effect: ${effect}.`;
+    this.#message = t("Draft effect: {0}.", effect);
   }
 
   loadDraft({ level, effect }: Settings): void {
     this.#draft = { level, effect };
-    this.#message = "Local profile loaded into the draft, not applied.";
+    this.#message = t("Local profile loaded into the draft, not applied.");
   }
 
   preview(): void {
     if (this.#phase === "apercu") {
-      this.#message = "A preview is already running.";
+      this.#message = t("A preview is already running.");
       return;
     }
     this.#snapshot = clone(this.#device);
     this.#device = clone(this.#draft);
     this.#phase = "apercu";
-    this.#message = `Preview for ${PREVIEW_MS / 1000} s, no hardware write.`;
+    this.#message = t(
+      "Preview for {0} s, no hardware write.",
+      PREVIEW_MS / 1000,
+    );
     this.#timer = this.#scheduler.schedule(
       () => this.#endPreview(),
       PREVIEW_MS,
@@ -125,25 +130,25 @@ export class FakeEngine {
 
   apply(): void {
     if (this.#phase === "apercu") {
-      this.#message = "Finish or cancel the preview before applying.";
+      this.#message = t("Finish or cancel the preview before applying.");
       return;
     }
     this.#snapshot = clone(this.#device);
     this.#device = clone(this.#draft);
     this.#phase = "application";
-    this.#message = "Setting applied to the simulation.";
+    this.#message = t("Setting applied to the simulation.");
   }
 
   cancel(): void {
     if (this.#phase === "apercu") this.#stopTimer();
     if (!this.#snapshot) {
-      this.#message = "Nothing to undo.";
+      this.#message = t("Nothing to undo.");
       return;
     }
     this.#device = clone(this.#snapshot);
     this.#snapshot = null;
     this.#phase = "simulation";
-    this.#message = "Change cancelled, previous state restored.";
+    this.#message = t("Change cancelled, previous state restored.");
   }
 
   #endPreview(): void {
@@ -152,7 +157,7 @@ export class FakeEngine {
     if (this.#snapshot) this.#device = clone(this.#snapshot);
     this.#snapshot = null;
     this.#phase = "simulation";
-    this.#message = "Preview finished, previous setting restored.";
+    this.#message = t("Preview finished, previous setting restored.");
   }
 
   #stopTimer(): void {

@@ -1,12 +1,13 @@
+import { msg } from "./i18n.svelte";
 import { isRecord } from "./input-planner";
 
 const REPOSITORY = "https://github.com/medzoner-org/keyz-elite";
 
 export const LINKS = [
-  { label: "Source code", url: REPOSITORY },
-  { label: "Releases", url: `${REPOSITORY}/releases` },
-  { label: "Documentation", url: `${REPOSITORY}#readme` },
-  { label: "Report a problem", url: `${REPOSITORY}/issues` },
+  { label: msg("Source code"), url: REPOSITORY },
+  { label: msg("Releases"), url: `${REPOSITORY}/releases` },
+  { label: msg("Documentation"), url: `${REPOSITORY}#readme` },
+  { label: msg("Report a problem"), url: `${REPOSITORY}/issues` },
 ] as const;
 
 /** One line of the details, in display order. */
@@ -29,22 +30,22 @@ export function parseDetails(payload: unknown): Detail[] {
   const { build } = payload;
   const commit = text(build.commit);
   const details = [
-    { label: "Version", value: text(build.version) },
+    { label: msg("Version"), value: text(build.version) },
     {
-      label: "Commit",
+      label: msg("Commit"),
       value: commit && build.modified === true ? `${commit}, modified` : commit,
     },
-    { label: "Commit date", value: text(build.date).slice(0, 10) },
-    { label: "Platform", value: text(build.platform) },
-    { label: "System", value: text(payload.system) },
-    { label: "Kernel", value: text(payload.kernel) },
-    { label: "Desktop", value: text(payload.desktop) },
-    { label: "Session", value: text(payload.session) },
+    { label: msg("Commit date"), value: text(build.date).slice(0, 10) },
+    { label: msg("Platform"), value: text(build.platform) },
+    { label: msg("System"), value: text(payload.system) },
+    { label: msg("Kernel"), value: text(payload.kernel) },
+    { label: msg("Desktop"), value: text(payload.desktop) },
+    { label: msg("Session"), value: text(payload.session) },
     { label: "Go", value: text(build.go) },
     { label: "Wails", value: text(build.wails) },
     { label: "KEYZ_HID_MODE", value: text(payload.hid_mode) || "not set" },
-    { label: "Settings", value: text(payload.config_dir) },
-    { label: "Saved data", value: text(payload.state_dir) },
+    { label: msg("Settings"), value: text(payload.config_dir) },
+    { label: msg("Saved data"), value: text(payload.state_dir) },
   ];
   return details.filter(({ value }) => value !== "");
 }

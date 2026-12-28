@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { msg, t } from "../i18n.svelte";
   import { onDestroy } from "svelte";
 
   const title = $props.id();
-  const bands = ["Bass", "Mid", "Treble"] as const;
+  const bands = [msg("Bass"), msg("Mid"), msg("Treble")] as const;
   const colors = ["bg-rose-400", "bg-emerald-400", "bg-sky-400"] as const;
   // Relative levels for a short, fixed synthetic sample. No audio is captured
   // or played; these values only drive the simulated lighting.
@@ -19,7 +20,7 @@
   let frame = $state<number | null>(null);
   const levels = $derived(frame === null ? null : frames[frame]);
   let timer: ReturnType<typeof setInterval> | undefined;
-  let feedback = $state("Ready.");
+  let feedback = $state(t("Ready."));
 
   function clearTimer(): void {
     clearInterval(timer);
@@ -35,14 +36,14 @@
   function play(): void {
     if (timer !== undefined) return;
     frame = 0;
-    feedback = "Playing synthetic lighting sample.";
+    feedback = t("Playing synthetic lighting sample.");
     timer = setInterval(() => {
       const next = (frame ?? 0) + 1;
       if (next < frames.length) {
         frame = next;
         return;
       }
-      stop("Sample finished.");
+      stop(t("Sample finished."));
     }, frameDurationMs);
   }
 
@@ -50,17 +51,18 @@
 </script>
 
 <section class="panel" aria-labelledby={title}>
-  <h2 id={title} class="text-lg font-medium">Audio-reactive RGB demo</h2>
+  <h2 id={title} class="text-lg font-medium">{t("Audio-reactive RGB demo")}</h2>
   <p class="mt-2 text-sm text-zinc-400">
-    Three lighting zones follow a synthetic signal. This offline demo uses no
-    microphone, system audio or keyboard connection.
+    {t(
+      "Three lighting zones follow a synthetic signal. This offline demo uses no microphone, system audio or keyboard connection.",
+    )}
   </p>
   <div class="mt-4 grid gap-3 sm:grid-cols-3">
     {#each bands as band, i (band)}
       <div class="rounded-lg border border-white/10 bg-zinc-950 p-3">
         <div class="flex justify-between gap-2 text-sm">
-          <span>{band}</span>
-          <span aria-label={`${band} level`} class="tabular-nums">
+          <span>{t(band)}</span>
+          <span aria-label={t("{0} level", t(band))} class="tabular-nums">
             {levels?.[i] ?? 0} %
           </span>
         </div>
@@ -83,15 +85,15 @@
       onclick={play}
       disabled={frame !== null}
     >
-      Play synthetic sample
+      {t("Play synthetic sample")}
     </button>
     <button
       type="button"
       class="rounded-lg border border-white/15 px-4 py-2 text-sm disabled:opacity-50"
-      onclick={() => stop("Sample stopped.")}
+      onclick={() => stop(t("Sample stopped."))}
       disabled={frame === null}
     >
-      Stop sample
+      {t("Stop sample")}
     </button>
   </div>
   <p role="status" class="mt-3 text-sm text-zinc-200">{feedback}</p>

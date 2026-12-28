@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { msg, t } from "../i18n.svelte";
   import { keys, knob, UNIT, viewBox, type Key } from "./model";
 
   interface Props {
@@ -27,7 +28,7 @@
     disabled = false,
     keyColors,
     baseColor,
-    keyLabelPrefix = "Key",
+    keyLabelPrefix = msg("Key"),
   }: Props = $props();
 
   const glow = $derived(`color-mix(in srgb, #fdc60a ${level}%, #8b8b90)`);
@@ -119,7 +120,7 @@
   onpointerdown={startStroke}
   onpointermove={continueStroke}
   onlostpointercapture={endStroke}
-  aria-label="AZERTY keyboard diagram"
+  aria-label={t("AZERTY keyboard diagram")}
 >
   {#each keys as key (key.id)}
     {const color = $derived(keyColors?.get(key.id) ?? baseColor)}
@@ -135,7 +136,7 @@
       tabindex="0"
       aria-disabled={disabled}
       aria-pressed={onpaint ? undefined : selectedId === key.id}
-      aria-label={`${keyLabelPrefix} ${key.name}`}
+      aria-label={`${t(keyLabelPrefix)} ${key.name}`}
       onclick={(event) => handleClick(event, key)}
       onkeydown={(event) => handleKeydown(event, key)}
     >

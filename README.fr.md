@@ -96,23 +96,23 @@ Ces modes n’arrêtent pas une commande déjà lancée.
 ### Dongle 2,4 GHz
 
 `KEYZ_HID_MODE=read-only keyz receiver-status` affiche l’effet et la luminosité
-après deux lectures identiques. Dans l’application, utiliser **Read receiver
-status** pour le dongle et **Read status** pour l’USB. L’un ne remplace jamais
+après deux lectures identiques. Dans l’application, utiliser **Lire l’état
+du récepteur** pour le dongle et **Lire l’état** pour l’USB. L’un ne remplace jamais
 l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/receiver.md).
 
 ## Éclairage et récupération
 
-- **Hardware lighting**, dans l’application, applique un effet ou règle la
+- **Éclairage du clavier**, dans l’application, applique un effet ou règle la
   luminosité de l’effet actif, avec une confirmation, une sauvegarde privée et une
-  relecture. On peut essayer plusieurs luminosités à la suite. **Restore the
-  original profile** revient à l’éclairage d’avant le premier changement, dans la même
-  session et sans rebranchement seulement. **Keep the
-  current lighting** garde l’éclairage actuel : la sauvegarde devient
+  relecture. On peut essayer plusieurs luminosités à la suite. **Restaurer le
+  profil d’origine** revient à l’éclairage d’avant le premier changement, dans la même
+  session et sans rebranchement seulement. **Garder
+  l’éclairage actuel** garde l’éclairage actuel : la sauvegarde devient
   `previous-lighting-*.json` et n’est jamais supprimée. L’application de `static` et
   son annulation ont été vérifiées sur le clavier, sur les 128 octets du profil.
-- **Per-key RGB draft** colorie le schéma, touche par touche ou en glissant avec
-  **Paint**. **Erase** redonne la couleur **Uncolored keys** sans éteindre la touche.
-  **Send drawing to the keyboard** remplace définitivement les couleurs par touche
+- **Brouillon RGB par touche** colorie le schéma, touche par touche ou en glissant avec
+  **Peindre**. **Effacer** redonne la couleur **Touches non colorées** sans éteindre la touche.
+  **Envoyer le dessin au clavier** remplace définitivement les couleurs par touche
   du clavier : elles ne peuvent être ni relues ni restaurées. Les 20 derniers
   dessins sont gardés sur l’ordinateur juste avant l’envoi : l’un d’eux peut donc y
   figurer même si l’envoi a échoué. L’envoi a été confirmé sur le
@@ -122,10 +122,10 @@ l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/rece
   `KEYZ_DESKTOP_APPLY=1`. Les réglages simulés ne changent jamais le clavier.
 - `KEYZ_DESKTOP_PREVIEW=1` autorise des aperçus de cinq secondes, y compris la vitesse
   et le multicolore si le clavier est déjà en Neon Stream avec des réglages reconnus.
-- **Audio-reactive RGB demo** est une simulation : ni micro, ni son du système, ni
+- **Démo RGB réactive au son** est une simulation : ni micro, ni son du système, ni
   clavier.
-- 15 effets et six luminosités sont pris en charge, mais tous n’ont pas été essayés
-  sur le clavier. Certains clignotent rapidement.
+- 15 effets et six luminosités sont pris en charge. Les 15 effets ont été essayés sur un
+  clavier. Certains clignotent rapidement.
 - `keyz power` affiche la valeur brute de veille et le niveau d’anti-rebond. `keyz
   debounce` change ce dernier ; son effet n’a pas été mesuré. Il n’y a plus de
   commande de veille depuis la `v0.9.0` : aucune mise en veille n’a été constatée pendant nos essais.
@@ -168,8 +168,8 @@ Si le résultat est incertain :
    rebrancher, puis revérifier le nœud et ses droits
    ([Brancher le clavier](#brancher-le-clavier)).
    Après des délais dépassés à répétition, le brancher directement sur le PC, sans hub USB.
-3. Si l’éclairage convient, choisir **Keep the current lighting** dans
-   l’application. Après un redémarrage, le bouton est sous **Lighting > Steam games**.
+3. Si l’éclairage convient, choisir **Garder l’éclairage actuel** dans
+   l’application. Après un redémarrage, le bouton est sous **Éclairage > Jeux Steam**.
 4. Sinon, fermer l’application et, **sur le même clavier physique**, lancer :
 
    ```sh
@@ -192,7 +192,7 @@ distinct : l’éclairage d’avant le jeu peut encore revenir.
 
 ## Touches et macros dans le clavier
 
-`keyz keys`, ou **Keys in the keyboard** dans l’application lancée avec
+`keyz keys`, ou **Touches dans le clavier** dans l’application lancée avec
 `KEYZ_DESKTOP_APPLY=1`, change des touches et enregistre des macros que le clavier
 filaire exécute lui-même. C’est expérimental et cela remplace toutes les
 affectations déjà enregistrées : lire d’abord
@@ -203,13 +203,13 @@ affectations déjà enregistrées : lire d’abord
 `keyz games watch FICHIER` applique un effet ou une luminosité pendant un jeu Steam,
 puis rétablit l’éclairage précédent. C’est expérimental et confirmé sur le clavier
 avec deux jeux : voir [le format et ses limites](docs/games.md) (en anglais). Il se
-règle dans l’application, sous **Lighting > Steam games**. Un service facultatif peut
+règle dans l’application, sous **Éclairage > Jeux Steam**. Un service facultatif peut
 le [lancer à l’ouverture de session](docs/games.md#start-with-your-session).
 
 ## Version et diagnostic
 
-`keyz version` affiche la version et le commit. **Settings > About** montre aussi les
-informations système utiles à un rapport de bug ; **Copy details** les copie sans nom
+`keyz version` affiche la version et le commit. **Réglages > À propos** montre aussi les
+informations système utiles à un rapport de bug ; **Copier les détails** les copie sans nom
 d’utilisateur ni chemin personnalisé. Les relire avant de les publier : un nom de
 système ou de noyau personnalisé est affiché tel quel.
 

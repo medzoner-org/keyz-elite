@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "./i18n.svelte";
   import { onMount } from "svelte";
   import type { Settings } from "./keyboard/engine";
   import {
@@ -26,7 +27,7 @@
   let busy = $state(false);
   let binding = $state<ReturnType<typeof wailsProfiles>>(null);
   let message = $state(
-    "Local profiles require the desktop app. Simulation stays available.",
+    t("Local profiles require the desktop app. Simulation stays available."),
   );
   const selected = $derived(profiles.find(({ id }) => id === selectedID));
   const named = $derived(name.length > 0);
@@ -44,15 +45,15 @@
   async function run(work: () => Promise<string>): Promise<void> {
     if (busy) return;
     busy = true;
-    message = "Working…";
+    message = t("Working…");
     try {
       message = await work();
     } catch (error) {
       const detail = error instanceof Error ? error.message : error;
       message =
         typeof detail === "string"
-          ? `Local profile operation failed: ${detail.slice(0, 240)}`
-          : "Local profile operation failed.";
+          ? t("Local profile operation failed: {0}", detail.slice(0, 240))
+          : t("Local profile operation failed.");
     } finally {
       busy = false;
     }
@@ -73,8 +74,8 @@
       profiles = parseProfiles(await api.List());
       select(profiles.find(({ id }) => id === selectedID));
       return profiles.length === 0
-        ? "No local profiles yet."
-        : "Local profiles are ready.";
+        ? t("No local profiles yet.")
+        : t("Local profiles are ready.");
     });
   }
 
@@ -85,7 +86,9 @@
         ? previous.id !== entry.id
         : profiles.some(({ id }) => id === entry.id)
     ) {
-      throw new Error("Unexpected local profile identifier; refresh the list.");
+      throw new Error(
+        t("Unexpected local profile identifier; refresh the list."),
+      );
     }
     profiles = [...profiles.filter(({ id }) => id !== entry.id), entry];
     select(entry);
@@ -96,7 +99,7 @@
     if (!api || !named) return;
     void run(async () => {
       saveEntry(await api.Create(name, draft.effect, draft.level));
-      return "Profile created from the simulation draft.";
+      return t("Profile created from the simulation draft.");
     });
   }
 
@@ -112,19 +115,21 @@
             await api.Save(id, revision, draft.effect, draft.level),
             entry,
           );
-          return "Simulation draft saved to the local profile.";
+          return t("Simulation draft saved to the local profile.");
         case "rename":
           saveEntry(await api.Rename(id, revision, name), entry);
-          return "Profile renamed.";
+          return t("Profile renamed.");
         case "duplicate":
           saveEntry(await api.Duplicate(id, revision, name));
-          return "Profile duplicated.";
+          return t("Profile duplicated.");
         case "restore": {
           const previous = history?.find(({ revision }) => revision === target);
           if (!previous || previous.revision === revision)
-            return "Choose an earlier revision.";
+            return t("Choose an earlier revision.");
           saveEntry(await api.Restore(id, revision, previous.revision), entry);
-          return "Revision restored to the local profile. Simulation unchanged.";
+          return t(
+            "Revision restored to the local profile. Simulation unchanged.",
+          );
         }
       }
     });
@@ -139,10 +144,14 @@
       target = "";
       const revisions = parseHistory(await api.History(entry.id));
       if (revisions[0].revision !== entry.revision) {
-        throw new Error("The profile changed; refresh the list and try again.");
+        throw new Error(
+          t("The profile changed; refresh the list and try again."),
+        );
       }
       history = revisions;
-      return "Profile history loaded. Choose an earlier revision to restore.";
+      return t(
+        "Profile history loaded. Choose an earlier revision to restore.",
+      );
     });
   }
 
@@ -155,7 +164,7 @@
       await api.Delete(entry.id, entry.revision);
       profiles = profiles.filter(({ id }) => id !== entry.id);
       select();
-      return "Profile and its history deleted.";
+      return t("Profile and its history deleted.");
     });
   }
 
@@ -168,7 +177,7 @@
     if (!api || !file) return;
     void run(async () => {
       saveEntry(await api.ImportJSON(await readProfileFile(file)));
-      return "JSON profile imported. Simulation unchanged.";
+      return t("JSON profile imported. Simulation unchanged.");
     });
   }
 
@@ -178,34 +187,37 @@
     if (!api || !entry) return;
     void run(async () =>
       parseExport(await api.Export(entry.id, entry.revision))
-        ? "JSON profile exported."
-        : "Export cancelled.",
+        ? t("JSON profile exported.")
+        : t("Export cancelled."),
     );
   }
 
   function load(): void {
     if (!selected) return;
     onload({ level: selected.level, effect: selected.effect });
-    message = "Profile loaded into the simulation draft. No USB write.";
+    message = t("Profile loaded into the simulation draft. No USB write.");
   }
 </script>
 
 <section class="panel" aria-labelledby="local-profiles-title">
   <h2 id="local-profiles-title" class="text-lg font-medium">
-    Local lighting profiles
+    {t("Local lighting profiles")}
   </h2>
   <p class="mt-2 text-sm text-zinc-400">
-    Save or load the simulation draft. Profiles and history are stored locally;
-    none of these actions writes to USB.
+    {t(
+      "Save or load the simulation draft. Profiles and history are stored locally; none of these actions writes to USB.",
+    )}
   </p>
-  <p class="mt-2 text-sm">Current draft: {draft.effect}, {draft.level} %</p>
+  <p class="mt-2 text-sm">
+    {t("Current draft: {0}, {1} %", draft.effect, draft.level)}
+  </p>
 
   {#if binding}
     <fieldset class="mt-4 grid gap-3" disabled={busy}>
-      <legend class="sr-only">Manage local profiles</legend>
+      <legend class="sr-only">{t("Manage local profiles")}</legend>
       <div class="grid gap-3 sm:grid-cols-2">
         <label class="text-sm" for="local-profile">
-          Saved profile
+          {t("Saved profile")}
           <select
             id="local-profile"
             class={field}
@@ -215,7 +227,7 @@
                 profiles.find(({ id }) => id === event.currentTarget.value),
               )}
           >
-            <option value="">Select a profile</option>
+            <option value="">{t("Select a profile")}</option>
             {#each profiles as profile (profile.id)}
               <option value={profile.id}>
                 {profile.name} — {profile.effect}, {profile.level} %
@@ -224,7 +236,7 @@
           </select>
         </label>
         <label class="text-sm" for="local-profile-name">
-          Profile name
+          {t("Profile name")}
           <input
             id="local-profile-name"
             class={field}
@@ -233,75 +245,79 @@
             aria-describedby="local-name-hint"
           />
           <span id="local-name-hint" class="text-xs text-zinc-400">
-            Up to 32 UTF-8 bytes.
+            {t("Up to 32 UTF-8 bytes.")}
           </span>
         </label>
       </div>
       <div class="flex flex-wrap gap-2">
         <button class={button} disabled={!named} onclick={create}>
-          Create from draft
+          {t("Create from draft")}
         </button>
         <button class={button} disabled={!selected} onclick={load}>
-          Load into simulation
+          {t("Load into simulation")}
         </button>
         <button
           class={button}
           disabled={!selected}
           onclick={() => edit("save")}
         >
-          Save draft to profile
+          {t("Save draft to profile")}
         </button>
         <button
           class={button}
           disabled={!selected || !named}
           onclick={() => edit("rename")}
         >
-          Rename profile
+          {t("Rename profile")}
         </button>
         <button
           class={button}
           disabled={!selected || !named}
           onclick={() => edit("duplicate")}
         >
-          Duplicate profile
+          {t("Duplicate profile")}
         </button>
       </div>
       <div class="flex flex-wrap gap-2">
         <button class={button} disabled={!selected} onclick={showHistory}>
-          Show history
+          {t("Show history")}
         </button>
         <button class={button} disabled={!selected} onclick={exportFile}>
-          Export JSON
+          {t("Export JSON")}
         </button>
         <button
           class={button}
           disabled={!selected || confirmingDelete}
           onclick={() => (confirmingDelete = true)}
         >
-          Delete profile
+          {t("Delete profile")}
         </button>
         <button class={button} onclick={refreshProfiles}>
-          Refresh profiles
+          {t("Refresh profiles")}
         </button>
       </div>
       {#if confirmingDelete && selected}
         <div class="rounded-lg border border-amber-400/40 p-3 text-sm">
           <p>
-            Delete “{selected.name}” and its local history? This cannot be
-            undone.
+            {t(
+              "Delete “{0}” and its local history? This cannot be undone.",
+              selected.name,
+            )}
           </p>
-          <button class={button} onclick={remove}>Confirm deletion</button>
+          <button class={button} onclick={remove}>
+            {t("Confirm deletion")}
+          </button>
           <button class={button} onclick={() => (confirmingDelete = false)}>
-            Keep profile
+            {t("Keep profile")}
           </button>
         </div>
       {/if}
       {#if history}
         <div class="grid gap-2">
           <label class="text-sm" for="local-revision">
-            Profile history
+            {t("Profile history")}
             <select id="local-revision" class={field} bind:value={target}>
-              <option value="">Select an earlier revision</option>
+              <option value="">{t("Select an earlier revision")}</option>
               {#each history as revision (revision.revision)}
                 <option
                   value={revision.revision}
@@ -309,7 +325,7 @@
                 >
                   {revision.revision} — {revision.name} · {revision.effect}, {revision.level}
                   %{revision.revision === selected?.revision
-                    ? " (current)"
+                    ? ` ${t("(current)")}`
                     : ""}
                 </option>
               {/each}
@@ -320,12 +336,12 @@
             disabled={!target}
             onclick={() => edit("restore")}
           >
-            Restore revision
+            {t("Restore revision")}
           </button>
         </div>
       {/if}
       <label class="text-sm" for="local-profile-import">
-        Import JSON profile (up to {MAX_PROFILE_BYTES} bytes)
+        {t("Import JSON profile (up to {0} bytes)", MAX_PROFILE_BYTES)}
         <input
           id="local-profile-import"
           class={field}
@@ -340,7 +356,7 @@
   <p
     class="mt-3 text-sm text-zinc-200"
     role="status"
-    aria-label="Local profile feedback"
+    aria-label={t("Local profile feedback")}
   >
     {message}
   </p>

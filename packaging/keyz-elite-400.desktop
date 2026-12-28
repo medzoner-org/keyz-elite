@@ -2,6 +2,7 @@
 Type=Application
 Name=KEYZ Elite 400
 Comment=Configure the wired KEYZ Elite 400 keyboard
+Comment[fr]=Configurer le clavier filaire KEYZ Elite 400
 Exec=keyz-desktop
 TryExec=keyz-desktop
 Terminal=false

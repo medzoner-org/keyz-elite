@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "./i18n.svelte";
   import { untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { EFFECTS, LEVELS } from "./keyboard/engine";
@@ -42,14 +43,16 @@
   const stopped = $derived(on && snapshot?.service.active === false);
 
   function describe({ installed, enabled, active, error }: Service): string {
-    if (error) return `Unknown state: ${error}`;
+    if (error) return t("Unknown state: {0}", error);
     if (!installed)
-      return "Not available: install the Debian package to use it.";
-    if (enabled && active) return "On. It also starts with your session.";
-    if (active) return "On until you log out.";
+      return t("Not available: install the Debian package to use it.");
+    if (enabled && active) return t("On. It also starts with your session.");
+    if (active) return t("On until you log out.");
     if (enabled)
-      return "Stopped. Close any “keyz games watch” terminal, then start it again.";
-    return "Off. The games below change nothing until you turn it on.";
+      return t(
+        "Stopped. Close any “keyz games watch” terminal, then start it again.",
+      );
+    return t("Off. The games below change nothing until you turn it on.");
   }
 
   const refresh = (): Promise<void> => run("", () => binding.LoadGames());
@@ -81,7 +84,10 @@
       show(await action());
       message = done;
     } catch (error) {
-      message = `Failed: ${error instanceof Error ? error.message : String(error)}`;
+      message = t(
+        "Failed: {0}",
+        error instanceof Error ? error.message : String(error),
+      );
       // A failed action can still have changed the service.
       await binding.LoadGames().then(show, () => undefined);
     } finally {
@@ -111,7 +117,7 @@
   }
 
   const save = (): Promise<void> =>
-    run("Games saved.", async () => {
+    run(t("Games saved."), async () => {
       const saved = await binding.SaveGames(
         draftRevision,
         encodeSettings(settings),
@@ -121,28 +127,27 @@
     });
 
   const turn = (enabled: boolean): Promise<void> =>
-    run(enabled ? "" : "Game lighting turned off.", () =>
+    run(enabled ? "" : t("Game lighting turned off."), () =>
       binding.SetGamesService(enabled),
     );
 </script>
 
 <section class="panel" aria-labelledby="steam-games-title">
   <h2 id="steam-games-title" class="text-lg font-medium">
-    Lighting per Steam game
+    {t("Lighting per Steam game")}
   </h2>
   <p class="mt-2 text-sm text-zinc-400">
-    Experimental, wired USB only. The keyboard changes when a game starts, then
-    returns to its usual lighting when the game closes. Some effects flash
-    quickly.
+    {t(
+      "Experimental, wired USB only. The keyboard changes when a game starts, then returns to its usual lighting when the game closes. Some effects flash quickly.",
+    )}
   </p>
 
   {#if snapshot}
     {#if snapshot.blocked}
       <p class="mt-4 text-sm text-amber-100">
-        A lighting change made from this app is still pending, which blocks game
-        lighting. If the keyboard looks right, keep the current lighting.
-        Otherwise, undo the change in Hardware lighting or follow the recovery
-        instructions of the documentation.
+        {t(
+          "A lighting change made from this app is still pending, which blocks game lighting. If the keyboard looks right, keep the current lighting. Otherwise, undo the change in Hardware lighting or follow the recovery instructions of the documentation.",
+        )}
       </p>
       <div class="mt-3 flex flex-wrap items-center gap-3">
         <KeepLighting disabled={blocked || busy} onkept={resume} />
@@ -158,7 +163,7 @@
           (!on && (!snapshot.service.installed || snapshot.revision === ""))}
         onclick={() => turn(!on)}
       >
-        Game lighting
+        {t("Game lighting")}
       </button>
       {#if stopped}
         <button
@@ -166,7 +171,7 @@
           disabled={busy || snapshot.revision === ""}
           onclick={() => turn(true)}
         >
-          Start again
+          {t("Start again")}
         </button>
       {/if}
       <p class="text-sm text-zinc-300">{describe(snapshot.service)}</p>
@@ -174,14 +179,19 @@
 
     {#if snapshot.error}
       <p class="mt-4 text-sm text-amber-100">
-        The games file cannot be used and was left as it is: {snapshot.error}
+        {t(
+          "The games file cannot be used and was left as it is: {0}",
+          snapshot.error,
+        )}
       </p>
     {/if}
 
     {#if snapshot.games.length === 0}
-      <p class="mt-4 text-sm text-zinc-300">No installed Steam game found.</p>
+      <p class="mt-4 text-sm text-zinc-300">
+        {t("No installed Steam game found.")}
+      </p>
     {/if}
-    <ul class="mt-4 grid gap-2 text-sm" aria-label="Steam games">
+    <ul class="mt-4 grid gap-2 text-sm" aria-label={t("Steam games")}>
       {#each snapshot.games as { id, name } (id)}
         <li>
           <label class="flex flex-wrap items-center justify-between gap-3">
@@ -192,13 +202,13 @@
               disabled={busy || snapshot.error !== ""}
               onchange={({ currentTarget }) => choose(id, currentTarget.value)}
             >
-              <option value="">Usual lighting</option>
-              <optgroup label="Effect">
+              <option value="">{t("Usual lighting")}</option>
+              <optgroup label={t("Effect")}>
                 {#each EFFECTS as effect (effect)}
-                  <option value={effect}>{effectLabel(effect)}</option>
+                  <option value={effect}>{t(effectLabel(effect))}</option>
                 {/each}
               </optgroup>
-              <optgroup label="Brightness">
+              <optgroup label={t("Brightness")}>
                 {#each LEVELS as level (level)}
                   <option value={String(level)}>{level} %</option>
                 {/each}
@@ -213,20 +223,20 @@
   <div class="mt-4 flex flex-wrap items-center gap-3">
     {#if snapshot && !snapshot.error}
       <button type="button" disabled={busy || !dirty} onclick={save}>
-        Save games
+        {t("Save games")}
       </button>
     {/if}
     <button type="button" disabled={busy} onclick={reload}>
-      {dirty ? "Discard changes and reload" : "Reload"}
+      {dirty ? t("Discard changes and reload") : t("Reload")}
     </button>
   </div>
 
   <p
     class="mt-3 text-sm text-zinc-200"
     role="status"
-    aria-label="Steam games feedback"
+    aria-label={t("Steam games feedback")}
   >
-    {busy ? "Working…" : message}
+    {busy ? t("Working…") : message}
   </p>
 </section>
 

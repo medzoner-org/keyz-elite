@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "../i18n.svelte";
   import { onMount } from "svelte";
   import { applyFailure, isRecoveryPending } from "./apply-failure";
   import KeepLighting from "./KeepLighting.svelte";
@@ -51,7 +52,7 @@
     if (kept === 0) return;
     undoKind = undefined;
     pending = false;
-    message = "The current lighting is kept.";
+    message = t("The current lighting is kept.");
   });
 
   onMount(() => {
@@ -102,7 +103,7 @@
     if (target.kind === "brightness" && !setBrightness) return;
     confirmed = undefined;
     busy = true;
-    message = "Applying…";
+    message = t("Applying…");
     try {
       const result =
         target.kind === "effect"
@@ -110,10 +111,13 @@
           : await setBrightness?.(target.level);
       if (typeof result !== "boolean") throw new Error();
       if (result) undoKind = target.kind;
-      const setting = target.kind === "effect" ? "Effect" : "Brightness";
+      const setting = target.kind === "effect" ? t("Effect") : t("Brightness");
       message = result
-        ? `${setting} applied and verified. Restore the original profile, or keep this lighting to make other changes and allow game lighting.`
-        : `${setting} already matches. Nothing changed.`;
+        ? t(
+            "{0} applied and verified. Restore the original profile, or keep this lighting to make other changes and allow game lighting.",
+            setting,
+          )
+        : t("{0} already matches. Nothing changed.", setting);
       void onread();
     } catch (error) {
       message = applyFailure(error);
@@ -126,16 +130,17 @@
   async function undo(): Promise<void> {
     if (!binding || blocked || busy || !undoKind) return;
     busy = true;
-    message = "Restoring…";
+    message = t("Restoring…");
     try {
       if ((await binding.UndoEffect()) !== true) throw new Error();
       pending = false;
       undoKind = undefined;
-      message = "Original profile restored and verified.";
+      message = t("Original profile restored and verified.");
       void onread();
     } catch {
-      message =
-        "Undo not confirmed. Keep the backup and consult the recovery procedure.";
+      message = t(
+        "Undo not confirmed. Keep the backup and consult the recovery procedure.",
+      );
     } finally {
       busy = false;
     }
@@ -143,14 +148,14 @@
 </script>
 
 {#snippet brightnessControl()}
-  <label for={brightnessLabel}>Hardware brightness</label>
+  <label for={brightnessLabel}>{t("Hardware brightness")}</label>
   <select
     id={brightnessLabel}
     bind:value={level}
     disabled={blocked || busy}
     class="rounded-lg border border-white/30 bg-zinc-900 p-2"
   >
-    <option value={undefined}>Select a level</option>
+    <option value={undefined}>{t("Select a level")}</option>
     {#each LEVELS as value (value)}
       <option {value}>{value}%</option>
     {/each}
@@ -161,46 +166,55 @@
       if (level !== undefined) confirmed = { kind: "brightness", level };
     }}
   >
-    Apply brightness to the keyboard
+    {t("Apply brightness to the keyboard")}
   </button>
 {/snippet}
 
 {#if binding}
   <section class="panel" aria-labelledby="titre-application-materielle">
     <h2 id="titre-application-materielle" class="text-lg font-medium">
-      Hardware lighting
+      {t("Hardware lighting")}
     </h2>
     <p class="mt-2 text-sm text-zinc-400">
-      Apply one effect or adjust brightness on the wired keyboard. Undo restores
-      the original profile in this session on the same connection only.
+      {t(
+        "Apply one effect or adjust brightness on the wired keyboard. Undo restores the original profile in this session on the same connection only.",
+      )}
     </p>
     <div class="mt-4 flex flex-wrap items-center gap-3">
       <p class="text-sm text-zinc-300">
-        Last hardware brightness reading:
-        {lastReadBrightness === undefined
-          ? "not available"
-          : `${lastReadBrightness}%`}
+        {t(
+          "Last hardware brightness reading: {0}",
+          lastReadBrightness === undefined
+            ? t("not available")
+            : `${lastReadBrightness}%`,
+        )}
       </p>
       <button disabled={blocked || busy} onclick={() => void onread()}>
-        Read hardware brightness
+        {t("Read hardware brightness")}
       </button>
     </div>
     <div class="mt-4 flex flex-wrap items-center gap-3">
       {#if confirmed}
         <p class="text-sm text-amber-100">
           {#if confirmed.kind === "effect"}
-            Save {confirmed.effect} to the keyboard? Some effects flash quickly (photosensitivity).
+            {t(
+              "Save {0} to the keyboard? Some effects flash quickly (photosensitivity).",
+              confirmed.effect,
+            )}
           {:else}
-            Set the active effect’s hardware brightness to {confirmed.level}%?
+            {t(
+              "Set the active effect’s hardware brightness to {0}%?",
+              confirmed.level,
+            )}
           {/if}
         </p>
         <button disabled={blocked || busy} onclick={apply}>
-          Confirm permanent apply
+          {t("Confirm permanent apply")}
         </button>
-        <button onclick={() => (confirmed = undefined)}>Back</button>
+        <button onclick={() => (confirmed = undefined)}>{t("Back")}</button>
       {:else if undoKind}
         <button disabled={blocked || busy} onclick={undo}>
-          Restore the original profile
+          {t("Restore the original profile")}
         </button>
         {#if canAdjust}
           {@render brightnessControl()}
@@ -210,7 +224,7 @@
           disabled={blocked || busy}
           onclick={() => (confirmed = { kind: "effect", effect: chosenEffect })}
         >
-          Apply an effect to the keyboard
+          {t("Apply an effect to the keyboard")}
         </button>
         {#if binding.ApplyBrightness}
           {@render brightnessControl()}
@@ -223,7 +237,7 @@
     <p
       class="mt-3 text-sm text-zinc-200"
       role="status"
-      aria-label="Hardware apply feedback"
+      aria-label={t("Hardware apply feedback")}
     >
       {message}
     </p>

@@ -1,3 +1,5 @@
+import { t } from "./i18n.svelte";
+
 export const MAX_EVENTS = 64;
 export const MAX_CYCLES = 3;
 export const MAX_DELAY = 1000;
@@ -120,5 +122,5 @@ export function isMacroPlan(value: unknown, count: number): value is MacroPlan {
 export function planFailure(error: unknown): string {
   const detail = error instanceof Error ? error.message : error;
   const text = typeof detail === "string" ? detail.trim().slice(0, 300) : "";
-  return text ? `Plan unavailable: ${text}` : "Plan unavailable.";
+  return text ? t("Plan unavailable: {0}", text) : t("Plan unavailable.");
 }

@@ -1,3 +1,5 @@
+import { msg, t } from "../i18n.svelte";
+
 // Aperçus d'animation Neon Stream (vitesse 1-5 et multicolore) : lecture de
 // l'éligibilité via le binding Wails, en lecture seule. Aucun octet brut, aucun
 // chemin de fichier, aucune écriture depuis la simulation ou le profil local.
@@ -25,8 +27,9 @@ export interface AnimationBindings {
 
 const MAX_MESSAGE = 200;
 
-export const ANIMATION_REFUSED =
-  "Animation preview refused: the active effect is not Neon Stream or the animation byte is not recognized.";
+export const ANIMATION_REFUSED = msg(
+  "Animation preview refused: the active effect is not Neon Stream or the animation byte is not recognized.",
+);
 
 const invalid: (reason: string) => never = (reason) => {
   throw new Error(`unexpected response: ${reason}`);
@@ -100,7 +103,7 @@ export async function probeAnimation(
   try {
     const settings = parseAnimationSettings(await bindings.read());
     if (!settings.allowed) {
-      return { phase: "refuse", message: ANIMATION_REFUSED };
+      return { phase: "refuse", message: t(ANIMATION_REFUSED) };
     }
     return {
       phase: "autorise",

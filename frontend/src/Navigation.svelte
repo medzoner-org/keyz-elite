@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from "./i18n.svelte";
   import {
     SECTIONS,
     type MenuItem,
@@ -30,7 +31,7 @@
 
 <nav
   class="flex shrink-0 flex-col items-center gap-4 overflow-y-auto bg-surface px-2 py-6"
-  aria-label="Sections"
+  aria-label={t("Sections")}
 >
   {#each SECTIONS as { id, label, icon } (id)}
     <button
@@ -39,9 +40,9 @@
         "rounded-lg p-2 hover:bg-white/5",
         id === section.id ? "text-accent" : "text-zinc-200",
       ]}
-      aria-label={label}
+      aria-label={t(label)}
       aria-current={id === section.id ? "page" : undefined}
-      title={label}
+      title={t(label)}
       onclick={() => open(id)}
     >
       <svg
@@ -65,16 +66,16 @@
     "flex shrink-0 flex-col border-r border-white/10",
     expanded && "w-36 sm:w-56",
   ]}
-  aria-label={section.title}
+  aria-label={t(section.title)}
 >
   <div class="flex items-center justify-between gap-2 p-3">
     {#if expanded}
-      <h2 class="truncate font-medium">{section.title}</h2>
+      <h2 class="truncate font-medium">{t(section.title)}</h2>
     {/if}
     <button
       type="button"
       class="rounded px-2 text-xl leading-none hover:bg-white/5"
-      aria-label={expanded ? "Collapse menu" : "Expand menu"}
+      aria-label={expanded ? t("Collapse menu") : t("Expand menu")}
       aria-expanded={expanded}
       onclick={() => (expanded = !expanded)}
     >
@@ -96,7 +97,7 @@
             aria-current={item.id === activeItem ? "true" : undefined}
             onclick={() => onitem(item)}
           >
-            {item.label}
+            {t(item.label)}
           </button>
         </li>
       {/each}

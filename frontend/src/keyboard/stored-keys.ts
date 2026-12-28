@@ -1,3 +1,4 @@
+import { t } from "../i18n.svelte";
 import { isRecord } from "../input-planner";
 import { applyFailure } from "./apply-failure";
 import { keys, type Key } from "./model";
@@ -124,21 +125,35 @@ export function keysFailure(error: unknown): string {
     case "lighting-no-wired-keyboard":
       return applyFailure(code);
     case "keys-disabled":
-      return "Hardware writes are disabled. No write performed.";
+      return t("Hardware writes are disabled. No write performed.");
     case "keys-invalid":
-      return "This configuration is not supported or its macros are too long. No write performed.";
+      return t(
+        "This configuration is not supported or its macros are too long. No write performed.",
+      );
     case "keys-not-written":
-      return "The keyboard could not be read or is busy. No write performed.";
+      return t(
+        "The keyboard could not be read or is busy. No write performed.",
+      );
     case KEYS_NOT_SAVED:
-      return "Keys stored in the keyboard and read back, but this configuration could not be saved on this computer.";
+      return t(
+        "Keys stored in the keyboard and read back, but this configuration could not be saved on this computer.",
+      );
     case "keys-rolled-back":
-      return "Keys not stored. The previous readable keys and macros were restored and verified.";
+      return t(
+        "Keys not stored. The previous readable keys and macros were restored and verified.",
+      );
     case "keys-lighting-changed":
-      return "Keys not stored. The previous readable keys and macros were restored, but the lighting changed or could not be read. Check it and send your effect again if needed.";
+      return t(
+        "Keys not stored. The previous readable keys and macros were restored, but the lighting changed or could not be read. Check it and send your effect again if needed.",
+      );
     case "keys-not-restored":
-      return "The previous keys could not be restored. Reconnect the keyboard, then use Restore factory keys or run: keyz keys reset --accept-key-loss";
+      return t(
+        "The previous keys could not be restored. Reconnect the keyboard, then use Restore factory keys or run: keyz keys reset --accept-key-loss",
+      );
     default:
-      return "Result unknown. Test your keys and use Restore factory keys if one misbehaves.";
+      return t(
+        "Result unknown. Test your keys and use Restore factory keys if one misbehaves.",
+      );
   }
 }
 

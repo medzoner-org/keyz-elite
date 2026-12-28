@@ -1,3 +1,4 @@
+import { t } from "./i18n.svelte";
 import { EFFECTS, LEVELS, type Settings } from "./keyboard/engine";
 
 type ProfileID = string & { readonly profileID: unique symbol };
@@ -94,7 +95,7 @@ function isRevisionID(value: unknown): value is RevisionID {
 }
 
 function invalid(): never {
-  throw new Error("Unexpected local profile response.");
+  throw new Error(t("Unexpected local profile response."));
 }
 
 export function parseRevision(value: unknown): Revision {
@@ -151,7 +152,9 @@ export function parseExport(value: unknown): boolean {
 // without silently substituting invalid UTF-8 or stripping a BOM.
 export async function readProfileFile(file: Blob): Promise<string> {
   if (file.size === 0 || file.size > MAX_PROFILE_BYTES) {
-    throw new Error(`Choose a JSON profile of 1–${MAX_PROFILE_BYTES} bytes.`);
+    throw new Error(
+      t("Choose a JSON profile of 1–{0} bytes.", MAX_PROFILE_BYTES),
+    );
   }
   return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
     await file.arrayBuffer(),

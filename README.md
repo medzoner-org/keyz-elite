@@ -53,7 +53,8 @@ The browser tests use simulated Wails bindings and never touch USB.
 `make deb VERSION=0.3.0~dev1` builds a local package; `make appdir
 VERSION=0.3.0~dev1` prepares an AppDir.
 
-The Go CLI and desktop use English. Plain-text CLI messages are meant for
+The CLI uses English. The desktop app follows the language of the system, in English or
+French, and **Settings > Language** changes it. Plain-text CLI messages are meant for
 people; scripts should use the existing JSON output where available.
 
 ### Release pipeline
