@@ -151,8 +151,9 @@ SAUVEGARDE` laisse l’effet actif.
 L’application garde une sauvegarde dans `recovery-backup.json`, dans
 `$XDG_STATE_HOME/keyz-elite-400` (par défaut `~/.local/state/keyz-elite-400`). Tant
 qu’elle existe, l’application ne lance aucun nouveau changement d’éclairage, et
-l’éclairage par jeu n’applique ni ne rétablit rien. `preview-backup.json`, laissé par
-une ancienne préversion, a le même effet. L’envoi de touches et les commandes de la
+l’éclairage par jeu n’applique ni ne rétablit rien. Le changement en cours reste
+réglable jusqu’à la fermeture de l’application. `preview-backup.json`, laissé par une
+ancienne préversion, a le même effet. L’envoi de touches et les commandes de la
 CLI ne sont pas bloqués.
 
 Pendant une écriture ou un aperçu, ne pas débrancher le clavier ni forcer l’arrêt.
@@ -173,14 +174,16 @@ Si le résultat est incertain :
    keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json
    ```
 
-   Une fois la restauration confirmée, déplacer ce fichier ailleurs pour débloquer les
-   changements.
+   Adapter le chemin si `XDG_STATE_HOME` est défini ou si le fichier est
+   `preview-backup.json`. `KEYZ_HID_MODE` doit être absent ou valoir `enabled`. Une fois
+   la restauration confirmée, déplacer le fichier ailleurs. Les changements restent
+   bloqués tant que l’un des deux fichiers est là.
 
 `keyz restore` n’annule qu’un seul type de changement : l’effet, la luminosité de
-l’effet actif, ou les valeurs de veille et d’anti-rebond. Il refuse tout le reste, dont
+l’effet actif, ou des valeurs connues de veille et d’anti-rebond. Il refuse tout le reste, dont
 plusieurs changements à la fois, la vitesse et le multicolore, et ne restaure jamais les
 couleurs par touche. S’il refuse, garder la sauvegarde. KEYZ reconnaît le modèle, pas
-votre exemplaire : la sauvegarde d’un autre clavier serait acceptée.
+votre exemplaire : la sauvegarde d’un autre clavier peut être acceptée.
 
 Si un jeu était lancé, son [fichier de récupération](docs/games.md#recovery) est
 distinct : l’éclairage d’avant le jeu peut encore revenir.

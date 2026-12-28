@@ -178,8 +178,8 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
 The desktop app keeps a backup in `recovery-backup.json`, in
 `$XDG_STATE_HOME/keyz-elite-400` (by default `~/.local/state/keyz-elite-400`). While
 it exists, the app starts no new lighting change and game lighting neither applies
-nor restores anything. `preview-backup.json`, left by an old preview version, has
-the same effect. Sending keys and the CLI commands are not blocked.
+nor restores anything. You can still adjust the change in progress until you close
+the app. `preview-backup.json`, left by an old preview version, has the same effect. Sending keys and the CLI commands are not blocked.
 
 During a write or a preview, do not unplug the keyboard or force-quit. Closing the
 window or pressing `Ctrl+C` **once** requests cancellation; let the operation finish.
@@ -199,13 +199,16 @@ If the result is uncertain:
    keyz restore ~/.local/state/keyz-elite-400/recovery-backup.json
    ```
 
-   Once the restore is confirmed, move that file elsewhere to allow changes again.
+   Adapt the path if you set `XDG_STATE_HOME`, or if the file is
+   `preview-backup.json`. `KEYZ_HID_MODE` must be unset or `enabled`. Once the restore
+   is confirmed, move the file elsewhere. Changes stay blocked while either file
+   remains.
 
 `keyz restore` only undoes one kind of change: the effect, the brightness of the
-active effect, or the sleep and debounce values. It refuses anything else, including
+active effect, or known sleep and debounce values. It refuses anything else, including
 several changes at once, speed and multicolor, and never restores per-key colors. If
 it refuses, keep the backup. KEYZ recognizes the model, not your own keyboard: a
-backup from another one would be accepted.
+backup from another one can be accepted.
 
 If a game was running, its own [recovery file](docs/games.md#recovery) is separate:
 the lighting from before the game may still come back.
