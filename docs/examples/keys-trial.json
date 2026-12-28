@@ -1,0 +1,38 @@
+{
+  "format": "keyz-keys-v1",
+  "keys": {
+    "k-caps": { "key": 63 },
+    "k-f8": { "macro": "keyz" },
+    "k-f9": { "macro": "shift-b" }
+  },
+  "macros": [
+    {
+      "format": "keyz-macro-v1",
+      "id": "keyz",
+      "name": "keyz on AZERTY",
+      "cycles": 1,
+      "events": [
+        { "code": 37, "action": 1, "delay_ms": 0 },
+        { "code": 37, "action": 0, "delay_ms": 20 },
+        { "code": 18, "action": 1, "delay_ms": 20 },
+        { "code": 18, "action": 0, "delay_ms": 20 },
+        { "code": 21, "action": 1, "delay_ms": 20 },
+        { "code": 21, "action": 0, "delay_ms": 20 },
+        { "code": 17, "action": 1, "delay_ms": 20 },
+        { "code": 17, "action": 0, "delay_ms": 20 }
+      ]
+    },
+    {
+      "format": "keyz-macro-v1",
+      "id": "shift-b",
+      "name": "Shift B three times",
+      "cycles": 3,
+      "events": [
+        { "code": 42, "action": 1, "delay_ms": 300 },
+        { "code": 48, "action": 1, "delay_ms": 20 },
+        { "code": 48, "action": 0, "delay_ms": 20 },
+        { "code": 42, "action": 0, "delay_ms": 20 }
+      ]
+    }
+  ]
+}

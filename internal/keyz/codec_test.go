@@ -1,0 +1,116 @@
+package keyz
+
+import (
+	"bytes"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+)
+
+func TestParityVectors(t *testing.T) {
+	raw, err := os.ReadFile("../../testdata/hid-v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var vector struct {
+		IdentityReply string   `json:"identity_reply"`
+		ProfileHeader string   `json:"profile_header"`
+		ProfileRows   []string `json:"profile_rows"`
+		WriteHeader   string   `json:"write_header"`
+		StaticChange  [2]byte  `json:"static_change"`
+		DimChange     [2]byte  `json:"dim_change"`
+	}
+	if err := json.Unmarshal(raw, &vector); err != nil {
+		t.Fatal(err)
+	}
+	decode := func(s string) []byte {
+		t.Helper()
+		result, err := hex.DecodeString(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return result
+	}
+	id := decode(vector.IdentityReply)
+	if err := ParseIdentity(id); err != nil {
+		t.Fatal(err)
+	}
+	idRequest := IdentityQuery()
+	if !bytes.Equal(idRequest[:8], id[:8]) ||
+		!bytes.Equal(idRequest[8:], make([]byte, len(idRequest)-8)) {
+		t.Fatal("incorrect identity request")
+	}
+	reply := append(decode(vector.ProfileHeader), decode(strings.Join(vector.ProfileRows, ""))...)
+	profile, err := ParseProfile(reply)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, err := profile.Status()
+	if err != nil || status != (Status{11, "neon-stream", 100}) {
+		t.Fatalf("status = %+v, %v", status, err)
+	}
+	query := ProfileQuery()
+	if !bytes.Equal(query[:], append(decode(vector.ProfileHeader), make([]byte, len(query)-8)...)) {
+		t.Fatal("incorrect profile request")
+	}
+	for _, diff := range [][2]byte{vector.StaticChange, vector.DimChange} {
+		target := profile
+		target[diff[0]] = diff[1]
+		if err := profile.CanRestoreFrom(target); err != nil {
+			t.Fatal(err)
+		}
+		report, err := WriteReport(target)
+		want := append(decode(vector.WriteHeader), target[:]...)
+		want = append(want, make([]byte, len(report)-len(want))...)
+		if err != nil || !bytes.Equal(report[:], want) {
+			t.Fatalf("incorrect write report for offset %d: %v", diff[0], err)
+		}
+	}
+	target := profile
+	target[vector.StaticChange[0]] = vector.StaticChange[1]
+	target[vector.DimChange[0]] = vector.DimChange[1]
+	if err := profile.CanRestoreFrom(target); err == nil {
+		t.Fatal("accepted simultaneous changes")
+	}
+}
+
+func TestInvalidResponses(t *testing.T) {
+	for _, id := range [][]byte{[]byte(identityReply[:13]), []byte(identityHeader), make([]byte, 521)} {
+		if ParseIdentity(id) == nil {
+			t.Fatal("accepted invalid identity")
+		}
+	}
+	valid := append([]byte(profileHeader), make([]byte, len(Profile{}))...)
+	copy(valid[len(valid)-2:], "\x5a\xa5")
+	wrongHeader := bytes.Clone(valid)
+	wrongHeader[1] = 4
+	wrongMarker := bytes.Clone(valid)
+	wrongMarker[len(wrongMarker)-1] = 0
+	for name, reply := range map[string][]byte{
+		"short": valid[:len(valid)-1], "header": wrongHeader, "marker": wrongMarker,
+		"long": append(valid, make([]byte, 521-len(valid))...),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := ParseProfile(reply); err == nil {
+				t.Fatal("accepted invalid profile")
+			}
+		})
+	}
+	padded := append(valid, make([]byte, 520-len(valid))...)
+	if _, err := ParseProfile(padded); err != nil {
+		t.Fatalf("valid padded response: %v", err)
+	}
+}
+
+func TestStatusRejectsUnknownLayoutEffectAndBrightness(t *testing.T) {
+	baseline := Profile{10: 11, 0x38: 0xff, 0x39: 0xff, 78: 20, 126: 0x5a, 127: 0xa5}
+	for _, invalid := range [][2]byte{{9, 1}, {10, 6}, {10, 255}, {0x38, 0}, {78, 3}, {78, 24}} {
+		p := baseline
+		p[invalid[0]] = invalid[1]
+		if _, err := p.Status(); err == nil {
+			t.Fatalf("accepted invalid field at %d with value %d", invalid[0], invalid[1])
+		}
+	}
+}

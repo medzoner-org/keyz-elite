@@ -1,0 +1,221 @@
+# KEYZ Elite 400 for Linux
+
+[Français](README.fr.md)
+
+An unofficial Linux configurator for the **wired** The G-Lab KEYZ Elite 400.
+It includes a desktop application and a CLI for reading the keyboard's RGB
+profile, changing supported lighting settings, and previewing an effect.
+The project is not affiliated with The G-Lab and does not distribute its
+driver or assets. The wireless dongle has an experimental read-only
+`receiver-status` command; configuration still requires a wired connection.
+Bluetooth and other models are not supported.
+
+![Desktop lighting menu with the simulated AZERTY keyboard](docs/screenshots/lighting.png)
+
+More views: [settings](docs/screenshots/settings.png),
+[keys](docs/screenshots/keys.png),
+[per-key colors](docs/screenshots/per-key.png) and
+[macros](docs/screenshots/macros.png).
+
+## Install on Ubuntu 24.04
+
+Download the `amd64` `.deb` and `SHA256SUMS` from the same
+[GitHub release](https://github.com/medzoner-org/keyz-elite-400/releases).
+Then run these commands from the download directory:
+
+```sh
+sha256sum -c SHA256SUMS
+sudo apt install ./keyz-elite-400_0.7.0_amd64.deb
+KEYZ_HID_MODE=off keyz diagnose
+KEYZ_HID_MODE=off keyz-desktop
+```
+
+The package enables no service and no udev rule. It does not grant
+device access; an [optional rule](#optional-permanent-access) is included. To uninstall it, run `sudo apt remove keyz-elite-400`.
+The development AppDir is not a finished or portable AppImage.
+
+## Build from source
+
+Install GTK 3 and WebKitGTK 4.1 development headers (`libgtk-3-dev` and
+`libwebkit2gtk-4.1-dev` on Ubuntu), a C toolchain, `pkg-config`,
+and the Go and Node versions in [`mise.toml`](mise.toml).
+
+```sh
+make deps
+make check
+(cd frontend && npm exec -- playwright install chromium --only-shell)
+make e2e
+KEYZ_HID_MODE=off ./bin/keyz-desktop
+```
+
+The browser tests use simulated Wails bindings and never touch USB.
+`make cli` builds the CLI independently of Node and the GTK headers.
+`make deb VERSION=0.3.0~dev1` builds a local package; `make appdir
+VERSION=0.3.0~dev1` prepares an AppDir.
+
+The Go CLI and desktop use English. Plain-text CLI messages are meant for
+people; scripts should use the existing JSON output where available.
+
+### Release pipeline
+
+GitHub Actions runs Linux checks, browser tests, and package builds in
+parallel. A version tag adds two independent tests on clean Ubuntu
+containers: a fresh installation and an upgrade from a previous release.
+Only after all checks pass does CI upload a draft GitHub release, verify
+its downloads against `SHA256SUMS`, and publish it. `vX.Y.Z-rc.N` tags
+produce prereleases; `vX.Y.Z` tags produce stable releases. Nothing is
+installed on a user's machine by this workflow.
+
+Never move or delete a published tag. If an upload is interrupted, rerun the
+publish job to upload only missing files. If existing files do not match the
+verified build, the draft stays private.
+
+## Connect the keyboard
+
+Keep only one compatible wired keyboard connected and close other
+configuration clients. Run `./bin/keyz discover` (or `keyz discover` if
+installed) and confirm the candidate node. The Linux HID node may change
+after reconnecting.
+
+```sh
+# Replace N with the confirmed hidraw number. Do not run keyz as root.
+sudo setfacl -m "u:$(id -un):rw" /dev/hidrawN
+KEYZ_HID_MODE=read-only ./bin/keyz status
+sudo setfacl -x "u:$(id -un)" /dev/hidrawN
+```
+
+If the right-hand Ctrl types AltGr characters, check the `WIN/IOS` switch on
+the keyboard. Linux needs the `WIN` position; `IOS` swaps modifier keys.
+
+### Optional permanent access
+
+Development packages include an inactive udev rule. It gives the active
+local user access to the wired configuration interface, without `sudo`:
+
+```sh
+sudo install -m644 /usr/share/keyz-elite-400/70-keyz-elite-400.rules /etc/udev/rules.d/
+sudo udevadm control --reload
+# Unplug and reconnect the keyboard.
+```
+
+**This is broader than lighting.** Any program running in your session could
+then change keyboard settings, including stored key assignments. The same
+interface also declares media keys and an additional keyboard report, so some
+key presses might be readable. It may also accept firmware update commands;
+this has not been tested. Prefer temporary access if that is a concern.
+
+To revoke access, remove the rule, reload, and reconnect the keyboard:
+
+```sh
+sudo rm /etc/udev/rules.d/70-keyz-elite-400.rules
+sudo udevadm control --reload
+```
+
+Removing the package does not remove a rule you copied yourself.
+
+The protocol requires both read and write permissions even to request
+read-only status. `KEYZ_HID_MODE=read-only` prevents configuration writes
+in the Go tools. `KEYZ_HID_MODE=off` also disables HID discovery; the
+keyboard diagram, local profiles, and input plans still work.
+
+For the paired 2.4 GHz dongle, run `KEYZ_HID_MODE=read-only keyz receiver-status`.
+It reports the effect and brightness only after two matching RGB reads.
+In the desktop app, use **Read receiver status** for the dongle or **Read
+status** for wired USB. There is no automatic fallback between transports.
+See the [receiver protocol notes](docs/protocol/receiver.md).
+
+## Lighting and recovery
+
+- The desktop **Per-key RGB draft** colors the AZERTY diagram,
+  one key at a time or by dragging with **Paint**. **Erase** returns keys to the
+  **Uncolored keys** color; it does not turn them off. With
+  `KEYZ_DESKTOP_APPLY=1`, **Send drawing to the keyboard** writes it to a
+  wired keyboard after confirmation. This permanently replaces the per-key
+  colors stored in the keyboard, which cannot be read back or restored. The
+  last 20 drawings sent are saved locally and can be sent again. The write
+  was confirmed on hardware from the desktop. In one trial, the
+  drawing was still shown after unplugging and reconnecting the cable.
+- The desktop **Audio-reactive RGB demo** animates three simulated lighting
+  zones with a short synthetic signal. It does not use a microphone, system
+  audio, or the keyboard.
+- The CLI supports six brightness levels and 15 ordinary effects. Only a
+  subset has been verified on hardware. Five-second speed and multicolor
+  previews have been verified through the CLI on wired Neon Stream only.
+  Some effects flash rapidly.
+- `keyz power` shows the wireless sleep time and debounce level. `keyz sleep`
+  and `keyz debounce` change them over USB with a backup. In one trial, a
+  30-second sleep setting was stored but the keyboard stayed on. See the [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
+- **Hardware lighting** in the desktop app permanently applies one effect or
+  sets the active effect’s brightness, with a confirmation, a private backup and
+  a confirmed readback. You can try several brightness levels on the same
+  connection; Undo restores the profile from before the first change. **Keep the
+  current lighting** ends the change instead: the backup is set aside as
+  `previous-lighting-*.json`, next to the recovery file, and never deleted.
+  Applying `static` and undoing it were verified on hardware by comparing all 128
+  profile bytes.
+- Sending keys, macros or per-key colors cannot be undone, so it stays disabled
+  unless the app is started with `KEYZ_DESKTOP_APPLY=1`. The simulated settings
+  never change the keyboard.
+- `KEYZ_DESKTOP_PREVIEW=1`
+  enables five-second previews, including speed and multicolor when the
+  connected keyboard is already running Neon Stream with recognized
+  settings. On wired hardware, Wails reported a completed animation
+  preview and an independent read confirmed the original 128-byte
+  profile. The visual change was not confirmed in that desktop test.
+  Every write respects `KEYZ_HID_MODE` and requires confirmation.
+- Take a private backup before testing: `./bin/keyz backup PATH` expects
+  a new filename in a private directory. It only stores the 128-byte RGB
+  profile, not the whole keyboard. Use it with the same physical device.
+- Wails writes keep a recovery file in
+  `$XDG_STATE_HOME/keyz-elite-400/recovery-backup.json` (default state
+  directory: `~/.local/state`). If the result is uncertain, keep the
+  file, do not repeat the operation blindly, and see the
+  [detailed recovery instructions](README.fr.md#aperçu-matériel-du-bureau--expérimental-désactivé-par-défaut).
+  Closing the window during an operation requests cancellation; let the
+  operation finish. Do not unplug the device or force-quit mid-write.
+  The generic `restore` command refuses animation differences.
+
+## Keys and macros in the keyboard
+
+`keyz keys`, or **Keys in the keyboard** in the desktop app with
+`KEYZ_DESKTOP_APPLY=1`, can remap keys and store macros that the wired keyboard
+runs by itself. It is experimental and replaces every assignment already stored; read
+[the format and its limits](docs/protocol/keys.md) first.
+
+## Lighting per Steam game
+
+`keyz games watch FILE` applies an effect or a brightness while a Steam game
+runs, then restores the previous lighting. It is experimental and was
+confirmed on hardware with two games; see the [format and its limits](docs/games.md).
+Set it up in the desktop app, under **Lighting > Steam games**.
+An optional user service can [start it with your session](docs/games.md#start-with-your-session).
+
+## Version details
+
+`keyz version` prints the version and commit. **Settings > About** in the desktop
+app also shows the system details useful in a bug report; **Copy details** copies
+them without your user name or custom paths. Read them before posting: a custom
+system or kernel name is shown as it is.
+
+## Offline tools
+
+```sh
+./bin/keyz profile create Office static 60 > office.json
+./bin/keyz profile import office.json
+./bin/keyz input-plan remap
+./bin/keyz input-plan macro 2 63:1:0 63:0:100
+```
+
+The CLI can also keep a local [profile history](docs/protocol/local-history.md).
+The experimental [DCT importer](docs/protocol/dct-import.md),
+`keyz profile import-dct NAME PROFILE_DCT`, only converts
+the selected **Respire** effect. Remapping and macros are plans only:
+they do not read keystrokes, inject input, or modify the system.
+
+See the [roadmap](ROADMAP.md), [protocol notes](docs/protocol/README.md),
+and [development AppImage instructions](docs/appimage.md). These detailed
+references are currently in French.
+
+## License
+
+[Apache License 2.0](LICENSE).

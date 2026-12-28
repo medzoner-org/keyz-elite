@@ -1,0 +1,15 @@
+[Unit]
+Description=KEYZ Elite 400 lighting per Steam game
+Documentation=file:///usr/share/doc/keyz-elite-400/docs/games.md
+ConditionPathExists=%E/keyz-elite-400/games.json
+
+[Service]
+ExecStart=/usr/bin/keyz games watch %E/keyz-elite-400/games.json
+# Stopping restores the lighting, which takes up to a few device timeouts.
+TimeoutStopSec=30
+# No automatic restart: it would reset the limit on unconfirmed writes.
+Restart=no
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

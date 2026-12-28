@@ -1,0 +1,78 @@
+package main
+
+import (
+	"context"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/wailsapp/wails/v2"
+	"github.com/wailsapp/wails/v2/pkg/options"
+	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+
+	"keyz-elite-400/frontend"
+)
+
+func main() {
+	if err := runDesktop(); err != nil {
+		log.Fatalf("starting the configurator: %v", err)
+	}
+}
+
+func runDesktop() error {
+	signals, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	appDone := make(chan struct{})
+	defer close(appDone)
+	keyboard := newKeyboard()
+	games := newGames()
+	profiles := &LocalProfiles{library: desktopProfileLibrary}
+	return wails.Run(&options.App{
+		Title:       "KEYZ Elite 400",
+		Width:       1200,
+		Height:      760,
+		MinWidth:    480,
+		MinHeight:   420,
+		AssetServer: &assetserver.Options{Assets: frontend.Assets},
+		Bind:        bindings(keyboard, profiles, games),
+		OnStartup: func(ctx context.Context) {
+			profiles.setSaveDialog(ctx)
+			go quitOnSignal(signals, appDone, stop, keyboard, func() { runtime.Quit(ctx) })
+		},
+		OnBeforeClose: func(context.Context) bool {
+			// Keep the window alive until a pending preview has restored
+			// the original profile or reported that recovery is required.
+			return keyboard.requestClose() != nil || games.changing()
+		},
+	})
+}
+
+// bindings lists what the interface can call. Wails refuses to start unless each
+// one is a pointer to a struct.
+func bindings(keyboard *Keyboard, profiles *LocalProfiles, games *Games) []any {
+	return []any{keyboard, &InputPlanner{}, profiles, games, &About{}}
+}
+
+func quitOnSignal(signals context.Context, appDone <-chan struct{}, stop context.CancelFunc, keyboard *Keyboard, quit func()) {
+	select {
+	case <-appDone:
+		return
+	case <-signals.Done():
+	}
+	stop() // A second signal can force exit; the recovery file remains durable.
+	if pending := keyboard.requestClose(); pending != nil {
+		select {
+		case <-appDone:
+			return
+		case <-pending:
+		}
+	}
+	select {
+	case <-appDone:
+		return
+	default:
+		quit()
+	}
+}

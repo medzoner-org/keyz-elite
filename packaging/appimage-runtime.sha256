@@ -1,0 +1,4 @@
+# Format : architecture (x86_64 ou aarch64), puis SHA-256 minuscule.
+# Une entrée par architecture. Documenter en commentaire la référence
+# upstream immuable, la source de l’empreinte et la preuve de vérification.
+# Aucun runtime approuvé à ce jour : voir docs/appimage.md.

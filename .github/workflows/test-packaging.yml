@@ -1,0 +1,52 @@
+name: Packaging validation
+on:
+  pull_request:
+    paths: &packaging-paths
+      - 'packaging/**'
+      - 'Makefile'
+      - 'docs/appimage.md'
+      - '.github/workflows/test-packaging.yml'
+  push:
+    branches: [main]
+    paths: *packaging-paths
+permissions:
+  contents: read
+# A new push replaces the pull request's previous run. Runs on main and tags
+# each get their own group, so they are never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  appimage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      KEYZ_HID_MODE: 'off'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Validate AppImage assembly with a local ELF fixture
+        shell: bash
+        run: |
+          tools="$(mktemp -d)"
+          trap 'rm -rf -- "$tools"' EXIT
+          # APT verifies signed Ubuntu indexes and package hashes. Extract
+          # tools into the job's temp directory, without installing packages.
+          printf 'Dir::Etc::Parts "-";\n' > "$tools/apt.conf"
+          export APT_CONFIG="$tools/apt.conf"
+          mkdir "$tools/lists" "$tools/cache"
+          apt=(
+            apt-get -o "Dir::State::lists=$tools/lists"
+            -o "Dir::Cache=$tools/cache" -o Acquire::Retries=0
+            -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15
+          )
+          timeout 90s "${apt[@]}" -o APT::Update::Error-Mode=any update
+          (
+            cd "$tools"
+            timeout 90s "${apt[@]}" download squashfs-tools desktop-file-utils
+            dpkg-deb --extract squashfs-tools_*.deb root
+            dpkg-deb --extract desktop-file-utils_*.deb root
+          )
+          export PATH="$tools/root/usr/bin:$PATH"
+          sh packaging/test-appimage.sh "$tools/root/usr/bin/mksquashfs" "$tools/root/usr/bin/unsquashfs"

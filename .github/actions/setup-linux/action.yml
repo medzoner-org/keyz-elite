@@ -1,0 +1,18 @@
+name: Set up Linux build
+description: Install the pinned Go and Node toolchains and GTK build dependencies
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+      with:
+        go-version: "1.27.1"
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: "24.16.0"
+        cache: npm
+        cache-dependency-path: frontend/package-lock.json
+    - shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev
+        make deps

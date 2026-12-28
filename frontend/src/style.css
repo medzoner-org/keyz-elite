@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #fdc60a;
+  --color-surface: #2a2a2b;
+}
+
+body {
+  background: #202122;
+  color: #fafafa;
+  color-scheme: dark;
+}
+
+@layer components {
+  .panel {
+    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    padding: 1.5rem;
+  }
+}

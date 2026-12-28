@@ -1,0 +1,4 @@
+# Optional: let the active local user configure a wired KEYZ Elite 400.
+# This also exposes the whole vendor interface to that user's programs. See README.md.
+# Must run before 73-seat-late.rules, which applies the uaccess tag.
+ACTION!="remove", SUBSYSTEM=="hidraw", ATTRS{modalias}=="usb:v258Ap019D*in01", TAG+="uaccess"
