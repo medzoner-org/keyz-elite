@@ -109,12 +109,12 @@ export class FakeEngine {
 
   loadDraft({ level, effect }: Settings): void {
     this.#draft = { level, effect };
-    this.#message = t("Local profile loaded into the draft, not applied.");
+    this.#message = msg("Local profile loaded into the draft, not applied.");
   }
 
   preview(): void {
     if (this.#phase === "apercu") {
-      this.#message = t("A preview is already running.");
+      this.#message = msg("A preview is already running.");
       return;
     }
     this.#snapshot = clone(this.#device);
@@ -132,25 +132,25 @@ export class FakeEngine {
 
   apply(): void {
     if (this.#phase === "apercu") {
-      this.#message = t("Finish or cancel the preview before applying.");
+      this.#message = msg("Finish or cancel the preview before applying.");
       return;
     }
     this.#snapshot = clone(this.#device);
     this.#device = clone(this.#draft);
     this.#phase = "application";
-    this.#message = t("Setting applied to the simulation.");
+    this.#message = msg("Setting applied to the simulation.");
   }
 
   cancel(): void {
     if (this.#phase === "apercu") this.#stopTimer();
     if (!this.#snapshot) {
-      this.#message = t("Nothing to undo.");
+      this.#message = msg("Nothing to undo.");
       return;
     }
     this.#device = clone(this.#snapshot);
     this.#snapshot = null;
     this.#phase = "simulation";
-    this.#message = t("Change cancelled, previous state restored.");
+    this.#message = msg("Change cancelled, previous state restored.");
   }
 
   #endPreview(): void {
@@ -159,7 +159,7 @@ export class FakeEngine {
     if (this.#snapshot) this.#device = clone(this.#snapshot);
     this.#snapshot = null;
     this.#phase = "simulation";
-    this.#message = t("Preview finished, previous setting restored.");
+    this.#message = msg("Preview finished, previous setting restored.");
   }
 
   #stopTimer(): void {

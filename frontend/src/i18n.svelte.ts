@@ -44,7 +44,9 @@ export const msg = <T extends string>(text: T): T => text;
 
 /** Translates an English text, then fills its {0}, {1}… placeholders. */
 export function t(text: string, ...values: readonly unknown[]): string {
-  const template = CATALOGS[current]?.[text] ?? text;
+  const catalog = CATALOGS[current] ?? {};
+  // The text can be a raw error: never read an inherited property.
+  const template = Object.hasOwn(catalog, text) ? catalog[text] : text;
   return template.replace(/\{(\d+)\}/g, (match, index) =>
     Number(index) < values.length ? String(values[Number(index)]) : match,
   );

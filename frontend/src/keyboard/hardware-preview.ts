@@ -254,7 +254,9 @@ export class HardwarePreview {
     if (this.#state.phase === "confirmation") {
       this.#state = {
         phase: "inactif",
-        message: t("Confirmation closed: nothing was written to the keyboard."),
+        message: msg(
+          "Confirmation closed: nothing was written to the keyboard.",
+        ),
       };
       return this.#state;
     }
@@ -283,8 +285,8 @@ export class HardwarePreview {
 
   #cancelMessage(cancelled: boolean): string {
     if (!cancelled)
-      return t("No hardware preview to cancel on the native side.");
-    return t("Cancellation requested: original profile is being restored.");
+      return msg("No hardware preview to cancel on the native side.");
+    return msg("Cancellation requested: original profile is being restored.");
   }
 
   async #run(
@@ -297,8 +299,8 @@ export class HardwarePreview {
         phase: "inactif",
         message:
           outcome === "cancelled"
-            ? t("Hardware preview cancelled: original profile restored.")
-            : t("Hardware preview finished: original profile restored."),
+            ? msg("Hardware preview cancelled: original profile restored.")
+            : msg("Hardware preview finished: original profile restored."),
       };
     } catch (error) {
       this.#state = {

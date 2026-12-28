@@ -45,6 +45,7 @@ describe("t", () => {
   it("falls back to English", () => {
     setLocale("fr");
     expect(t("not a known text {0}", 1)).toBe("not a known text 1");
+    expect(t("toString")).toBe("toString");
   });
 
   it("inserts values as they are, even if they look like a placeholder", () => {

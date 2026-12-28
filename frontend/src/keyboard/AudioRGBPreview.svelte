@@ -36,14 +36,14 @@
   function play(): void {
     if (timer !== undefined) return;
     frame = 0;
-    feedback = t("Playing synthetic lighting sample.");
+    feedback = msg("Playing synthetic lighting sample.");
     timer = setInterval(() => {
       const next = (frame ?? 0) + 1;
       if (next < frames.length) {
         frame = next;
         return;
       }
-      stop(t("Sample finished."));
+      stop(msg("Sample finished."));
     }, frameDurationMs);
   }
 
@@ -90,7 +90,7 @@
     <button
       type="button"
       class="rounded-lg border border-white/15 px-4 py-2 text-sm disabled:opacity-50"
-      onclick={() => stop(t("Sample stopped."))}
+      onclick={() => stop(msg("Sample stopped."))}
       disabled={frame === null}
     >
       {t("Stop sample")}

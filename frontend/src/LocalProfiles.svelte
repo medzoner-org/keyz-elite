@@ -45,7 +45,7 @@
   async function run(work: () => Promise<string>): Promise<void> {
     if (busy) return;
     busy = true;
-    message = t("Working…");
+    message = msg("Working…");
     try {
       message = await work();
     } catch (error) {
@@ -53,7 +53,7 @@
       message =
         typeof detail === "string"
           ? t("Local profile operation failed: {0}", detail.slice(0, 240))
-          : t("Local profile operation failed.");
+          : msg("Local profile operation failed.");
     } finally {
       busy = false;
     }
@@ -99,7 +99,7 @@
     if (!api || !named) return;
     void run(async () => {
       saveEntry(await api.Create(name, draft.effect, draft.level));
-      return t("Profile created from the simulation draft.");
+      return msg("Profile created from the simulation draft.");
     });
   }
 
@@ -115,19 +115,19 @@
             await api.Save(id, revision, draft.effect, draft.level),
             entry,
           );
-          return t("Simulation draft saved to the local profile.");
+          return msg("Simulation draft saved to the local profile.");
         case "rename":
           saveEntry(await api.Rename(id, revision, name), entry);
-          return t("Profile renamed.");
+          return msg("Profile renamed.");
         case "duplicate":
           saveEntry(await api.Duplicate(id, revision, name));
-          return t("Profile duplicated.");
+          return msg("Profile duplicated.");
         case "restore": {
           const previous = history?.find(({ revision }) => revision === target);
           if (!previous || previous.revision === revision)
-            return t("Choose an earlier revision.");
+            return msg("Choose an earlier revision.");
           saveEntry(await api.Restore(id, revision, previous.revision), entry);
-          return t(
+          return msg(
             "Revision restored to the local profile. Simulation unchanged.",
           );
         }
@@ -149,7 +149,7 @@
         );
       }
       history = revisions;
-      return t(
+      return msg(
         "Profile history loaded. Choose an earlier revision to restore.",
       );
     });
@@ -164,7 +164,7 @@
       await api.Delete(entry.id, entry.revision);
       profiles = profiles.filter(({ id }) => id !== entry.id);
       select();
-      return t("Profile and its history deleted.");
+      return msg("Profile and its history deleted.");
     });
   }
 
@@ -177,7 +177,7 @@
     if (!api || !file) return;
     void run(async () => {
       saveEntry(await api.ImportJSON(await readProfileFile(file)));
-      return t("JSON profile imported. Simulation unchanged.");
+      return msg("JSON profile imported. Simulation unchanged.");
     });
   }
 
@@ -187,15 +187,15 @@
     if (!api || !entry) return;
     void run(async () =>
       parseExport(await api.Export(entry.id, entry.revision))
-        ? t("JSON profile exported.")
-        : t("Export cancelled."),
+        ? msg("JSON profile exported.")
+        : msg("Export cancelled."),
     );
   }
 
   function load(): void {
     if (!selected) return;
     onload({ level: selected.level, effect: selected.effect });
-    message = t("Profile loaded into the simulation draft. No USB write.");
+    message = msg("Profile loaded into the simulation draft. No USB write.");
   }
 </script>
 
