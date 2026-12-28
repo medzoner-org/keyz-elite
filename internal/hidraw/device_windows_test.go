@@ -113,3 +113,23 @@ func TestPendingTransferTimesOut(t *testing.T) {
 		t.Errorf("pending transfer: %v", err)
 	}
 }
+
+func TestForeignCancellationIsNotATimeout(t *testing.T) {
+	pipe := newPipe(t)
+	done := make(chan error, 1)
+	go func() {
+		_, err := transfer(context.Background(), pipe, listen, nil, nil)
+		done <- err
+	}()
+	for {
+		select {
+		case err := <-done:
+			if !errors.Is(err, windows.ERROR_OPERATION_ABORTED) || errors.Is(err, syscall.ETIMEDOUT) {
+				t.Errorf("foreign cancellation: %v", err)
+			}
+			return
+		case <-time.After(10 * time.Millisecond):
+			_ = windows.CancelIoEx(pipe, nil)
+		}
+	}
+}

@@ -190,6 +190,8 @@ func (d *Device) Close() error { return windows.CloseHandle(d.handle) }
 
 // transfer never returns while Windows can still use the buffers. A transfer
 // which is cancelled may already have reached the keyboard.
+// The timeout asks for the cancellation: a driver slow to honor it delays the
+// return, since the buffers cannot be released before.
 func transfer(ctx context.Context, handle windows.Handle, code uint32, in, out []byte) (int, error) {
 	if err := ctx.Err(); err != nil {
 		return 0, err
@@ -214,7 +216,7 @@ func transfer(ctx context.Context, handle windows.Handle, code uint32, in, out [
 	if err != nil && !errors.Is(err, windows.ERROR_IO_PENDING) {
 		return 0, timeout(err)
 	}
-	limited, cancel := context.WithTimeoutCause(ctx, transferTimeout, syscall.ETIMEDOUT)
+	limited, cancel := context.WithTimeout(ctx, transferTimeout)
 	defer cancel()
 	cancelled := make(chan struct{})
 	stop := context.AfterFunc(limited, func() {
@@ -223,16 +225,20 @@ func transfer(ctx context.Context, handle windows.Handle, code uint32, in, out [
 	})
 	var n uint32
 	err = windows.GetOverlappedResult(handle, pending, &n, true)
-	if !stop() {
+	expired := !stop()
+	if expired {
 		<-cancelled
 	}
-	if errors.Is(err, windows.ERROR_OPERATION_ABORTED) && limited.Err() != nil {
-		return 0, context.Cause(limited)
+	if ctx.Err() != nil {
+		return 0, ctx.Err()
+	}
+	if expired && errors.Is(err, windows.ERROR_OPERATION_ABORTED) {
+		return 0, syscall.ETIMEDOUT
 	}
 	if err != nil {
 		return 0, timeout(err)
 	}
-	return int(n), ctx.Err()
+	return int(n), nil
 }
 
 // timeout lets the engine recognize a transfer which timed out, and only that.
