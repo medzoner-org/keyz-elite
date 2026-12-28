@@ -473,6 +473,11 @@ après une nouvelle lecture, il peut retenter une restauration, trois écritures
 Linux attend environ cinq secondes avant de signaler un transfert expiré, donc une
 lecture peut prendre une dizaine de secondes.
 
+Essai du même jour avec la `0.9.0`, clavier de nouveau derrière le hub : sur 25 lectures
+chronométrées, 21 ont répondu en 0,2 s environ, 3 ont abouti en 5,4 à 5,8 s, donc après
+un renvoi, et 1 a échoué après 16 s. Brancher le clavier directement sur le PC reste
+préférable, d’autant que le moteur ne renvoie pas les écritures.
+
 ## Suite
 
 1. Les couleurs par touche déjà enregistrées dans le clavier ne sont pas
