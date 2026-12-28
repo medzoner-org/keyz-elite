@@ -220,13 +220,10 @@ clavier testé, jamais réglé avec le logiciel officiel, la lecture filaire don
 le sens de l’octet. Une première version de cette page annonçait 120 s et le
 niveau 4 ; c’était une erreur de lecture.
 
-`keyz power` affiche donc la valeur brute et une durée déduite. En USB filaire :
+`keyz power` affiche donc seulement la valeur brute. En USB filaire :
 
 ```sh
 keyz power
-keyz backup avant-veille.json
-keyz sleep 30 avant-veille.json            # ou never
-keyz restore avant-veille.json
 
 keyz backup avant-rebond.json
 keyz debounce 4 avant-rebond.json
@@ -234,8 +231,9 @@ keyz restore avant-rebond.json
 ```
 
 Une sauvegarde doit correspondre exactement à l’état actuel. Après un réglage
-conservé, il en faut donc une nouvelle avant le suivant. Seules les valeurs du
-tableau sont acceptées ; `restore` admet aussi le `12` observé.
+conservé, il en faut donc une nouvelle avant le suivant. KEYZ n’écrit
+plus la veille, mais `restore` remet encore une ancienne valeur : celles du
+tableau et le `12` observé.
 
 Le profil est relu après l’écriture. En cas d’échec, la commande ne remet l’ancien
 profil que si elle relit deux fois exactement celui qu’elle voulait écrire. Si le
@@ -250,11 +248,13 @@ conserve donc sa valeur actuelle au lieu de refuser la sauvegarde.
 **Essai de l’anti-rebond, 26 décembre 2026.** Niveau 4 écrit et relu en USB, puis
 niveau 1 restauré et relu. L’effet à la frappe n’est pas établi.
 
-**Essai de la veille, 26 décembre 2026.** `keyz sleep 30` a été écrit et relu en
+**Essais de la veille.** Le 26 décembre 2026, `keyz sleep 30` a été écrit et relu en
 USB, puis relu par le dongle : la valeur est conservée après débranchement. Mais
-le clavier, en 2,4 GHz et sans frappe, est resté allumé pendant 442 s. Aucun effet
-n’est donc établi. Causes possibles, non départagées : sens de l’octet mal
-compris, ou rapports multimédia continus (voir plus bas) qui empêchent la veille.
+le clavier, en 2,4 GHz et sans frappe, est resté allumé pendant 442 s. Le
+28 décembre, avec la même valeur mais le dongle débranché du PC, l’utilisateur n’a
+pas constaté de mise en veille non plus (essai prévu sur 3 minutes). Aucun effet
+n’est donc établi, le sens de l’octet reste inconnu et la commande `keyz sleep` a
+été retirée après la `v0.8.0`.
 
 ## Diagnostic des lectures
 

@@ -60,7 +60,7 @@ func TestDiagnoseReportsCompleteAndUnstableBlocks(t *testing.T) {
 	if !reflect.DeepEqual(got.Blocks, want) || !slices.Equal(got.ChangedSlots, []int{100}) || got.MacrosStored != nil {
 		t.Fatalf("diagnosis %+v", got)
 	}
-	if *got.Power != (keyz.PowerSettings{SleepRaw: 4, SleepSeconds: 120, Debounce: 4}) || *got.Battery != (Battery{80, 1}) {
+	if *got.Power != (keyz.PowerSettings{SleepRaw: 4, Debounce: 4}) || *got.Battery != (Battery{80, 1}) {
 		t.Fatalf("power %+v, battery %+v", got.Power, got.Battery)
 	}
 }

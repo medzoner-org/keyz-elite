@@ -24,7 +24,7 @@ import (
 
 const usage = "Usage: keyz discover | diagnose | identify | status | receiver-status | receiver-diagnose | remap-preflight | remap-recovery-status | animation | effects | backup PATH | " +
 	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP | " +
-	"power | sleep SECONDS|never BACKUP | debounce 1-5 BACKUP | " +
+	"power | debounce 1-5 BACKUP | " +
 	"preview NAME BACKUP | preview-speed TIER BACKUP | preview-colorful on|off BACKUP\n" + profileUsage + "\n" + inputPlanUsage + "\n" + macroUsage + "\n" + keysUsage + "\n" + gamesUsage + "\nUsage: keyz version"
 
 const (
@@ -201,7 +201,7 @@ func hardwareAccess(cmd string) hidpolicy.Access {
 	switch cmd {
 	case "discover", "identify", "status", "receiver-status", "receiver-diagnose", "remap-preflight", "remap-recovery-status", "animation", "power", "backup":
 		return hidpolicy.Read
-	case "restore", "brightness", "effect", "sleep", "debounce", "preview", "preview-speed", "preview-colorful":
+	case "restore", "brightness", "effect", "debounce", "preview", "preview-speed", "preview-colorful":
 		return hidpolicy.Write
 	default:
 		return 0
@@ -234,7 +234,7 @@ func validateArgs(args []string) (spec, error) {
 }
 
 func isSetting(cmd string) bool {
-	return slices.Contains([]string{"brightness", "effect", "sleep", "debounce"}, cmd)
+	return slices.Contains([]string{"brightness", "effect", "debounce"}, cmd)
 }
 
 func usablePath(path string) bool { return path != "" && path != "-" }
@@ -252,8 +252,6 @@ func newChange(cmd, value string) (change keyz.Change, err error) {
 			return change, errors.New("colorful must be on or off")
 		}
 		return keyz.ColorfulPreview(value == "on"), nil
-	case "sleep":
-		return sleepChange(value)
 	case "debounce":
 		level, err := strconv.Atoi(value)
 		if err != nil {
@@ -270,17 +268,6 @@ func newChange(cmd, value string) (change keyz.Change, err error) {
 	return keyz.BrightnessChange(keyz.Brightness(level))
 }
 
-func sleepChange(value string) (keyz.Change, error) {
-	if value == "never" {
-		return keyz.SleepChange(0)
-	}
-	seconds, err := strconv.Atoi(value)
-	if err != nil || seconds == 0 {
-		return keyz.Change{}, errors.New("sleep must be never, 30, 60, 90, 120, 180, 240, 300, 600, 900 or 1200 seconds")
-	}
-	return keyz.SleepChange(seconds)
-}
-
 func parsePercentage(raw string) (int, error) {
 	level, err := strconv.Atoi(raw)
 	if err != nil || level < 0 || level > 100 {
@@ -294,7 +281,7 @@ func checkPaths(command spec) error {
 	switch command.cmd {
 	case "backup":
 		return checkNewBackup(command.path)
-	case "restore", "brightness", "effect", "sleep", "debounce", "preview", "preview-speed", "preview-colorful":
+	case "restore", "brightness", "effect", "debounce", "preview", "preview-speed", "preview-colorful":
 		return engine.CheckBackup(command.path)
 	}
 	return nil
@@ -340,7 +327,7 @@ func operate(ctx context.Context, device engine.Transport, command spec, out io.
 		}
 		_, err := fmt.Fprintln(out, "Wired KEYZ signature confirmed.")
 		return err
-	case "brightness", "effect", "sleep", "debounce", "preview", "preview-speed", "preview-colorful":
+	case "brightness", "effect", "debounce", "preview", "preview-speed", "preview-colorful":
 		return applyLighting(ctx, device, command, out)
 	}
 	if command.cmd != "backup" && command.cmd != "status" && command.cmd != "animation" && command.cmd != "power" {
@@ -386,7 +373,7 @@ func applyLighting(ctx context.Context, device engine.Transport, command spec, o
 		return err
 	}
 	message := "Setting applied and kept."
-	if command.cmd == "sleep" || command.cmd == "debounce" {
+	if command.cmd == "debounce" {
 		message = "Requested setting confirmed in the profile; its effect was not checked."
 	}
 	_, err := fmt.Fprintln(out, message)

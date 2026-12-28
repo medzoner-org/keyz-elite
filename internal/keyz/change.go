@@ -22,7 +22,6 @@ const (
 	changeEffect
 	changeSpeed
 	changeColorful
-	changeSleep
 	changeDebounce
 )
 
@@ -87,8 +86,8 @@ func (c Change) Apply(profile Profile) (Profile, error) {
 	if err != nil {
 		return Profile{}, err
 	}
-	if c.kind == changeSleep || c.kind == changeDebounce {
-		return c.applyPower(profile)
+	if c.kind == changeDebounce {
+		return c.applyDebounce(profile)
 	}
 	if c.kind == changeEffect {
 		return applyEffect(profile, c.effect)

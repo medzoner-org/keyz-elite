@@ -27,7 +27,6 @@ figurent pas.
 | Effets | 15 effets pris en charge, une partie essayée sur le clavier | Essayer les autres, et leur conservation après débranchement. |
 | Macros du bureau | Envoi validé par la CLI, simulé depuis le bureau | Envoyer une macro depuis le bureau sur le clavier. |
 | Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
-| Veille | [Réglage enregistré, sans effet constaté](docs/protocol/receiver.md#veille-et-anti-rebond) | Trouver pourquoi le clavier reste allumé, ou retirer la commande. |
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
 | Documentation | Guides en anglais, notes de protocole en français | Remettre `README.fr.md` au niveau du README anglais. |
@@ -44,6 +43,7 @@ clavier, procédure de récupération comprise.
 | Remappage par Linux ([ADR 0003](docs/adr/0003-linux-keymap.md)) | Annulation non sûre avec une touche maintenue. `keyz keys` remappe dans le clavier. |
 | Sauvegarde des couleurs par touche et de toutes les touches | Le clavier ne permet pas de tout relire. Leur perte doit être acceptée avant l’envoi. |
 | Palette, vitesse et multicolore permanents | Palette non relisible en entier ; vitesse et multicolore disponibles en aperçu de cinq secondes. |
+| Mise en veille | [Valeur enregistrée, aucun effet constaté](docs/protocol/receiver.md#veille-et-anti-rebond) avec ou sans dongle. Commande retirée après la `0.8.0`. |
 | Audio réactif | Simulation seulement. Pas de micro ni de capture audio. |
 | Firmware | Ni mise à jour, ni modification. |
 | Écran LCD et GIF du 450 WB, autres modèles | Hors périmètre tant qu’aucun équipement correspondant n’est confirmé sur le 400. |
