@@ -11,7 +11,7 @@ type Change struct {
 	kind   changeKind
 	level  Brightness
 	effect EffectID
-	raw    byte // Stored value of an animation, sleep or debounce change.
+	raw    byte // Stored value of an animation, debounce change.
 }
 
 type changeKind uint8

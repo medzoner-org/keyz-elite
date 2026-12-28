@@ -144,8 +144,8 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
   Some effects flash rapidly.
 - `keyz power` shows the raw sleep value and the debounce level. `keyz debounce`
   changes the latter over USB with a backup; its effect was not measured. There is
-  no sleep command: the value was stored but the keyboard never went to sleep. See
-  the [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
+  no sleep command: in our trials, the value was stored but no sleep was observed.
+  See the [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
 - **Hardware lighting** in the desktop app permanently applies one effect or
   sets the active effect’s brightness, with a confirmation, a private backup and
   a confirmed readback. You can try several brightness levels on the same
