@@ -34,10 +34,10 @@ func (d *fakeKEYZ) Send(_ context.Context, report keyz.Report) error {
 }
 
 func (d *fakeKEYZ) Receive(_ context.Context) ([]byte, error) {
-	if d.request == keyz.IdentityQuery() {
+	if d.request == keyz.IdentityQuery().Report() {
 		return []byte("\x09\x82\x01\x00\x01\x00\x06\x00\x06\x00\x00\x00\x00\x40"), nil
 	}
-	if d.request != keyz.ProfileQuery() {
+	if d.request != keyz.ProfileQuery().Report() {
 		return nil, errors.New("unexpected HID request")
 	}
 	return append(append([]byte(nil), d.request[:8]...), d.profile[:]...), nil

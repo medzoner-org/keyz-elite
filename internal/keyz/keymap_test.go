@@ -84,7 +84,7 @@ func TestEncodeMacrosMatchesHardwareTrialLayout(t *testing.T) {
 }
 
 func TestParseKeysRejectsUnexpectedReplies(t *testing.T) {
-	query := KeymapQuery()
+	query := KeymapQuery().Report()
 	valid := query[:8+readableSize]
 	if _, err := ParseKeymap(valid); err != nil {
 		t.Fatal(err)

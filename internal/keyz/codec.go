@@ -35,8 +35,14 @@ var effects = [...]string{
 	12: "reaction", 13: "sine-wave", 15: "windmill", 16: "waterfall", 17: "blossoming",
 }
 
-func IdentityQuery() Report { return request(identityHeader) }
-func ProfileQuery() Report  { return request(profileHeader) }
+// Query is a report which only asks for a reply: unlike a write, it can be sent
+// again. Only this package can build one.
+type Query struct{ report Report }
+
+func (q Query) Report() Report { return q.report }
+
+func IdentityQuery() Query { return Query{request(identityHeader)} }
+func ProfileQuery() Query  { return Query{request(profileHeader)} }
 
 func request(header string) Report {
 	var report Report

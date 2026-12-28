@@ -463,9 +463,11 @@ out`. Branché directement sur le PC, le même clavier a répondu à 9 lectures 
 hub est donc suspecté, sur un seul poste et peu de lectures.
 
 Depuis, le moteur renvoie une demande de **lecture** filaire dont le transfert USB
-expire, trois envois au plus. Une écriture n’est jamais répétée : un délai dépassé ne
-prouve pas que le clavier l’a ignorée. Linux attend environ cinq secondes avant de
-signaler un transfert expiré, donc une lecture peut prendre une dizaine de secondes.
+expire, trois envois au plus. Il ne renvoie jamais ainsi une écriture : un délai dépassé
+ne prouve pas que le clavier l’a ignorée. L’éclairage par jeu garde sa propre règle :
+après une nouvelle lecture, il peut retenter une restauration, trois écritures au plus.
+Linux attend environ cinq secondes avant de signaler un transfert expiré, donc une
+lecture peut prendre une dizaine de secondes.
 
 ## Suite
 

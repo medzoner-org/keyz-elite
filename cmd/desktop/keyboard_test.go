@@ -23,7 +23,7 @@ type readOnlySession struct {
 func (s *readOnlySession) Connection() hidraw.Connection { return s.connection }
 
 func (s *readOnlySession) Send(_ context.Context, report keyz.Report) error {
-	if report != keyz.IdentityQuery() && report != keyz.ProfileQuery() {
+	if report != keyz.IdentityQuery().Report() && report != keyz.ProfileQuery().Report() {
 		return fmt.Errorf("unexpected request: %02x", report[1])
 	}
 	s.last = report
@@ -31,7 +31,7 @@ func (s *readOnlySession) Send(_ context.Context, report keyz.Report) error {
 }
 
 func (s *readOnlySession) Receive(_ context.Context) ([]byte, error) {
-	if s.last == keyz.IdentityQuery() {
+	if s.last == keyz.IdentityQuery().Report() {
 		if s.invalidIdentity {
 			return []byte{9}, nil
 		}

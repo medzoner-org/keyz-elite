@@ -31,11 +31,11 @@ func TestKeysRequireConsentAndValidFileBeforeDiscovery(t *testing.T) {
 type factoryKEYZ struct{ fakeKEYZ }
 
 func (d *factoryKEYZ) Receive(ctx context.Context) ([]byte, error) {
-	if d.request != keyz.KeymapQuery() && d.request != keyz.MacroQuery() {
+	if d.request != keyz.KeymapQuery().Report() && d.request != keyz.MacroQuery().Report() {
 		return d.fakeKEYZ.Receive(ctx)
 	}
 	block := keyz.MacroBlock{}
-	if d.request == keyz.KeymapQuery() {
+	if d.request == keyz.KeymapQuery().Report() {
 		block = keyz.MacroBlock(keyz.FactoryKeymap().Prefix())
 	}
 	return append(append([]byte(nil), d.request[:8]...), block[:]...), nil

@@ -33,7 +33,7 @@ func (s *previewSession) Send(ctx context.Context, report keyz.Report) error {
 }
 
 func (s *previewSession) Receive(ctx context.Context) ([]byte, error) {
-	if s.last != keyz.ProfileQuery() {
+	if s.last != keyz.ProfileQuery().Report() {
 		return s.readOnlySession.Receive(ctx)
 	}
 	return append(append([]byte(nil), s.last[:8]...), s.profile[:]...), nil

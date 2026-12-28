@@ -60,17 +60,17 @@ func (d *keysDevice) Receive(context.Context) ([]byte, error) {
 	reply := slices.Clone(d.command[:8])
 	prefix := d.keys.Base.Prefix()
 	switch d.command {
-	case keyz.IdentityQuery():
+	case keyz.IdentityQuery().Report():
 		return append(reply, 6, 0, 0, 0, 0, 0x40), nil
-	case keyz.ProfileQuery():
+	case keyz.ProfileQuery().Report():
 		d.profileReads++
 		if d.onProfile != nil {
 			d.onProfile(d.profileReads)
 		}
 		return append(reply, d.profile[:]...), nil
-	case keyz.KeymapQuery():
+	case keyz.KeymapQuery().Report():
 		return append(reply, prefix[:]...), nil
-	case keyz.MacroQuery():
+	case keyz.MacroQuery().Report():
 		return append(reply, d.keys.Macros[:]...), nil
 	}
 	return nil, errors.New("unexpected request")

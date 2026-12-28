@@ -142,8 +142,8 @@ func (p KeyPrefix) Changed() []KeyID {
 	return changed
 }
 
-func KeymapQuery() Report { return request(keymapReadHeader) }
-func MacroQuery() Report  { return request(macroReadHeader) }
+func KeymapQuery() Query { return Query{request(keymapReadHeader)} }
+func MacroQuery() Query  { return Query{request(macroReadHeader)} }
 
 func ParseKeymap(reply []byte) (KeyPrefix, error) {
 	block, err := parseBlock(keymapReadHeader, reply)

@@ -27,7 +27,7 @@ type keysSession struct {
 
 func (s *keysSession) Send(ctx context.Context, report keyz.Report) error {
 	s.last = report
-	if report == keyz.KeymapQuery() || report == keyz.MacroQuery() {
+	if report == keyz.KeymapQuery().Report() || report == keyz.MacroQuery().Report() {
 		return nil
 	}
 	if report[1] != 3 && report[1] != 5 {
@@ -51,10 +51,10 @@ func (s *keysSession) Send(ctx context.Context, report keyz.Report) error {
 
 func (s *keysSession) Receive(ctx context.Context) ([]byte, error) {
 	switch s.last {
-	case keyz.KeymapQuery():
+	case keyz.KeymapQuery().Report():
 		prefix := s.base.Prefix()
 		return append(append([]byte(nil), s.last[:8]...), prefix[:]...), nil
-	case keyz.MacroQuery():
+	case keyz.MacroQuery().Report():
 		return append(append([]byte(nil), s.last[:8]...), s.macros[:]...), nil
 	}
 	return s.previewSession.Receive(ctx)

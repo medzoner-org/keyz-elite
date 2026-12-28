@@ -162,13 +162,16 @@ func read(ctx context.Context, device Transport) (keyz.Profile, error) {
 }
 
 // exchange sends a query again when the USB transfer times out, as can happen
-// behind a hub. It must never carry a write: a timeout does not prove that the
+// behind a hub. A write is never repeated: a timeout does not prove that the
 // keyboard ignored it.
-func exchange(ctx context.Context, device Transport, query keyz.Report) ([]byte, error) {
+func exchange(ctx context.Context, device Transport, query keyz.Query) ([]byte, error) {
 	for attempt := 1; ; attempt++ {
 		reply, err := exchangeOnce(ctx, device, query)
-		if !errors.Is(err, syscall.ETIMEDOUT) || attempt == readAttempts {
+		if !errors.Is(err, syscall.ETIMEDOUT) {
 			return reply, err
+		}
+		if attempt == readAttempts {
+			return nil, errors.Join(err, ctx.Err())
 		}
 		if waitErr := wait(ctx, time.Duration(attempt)*retryDelay); waitErr != nil {
 			return nil, errors.Join(err, waitErr)
@@ -176,11 +179,11 @@ func exchange(ctx context.Context, device Transport, query keyz.Report) ([]byte,
 	}
 }
 
-func exchangeOnce(ctx context.Context, device Transport, query keyz.Report) ([]byte, error) {
+func exchangeOnce(ctx context.Context, device Transport, query keyz.Query) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if err := device.Send(ctx, query); err != nil {
+	if err := device.Send(ctx, query.Report()); err != nil {
 		return nil, err
 	}
 	if err := wait(ctx, readDelay); err != nil {

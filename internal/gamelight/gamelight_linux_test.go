@@ -107,7 +107,7 @@ func (k *fakeKeyboard) Send(_ context.Context, report keyz.Report) error {
 }
 
 func (k *fakeKeyboard) Receive(context.Context) ([]byte, error) {
-	if k.request == keyz.IdentityQuery() {
+	if k.request == keyz.IdentityQuery().Report() {
 		return []byte("\x09\x82\x01\x00\x01\x00\x06\x00\x06\x00\x00\x00\x00\x40"), nil
 	}
 	k.reads++

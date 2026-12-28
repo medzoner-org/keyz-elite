@@ -272,7 +272,7 @@ type countedDevice struct {
 }
 
 func (d *countedDevice) Send(ctx context.Context, report keyz.Report) error {
-	if report != keyz.IdentityQuery() && report != keyz.ProfileQuery() {
+	if report != keyz.IdentityQuery().Report() && report != keyz.ProfileQuery().Report() {
 		d.writes++
 	}
 	return d.Transport.Send(ctx, report)

@@ -6,7 +6,7 @@ ConditionPathExists=%E/keyz-elite-400/games.json
 [Service]
 ExecStart=/usr/bin/keyz games watch %E/keyz-elite-400/games.json
 # Stopping restores the lighting, which is quick unless USB transfers keep timing out.
-TimeoutStopSec=100
+TimeoutStopSec=120
 # No automatic restart: it would reset the limit on unconfirmed writes.
 Restart=no
 NoNewPrivileges=yes

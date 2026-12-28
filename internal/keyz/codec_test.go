@@ -37,7 +37,7 @@ func TestParityVectors(t *testing.T) {
 	if err := ParseIdentity(id); err != nil {
 		t.Fatal(err)
 	}
-	idRequest := IdentityQuery()
+	idRequest := IdentityQuery().Report()
 	if !bytes.Equal(idRequest[:8], id[:8]) ||
 		!bytes.Equal(idRequest[8:], make([]byte, len(idRequest)-8)) {
 		t.Fatal("incorrect identity request")
@@ -51,7 +51,7 @@ func TestParityVectors(t *testing.T) {
 	if err != nil || status != (Status{11, "neon-stream", 100}) {
 		t.Fatalf("status = %+v, %v", status, err)
 	}
-	query := ProfileQuery()
+	query := ProfileQuery().Report()
 	if !bytes.Equal(query[:], append(decode(vector.ProfileHeader), make([]byte, len(query)-8)...)) {
 		t.Fatal("incorrect profile request")
 	}

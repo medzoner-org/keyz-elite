@@ -3,7 +3,9 @@ package engine
 import (
 	"context"
 	"errors"
+	"fmt"
 	"path/filepath"
+	"slices"
 	"syscall"
 	"testing"
 	"testing/synctest"
@@ -18,13 +20,13 @@ type stallingDevice struct {
 	fakeDevice
 	sends, receives         int
 	stallSend, stallReceive func(int) bool
-	onStall                 func()
+	onStall                 func(int)
 }
 
 func (d *stallingDevice) stall() error {
 	time.Sleep(5 * time.Second)
 	if d.onStall != nil {
-		d.onStall()
+		d.onStall(d.sends)
 	}
 	return syscall.ETIMEDOUT
 }
@@ -56,14 +58,7 @@ func newStallingDevice(profiles ...keyz.Profile) *stallingDevice {
 }
 
 func at(numbers ...int) func(int) bool {
-	return func(n int) bool {
-		for _, number := range numbers {
-			if n == number {
-				return true
-			}
-		}
-		return false
-	}
+	return func(n int) bool { return slices.Contains(numbers, n) }
 }
 
 func TestReadSurvivesTwoTimeouts(t *testing.T) {
@@ -93,23 +88,30 @@ func TestReadStopsRetrying(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			device := newStallingDevice()
 			device.stallSend = always
-			if err := Identify(t.Context(), device); !errors.Is(err, syscall.ETIMEDOUT) || device.sends != readAttempts {
+			if err := Identify(t.Context(), device); !errors.Is(err, syscall.ETIMEDOUT) || device.sends != 3 {
 				t.Fatalf("%d sends, %v", device.sends, err)
 			}
 		})
 	})
-	t.Run("cancelled", func(t *testing.T) {
-		synctest.Test(t, func(t *testing.T) {
-			ctx, cancel := context.WithCancel(t.Context())
-			defer cancel()
-			device := newStallingDevice()
-			device.stallSend, device.onStall = always, cancel
-			err := Identify(ctx, device)
-			if !errors.Is(err, context.Canceled) || !errors.Is(err, syscall.ETIMEDOUT) || device.sends != 1 {
-				t.Fatalf("%d sends, %v", device.sends, err)
-			}
+	for last := 1; last <= 3; last++ {
+		t.Run(fmt.Sprintf("cancelled during send %d", last), func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				device := newStallingDevice()
+				device.stallSend = always
+				device.onStall = func(send int) {
+					if send == last {
+						cancel()
+					}
+				}
+				err := Identify(ctx, device)
+				if !errors.Is(err, context.Canceled) || !errors.Is(err, syscall.ETIMEDOUT) || device.sends != last {
+					t.Fatalf("%d sends, %v", device.sends, err)
+				}
+			})
 		})
-	})
+	}
 	t.Run("other error", func(t *testing.T) {
 		unplugged := errors.New("device disconnected")
 		device := newStallingDevice()
@@ -132,9 +134,12 @@ func TestTimeoutsAroundOneWrite(t *testing.T) {
 		profiles []keyz.Profile
 		writes   []keyz.Profile
 		want     error
+		failure  bool
 	}{
-		{"verification repeated", at(5, 6), []keyz.Profile{baseline, baseline, target, target}, []keyz.Profile{target}, nil},
-		{"write not repeated", at(4), []keyz.Profile{baseline, baseline, baseline, baseline, baseline, baseline}, []keyz.Profile{target}, syscall.ETIMEDOUT},
+		{"verification repeated", at(5, 6), []keyz.Profile{baseline, baseline, target, target}, []keyz.Profile{target}, nil, false},
+		{"write not repeated", at(4), []keyz.Profile{baseline, baseline, baseline, baseline, baseline, baseline}, []keyz.Profile{target}, syscall.ETIMEDOUT, true},
+		// A reply prepared before the write must not confirm it.
+		{"late replies", at(5), []keyz.Profile{baseline, baseline, baseline, baseline, target, target, baseline, baseline}, []keyz.Profile{target, baseline}, nil, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "backup.json")
@@ -148,10 +153,11 @@ func TestTimeoutsAroundOneWrite(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				device := newStallingDevice(tc.profiles...)
 				device.stallSend = tc.stall
-				if err := ApplyLighting(t.Context(), device, path, change); !errors.Is(err, tc.want) {
+				err := ApplyLighting(t.Context(), device, path, change)
+				if (err != nil) != tc.failure || (tc.want != nil && !errors.Is(err, tc.want)) {
 					t.Fatalf("got %v, want %v", err, tc.want)
 				}
-				if len(device.writes) != len(tc.writes) || device.writes[0] != tc.writes[0] || len(device.profiles) != 0 {
+				if !slices.Equal(device.writes, tc.writes) || len(device.profiles) != 0 {
 					t.Fatalf("%d writes, %d replies left", len(device.writes), len(device.profiles))
 				}
 			})
