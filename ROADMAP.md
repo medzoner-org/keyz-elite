@@ -31,7 +31,7 @@ figurent pas.
 | Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
-| Windows | Étudié, rien de disponible | Lire d’abord le clavier, sans écriture, depuis une machine virtuelle. Rien ne sera publié sans essai sous Windows. |
+| Windows | Lecture essayée sous Windows 11, rien de publié | Programme en ligne de commande (`make cli-windows`) : identité, effet, luminosité, vitesse et veille lus à l’identique de Linux, dans une machine virtuelle avec le vrai clavier. Il ne peut rien écrire. Suite : effets et luminosité avec sauvegarde. |
 
 La `1.0.0` demande que les parcours publics soient documentés et validés sur le
 clavier, procédure de récupération comprise.
