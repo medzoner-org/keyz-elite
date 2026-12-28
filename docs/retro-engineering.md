@@ -449,6 +449,24 @@ l'utilisateur a vu son dessin toujours affiché, puis a indiqué avoir restauré
 son éclairage. Un seul essai ; la position de l'interrupteur n'a pas été notée,
 donc une coupure complète de l'alimentation, batterie comprise, n'est pas établie.
 
+## Essai des effets et du hub USB
+
+Essai filaire du 28 décembre 2026, depuis l’application `0.8.0` : l’utilisateur a
+essayé `flash-away`, `raindrops`, `ripples`, `stars`, `shadow`, `snake`, `reaction`,
+`windmill`, `waterfall` et `blossoming`, et n’a signalé aucun défaut d’affichage.
+Avec `static`, `breathe`, `rainbow`, `neon-stream` et `sine-wave`, déjà vus, les 15
+effets pris en charge ont été essayés. Leur conservation après débranchement n’a
+pas été vérifiée.
+
+Derrière un hub USB, 3 lectures sur 9 ont échoué avec `SET_FEATURE: connection timed
+out`. Branché directement sur le PC, le même clavier a répondu à 9 lectures sur 9. Le
+hub est donc suspecté, sur un seul poste et peu de lectures.
+
+Depuis, le moteur renvoie une demande de **lecture** filaire dont le transfert USB
+expire, trois envois au plus. Une écriture n’est jamais répétée : un délai dépassé ne
+prouve pas que le clavier l’a ignorée. Linux attend environ cinq secondes avant de
+signaler un transfert expiré, donc une lecture peut prendre une dizaine de secondes.
+
 ## Suite
 
 1. Les couleurs par touche déjà enregistrées dans le clavier ne sont pas

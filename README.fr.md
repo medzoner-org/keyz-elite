@@ -167,6 +167,7 @@ Si le résultat est incertain :
 2. Lire le clavier avec `KEYZ_HID_MODE=read-only keyz status`. S’il ne répond pas, le
    rebrancher, puis revérifier le nœud et ses droits
    ([Brancher le clavier](#brancher-le-clavier)).
+   Après des délais dépassés à répétition, le brancher directement sur le PC, sans hub USB.
 3. Si l’éclairage convient, choisir **Keep the current lighting** dans
    l’application. Après un redémarrage, le bouton est sous **Lighting > Steam games**.
 4. Sinon, fermer l’application et, **sur le même clavier physique**, lancer :

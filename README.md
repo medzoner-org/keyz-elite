@@ -193,6 +193,7 @@ If the result is uncertain:
 2. Read the keyboard with `KEYZ_HID_MODE=read-only keyz status`. If it does not
    answer, reconnect it, then check the node and its access again
    ([Connect the keyboard](#connect-the-keyboard)).
+   After repeated timeouts, plug it directly into the computer, without a USB hub.
 3. If the lighting looks right, choose **Keep the current lighting** in the desktop
    app. After a restart, the button is under **Lighting > Steam games**.
 4. Otherwise, close the app and, **on the same physical keyboard**, run:
