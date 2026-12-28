@@ -91,7 +91,7 @@ Après avoir téléchargé les deux fichiers depuis la même version :
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.7.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.8.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 # Désinstallation : sudo apt remove keyz-elite-400
 ```

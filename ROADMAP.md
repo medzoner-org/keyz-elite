@@ -1,6 +1,6 @@
 # KEYZ Elite 400 — feuille de route
 
-État au 27 décembre 2026, après la `v0.7.0`. Les essais matériels cités portent
+État au 28 décembre 2026, avec la `v0.8.0`. Les essais matériels cités portent
 sur **un seul clavier filaire**.
 
 ## Livré
@@ -12,10 +12,12 @@ sur **un seul clavier filaire**.
 | `0.5.0` | Schéma complet du clavier, peinture en glissant, éclairage par jeu Steam en ligne de commande. |
 | `0.6.0` | Écran **Steam games**, service utilisateur facultatif, page **About**, `keyz version`. |
 | `0.7.0` | Effets et luminosité sans option de lancement, bouton **Keep the current lighting**. |
-| Prochaine | Prototype Python retiré ([ADR 0002](docs/adr/0002-migration.md)), import DCT porté dans `keyz profile import-dct`. |
+| `0.8.0` | Dépôt public. Prototype Python retiré ([ADR 0002](docs/adr/0002-migration.md)), import DCT porté dans `keyz profile import-dct`. |
 
 Détail dans les
 [notes de version](https://github.com/medzoner-org/keyz-elite/releases).
+Les versions antérieures à la `0.8.0` datent d’avant l’ouverture du dépôt et n’y
+figurent pas.
 
 ## À faire avant la 1.0
 
