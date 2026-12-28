@@ -159,7 +159,7 @@ func TestAnimationPreviewsCancelAndRestore(t *testing.T) {
 			k := animationKeyboard(s, path)
 			s.afterSend = func() {
 				info, err := os.Stat(path)
-				if err != nil || info.Mode().Perm() != 0o600 {
+				if err != nil || !private(info) {
 					t.Fatal("no private backup before the write")
 				}
 				if s.profile[0x4f] != tt.want {

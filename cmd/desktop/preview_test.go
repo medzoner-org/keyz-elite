@@ -83,7 +83,7 @@ func TestNativePreviewCancelRestoresAndConflictKeepsBackup(t *testing.T) {
 			}
 			s.afterSend = func() {
 				info, err := os.Stat(path)
-				if err != nil || info.Mode().Perm() != 0o600 {
+				if err != nil || !private(info) {
 					t.Fatal("no private backup before the write")
 				}
 				if _, err := k.PreviewEffect("breathe"); err == nil {
@@ -117,7 +117,7 @@ func TestNativePreviewCancelRestoresAndConflictKeepsBackup(t *testing.T) {
 }
 
 func TestRecoveryPathRefusesExistingBackup(t *testing.T) {
-	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	useStateHome(t)
 	path, err := recoveryPath()
 	if err != nil {
 		t.Fatal(err)

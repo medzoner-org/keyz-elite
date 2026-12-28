@@ -96,7 +96,7 @@ func TestApplyBrightnessPreservesCurrentAndLegacyRecoveryFiles(t *testing.T) {
 	t.Setenv(hidpolicy.Environment, "enabled")
 	for _, name := range []string{recoveryBackupName, "preview-backup.json"} {
 		t.Run(name, func(t *testing.T) {
-			t.Setenv("XDG_STATE_HOME", t.TempDir())
+			useStateHome(t)
 			dir, err := stateDirectory()
 			if err != nil {
 				t.Fatal(err)
@@ -218,7 +218,7 @@ func TestApplyAndUndoAreBoundToOneConnectionAndProfile(t *testing.T) {
 			}
 			s.afterSend = func() {
 				info, err := os.Stat(path)
-				if err != nil || info.Mode().Perm() != 0o600 {
+				if err != nil || !private(info) {
 					t.Fatal("no private backup before the write")
 				}
 			}

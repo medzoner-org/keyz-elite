@@ -12,7 +12,6 @@ import (
 	"keyz-elite-400/internal/hidpolicy"
 	"keyz-elite-400/internal/hidraw"
 	"keyz-elite-400/internal/keyz"
-	"keyz-elite-400/internal/receiver"
 )
 
 const keyboardReadBudget = 3*time.Second + engine.RetryBudget
@@ -46,14 +45,8 @@ type KeyboardState struct {
 	Status    keyz.Status `json:"status,omitzero"`
 }
 
-func newKeyboard() *Keyboard {
-	return &Keyboard{
-		discover: hidraw.Discover,
-		open: func(ctx context.Context, path string) (keyboardSession, error) {
-			return hidraw.Open(ctx, path)
-		},
-		recovery: recoveryPath, drawings: stateRoot, readReceiver: receiver.ReadStatus,
-	}
+func openKeyboard(ctx context.Context, path string) (keyboardSession, error) {
+	return hidraw.Open(ctx, path)
 }
 
 // ReadStatus detects one wired KEYZ and reads a verified, stable RGB status.

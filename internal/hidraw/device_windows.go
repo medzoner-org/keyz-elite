@@ -140,7 +140,10 @@ func match(handle windows.Handle) (bool, error) {
 	return caps.match(), nil
 }
 
-type Device struct{ handle windows.Handle }
+type Device struct {
+	handle windows.Handle
+	path   string
+}
 
 // Open refuses to share the collection: no other program can use it meanwhile.
 func Open(ctx context.Context, path string) (*Device, error) {
@@ -161,7 +164,7 @@ func Open(ctx context.Context, path string) (*Device, error) {
 	if err := errors.Join(err, ctx.Err()); err != nil {
 		return nil, errors.Join(err, windows.CloseHandle(handle))
 	}
-	return &Device{handle: handle}, nil
+	return &Device{handle: handle, path: path}, nil
 }
 
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {

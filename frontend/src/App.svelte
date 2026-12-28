@@ -9,6 +9,7 @@
   import InputPlanning from "./InputPlanning.svelte";
   import LocalProfiles from "./LocalProfiles.svelte";
   import SteamGames from "./SteamGames.svelte";
+  import { wailsProfiles } from "./local-profiles";
   import { steamGames, type SteamGamesBinding } from "./steam-games";
   import StoredKeys from "./keyboard/StoredKeys.svelte";
   import {
@@ -217,8 +218,11 @@
     if (id === "stored-keys") return storedKeys !== undefined;
     if (id === "steam-games") return games !== undefined;
     if (id === "receiver") return receiverState.phase !== "indisponible";
-    if (id === "macro-document" || id === "macro-collection")
-      return planner?.NormalizeMacro !== undefined;
+    if (id === "macro-document") return planner?.NormalizeMacro !== undefined;
+    if (id === "macro-collection")
+      return planner?.LoadMacroCollection !== undefined;
+    // The offline demo explains what the desktop app adds.
+    if (id === "local-profiles") return !planner || wailsProfiles() !== null;
     return true;
   }
 

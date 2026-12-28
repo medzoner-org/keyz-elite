@@ -63,3 +63,33 @@ test("the menu collapses and any section icon reopens it", async ({ page }) => {
     ),
   ).toBe(true);
 });
+
+test("a desktop app with fewer features hides their entries", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.assign(window, {
+      go: {
+        main: {
+          InputPlanner: {
+            RemapDemo: async () => ({}),
+            Macro: async () => ({}),
+            NormalizeMacro: async (document: string) => document,
+          },
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  const lighting = page.getByRole("navigation", { name: "Lighting effects" });
+  await expect(lighting.getByRole("button", { name: "Custom" })).toBeVisible();
+  for (const name of ["Local profiles", "Steam games"])
+    await expect(lighting.getByRole("button", { name })).toHaveCount(0);
+
+  await openSection(page, "Macros", "JSON document");
+  const macros = page.getByRole("navigation", { name: "Macros" });
+  await expect(macros.getByRole("button", { name: "Sequence" })).toBeVisible();
+  await expect(macros.getByRole("button", { name: "Collection" })).toHaveCount(
+    0,
+  );
+});

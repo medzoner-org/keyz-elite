@@ -48,7 +48,7 @@ func TestAboutDetailsNeverIdentifyTheUser(t *testing.T) {
 }
 
 func TestBindingsAreAcceptedByWails(t *testing.T) {
-	for _, binding := range bindings(newKeyboard(), &LocalProfiles{}, newGames()) {
+	for _, binding := range bindings(newKeyboard(), newFeatures()) {
 		kind := reflect.TypeOf(binding)
 		if kind.Kind() != reflect.Pointer || kind.Elem().Kind() != reflect.Struct {
 			t.Errorf("%v is not a pointer to a struct", kind)
@@ -66,11 +66,11 @@ func TestSystemName(t *testing.T) {
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if got := systemName(path); got != want {
+		if got := releaseName(path); got != want {
 			t.Errorf("%q: %q", content, got)
 		}
 	}
-	if systemName(path+"x") != "" {
+	if releaseName(path+"x") != "" {
 		t.Error("missing file")
 	}
 }

@@ -33,13 +33,40 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version: "1.27.1"
-      - run: go test -mod=readonly ./cmd/cli ./internal/buildinfo ./internal/engine ./internal/hidpolicy ./internal/hidraw ./internal/keyz
-      - name: Run the program without a keyboard
-        shell: bash
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.16.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - shell: bash
+        run: make cli-windows desktop-windows
+      - run: go test -mod=readonly -tags production ./cmd/cli ./cmd/desktop ./internal/buildinfo ./internal/engine ./internal/hidpolicy ./internal/hidraw ./internal/keyz ./internal/statedir
+      - name: Run the programs without a keyboard
+        shell: pwsh
         run: |
-          go build -mod=readonly -trimpath -o bin/keyz.exe ./cmd/cli
           bin/keyz.exe version
-          test "$(bin/keyz.exe discover)" = "[]"
+          if ("$(bin/keyz.exe discover)" -ne "[]") { throw "unexpected keyboard" }
+          $app = Start-Process bin/keyz-desktop.exe -PassThru
+          for ($i = 0; $i -lt 30 -and -not $app.HasExited -and $app.MainWindowTitle -ne "KEYZ Elite 400"; $i++) {
+            Start-Sleep 1
+            $app.Refresh()
+          }
+          if ($app.HasExited -or $app.MainWindowTitle -ne "KEYZ Elite 400") { throw "the window did not open" }
+          Start-Sleep 5
+          if ($app.HasExited) { throw "the application stopped" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen($area.Location, [System.Drawing.Point]::Empty, $area.Size)
+          $image.Save("$PWD\bin\window.png")
+          $app.CloseMainWindow() | Out-Null
+          if (-not $app.WaitForExit(10000)) { throw "the application did not close" }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-window-${{ github.run_attempt }}
+          path: bin/window.png
+          retention-days: 7
 
   browser:
     runs-on: ubuntu-24.04

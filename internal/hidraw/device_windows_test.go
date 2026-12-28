@@ -144,3 +144,23 @@ func TestForeignCancellationIsNotATimeout(t *testing.T) {
 		}
 	}
 }
+
+// Any device proves that the properties are read correctly.
+func TestArrivalDate(t *testing.T) {
+	disks := windows.GUID{Data1: 0x53f56307, Data2: 0xb6bf, Data3: 0x11d0, Data4: [8]byte{0x94, 0xf2, 0x00, 0xa0, 0xc9, 0x1e, 0xfb, 0x8b}}
+	paths, err := windows.CM_Get_Device_Interface_List("", &disks, windows.CM_GET_DEVICE_INTERFACE_LIST_PRESENT)
+	if err != nil {
+		t.Skipf("no disk to read: %v", err)
+	}
+	date, err := arrivalDate(paths[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	arrival := time.Unix(0, date.Nanoseconds())
+	if arrival.Year() < 2015 || arrival.After(time.Now().Add(time.Hour)) {
+		t.Errorf("unexpected arrival: %v", arrival)
+	}
+	if _, err := arrivalDate(`\\?\hid#missing`); err == nil {
+		t.Error("missing device accepted")
+	}
+}

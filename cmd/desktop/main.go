@@ -35,8 +35,7 @@ func runDesktop() error {
 	appDone := make(chan struct{})
 	defer close(appDone)
 	keyboard := newKeyboard()
-	games := newGames()
-	profiles := &LocalProfiles{library: desktopProfileLibrary}
+	extra := newFeatures()
 	return wails.Run(&options.App{
 		Title:     "KEYZ Elite 400",
 		Width:     1200,
@@ -46,23 +45,29 @@ func runDesktop() error {
 		// The policy is the Wails default, which any other option here would replace.
 		Linux:       &linux.Options{Icon: icon, WebviewGpuPolicy: linux.WebviewGpuPolicyNever},
 		AssetServer: &assetserver.Options{Assets: frontend.Assets},
-		Bind:        bindings(keyboard, profiles, games),
+		Bind:        bindings(keyboard, extra),
 		OnStartup: func(ctx context.Context) {
-			profiles.setSaveDialog(ctx)
+			extra.startup(ctx)
 			go quitOnSignal(signals, appDone, stop, keyboard, func() { runtime.Quit(ctx) })
 		},
 		OnBeforeClose: func(context.Context) bool {
 			// Keep the window alive until a pending preview has restored
 			// the original profile or reported that recovery is required.
-			return keyboard.requestClose() != nil || games.changing()
+			return keyboard.requestClose() != nil || extra.busy()
 		},
 	})
 }
 
-// bindings lists what the interface can call. Wails refuses to start unless each
-// one is a pointer to a struct.
-func bindings(keyboard *Keyboard, profiles *LocalProfiles, games *Games) []any {
-	return []any{keyboard, &InputPlanner{}, profiles, games, &About{}}
+// features are the ones which depend on the system. Wails refuses to start unless
+// each binding is a pointer to a struct. The interface hides what is not bound.
+type features struct {
+	bindings []any
+	startup  func(context.Context)
+	busy     func() bool
+}
+
+func bindings(keyboard *Keyboard, extra features) []any {
+	return append([]any{keyboard, &InputPlanner{}, &About{}}, extra.bindings...)
 }
 
 func quitOnSignal(signals context.Context, appDone <-chan struct{}, stop context.CancelFunc, keyboard *Keyboard, quit func()) {
