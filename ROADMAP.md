@@ -1,6 +1,6 @@
 # KEYZ Elite 400 — feuille de route
 
-État au 28 décembre 2026, avec la `v0.8.0`. Les essais matériels cités portent
+État au 28 décembre 2026, avec la `v0.9.0`. Les essais matériels cités portent
 sur **un seul clavier filaire**.
 
 ## Livré
@@ -13,6 +13,7 @@ sur **un seul clavier filaire**.
 | `0.6.0` | Écran **Steam games**, service utilisateur facultatif, page **About**, `keyz version`. |
 | `0.7.0` | Effets et luminosité sans option de lancement, bouton **Keep the current lighting**. |
 | `0.8.0` | Dépôt public. Prototype Python retiré ([ADR 0002](docs/adr/0002-migration.md)), import DCT porté dans `keyz profile import-dct`. |
+| `0.9.0` | **Rupture :** `keyz sleep` retirée. Relecture automatique après un délai USB dépassé, README français réécrit, les 15 effets essayés sur le clavier. |
 
 Détail dans les
 [notes de version](https://github.com/medzoner-org/keyz-elite/releases).
@@ -42,7 +43,7 @@ clavier, procédure de récupération comprise.
 | Remappage par Linux ([ADR 0003](docs/adr/0003-linux-keymap.md)) | Annulation non sûre avec une touche maintenue. `keyz keys` remappe dans le clavier. |
 | Sauvegarde des couleurs par touche et de toutes les touches | Le clavier ne permet pas de tout relire. Leur perte doit être acceptée avant l’envoi. |
 | Palette, vitesse et multicolore permanents | Palette non relisible en entier ; vitesse et multicolore disponibles en aperçu de cinq secondes. |
-| Mise en veille | [Valeur enregistrée, aucun effet constaté](docs/protocol/receiver.md#veille-et-anti-rebond) avec ou sans dongle. Commande retirée après la `0.8.0`. |
+| Mise en veille | [Valeur enregistrée, aucun effet constaté](docs/protocol/receiver.md#veille-et-anti-rebond) avec ou sans dongle. Commande retirée dans la `0.9.0`. |
 | Audio réactif | Simulation seulement. Pas de micro ni de capture audio. |
 | Firmware | Ni mise à jour, ni modification. |
 | Écran LCD et GIF du 450 WB, autres modèles | Hors périmètre tant qu’aucun équipement correspondant n’est confirmé sur le 400. |

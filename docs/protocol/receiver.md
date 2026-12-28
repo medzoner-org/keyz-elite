@@ -254,7 +254,7 @@ le clavier, en 2,4 GHz et sans frappe, est resté allumé pendant 442 s. Le
 28 décembre, avec la même valeur mais le dongle débranché du PC, l’utilisateur n’a
 pas constaté de mise en veille non plus (essai prévu sur 3 minutes). Aucun effet
 n’est donc établi, le sens de l’octet reste inconnu et la commande `keyz sleep` a
-été retirée après la `v0.8.0`.
+été retirée dans la `v0.9.0`.
 
 ## Diagnostic des lectures
 

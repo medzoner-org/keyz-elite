@@ -25,7 +25,7 @@ Then run these commands from the download directory:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.8.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.9.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -147,7 +147,7 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
   Some effects flash rapidly.
 - `keyz power` shows the raw sleep value and the debounce level. `keyz debounce`
   changes the latter over USB with a backup; its effect was not measured. There is
-  no sleep command after `v0.8.0`: in our trials, the value was stored but no sleep was observed.
+  no sleep command since `v0.9.0`: in our trials, the value was stored but no sleep was observed.
   See the [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
 - **Hardware lighting** in the desktop app permanently applies one effect or
   sets the active effect’s brightness, with a confirmation, a private backup and

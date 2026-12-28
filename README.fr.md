@@ -27,7 +27,7 @@ lancer dans le dossier de téléchargement :
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.8.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.9.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -128,7 +128,7 @@ l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/rece
   sur le clavier. Certains clignotent rapidement.
 - `keyz power` affiche la valeur brute de veille et le niveau d’anti-rebond. `keyz
   debounce` change ce dernier ; son effet n’a pas été mesuré. Il n’y a plus de
-  commande de veille après la `v0.8.0` : aucune mise en veille n’a été constatée pendant nos essais.
+  commande de veille depuis la `v0.9.0` : aucune mise en veille n’a été constatée pendant nos essais.
   Voir les [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
 
 ### En ligne de commande
