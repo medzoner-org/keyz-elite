@@ -3,7 +3,7 @@ package hidraw
 import (
 	"context"
 	"errors"
-	"fmt"
+	"path/filepath"
 	"syscall"
 	"testing"
 	"time"
@@ -78,28 +78,29 @@ func TestOnlyTimeoutsCanBeRetried(t *testing.T) {
 	}
 }
 
-// listen is a request which stays pending until a client opens the pipe.
-const listen = 0x110008
+// requestOplock is a request which stays pending until someone else opens the
+// file (FSCTL_REQUEST_OPLOCK_LEVEL_1). Wine does not support it.
+const requestOplock = 0x90000
 
-func newPipe(t *testing.T) windows.Handle {
+func newPendingFile(t *testing.T) windows.Handle {
 	t.Helper()
-	name, err := windows.UTF16PtrFromString(fmt.Sprintf(`\\.\pipe\keyz-test-%d-%s`, windows.GetCurrentProcessId(), t.Name()))
+	name, err := windows.UTF16PtrFromString(filepath.Join(t.TempDir(), "pending"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	pipe, err := windows.CreateNamedPipe(name, windows.PIPE_ACCESS_DUPLEX|windows.FILE_FLAG_OVERLAPPED, 0, 1, 512, 512, 0, nil)
+	file, err := windows.CreateFile(name, windows.GENERIC_READ|windows.GENERIC_WRITE, 0, nil, windows.CREATE_NEW, windows.FILE_FLAG_OVERLAPPED, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = windows.CloseHandle(pipe) })
-	return pipe
+	t.Cleanup(func() { _ = windows.CloseHandle(file) })
+	return file
 }
 
 func TestPendingTransferIsCancelled(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 	start := time.Now()
-	_, err := transfer(ctx, newPipe(t), listen, nil, nil)
+	_, err := transfer(ctx, newPendingFile(t), requestOplock, nil, nil)
 	if !errors.Is(err, context.DeadlineExceeded) || errors.Is(err, syscall.ETIMEDOUT) {
 		t.Errorf("cancelled transfer: %v", err)
 	}
@@ -109,16 +110,16 @@ func TestPendingTransferIsCancelled(t *testing.T) {
 }
 
 func TestPendingTransferTimesOut(t *testing.T) {
-	if _, err := transfer(context.Background(), newPipe(t), listen, nil, nil); !errors.Is(err, syscall.ETIMEDOUT) {
+	if _, err := transfer(context.Background(), newPendingFile(t), requestOplock, nil, nil); !errors.Is(err, syscall.ETIMEDOUT) {
 		t.Errorf("pending transfer: %v", err)
 	}
 }
 
 func TestForeignCancellationIsNotATimeout(t *testing.T) {
-	pipe := newPipe(t)
+	file := newPendingFile(t)
 	done := make(chan error, 1)
 	go func() {
-		_, err := transfer(context.Background(), pipe, listen, nil, nil)
+		_, err := transfer(context.Background(), file, requestOplock, nil, nil)
 		done <- err
 	}()
 	for {
@@ -129,7 +130,7 @@ func TestForeignCancellationIsNotATimeout(t *testing.T) {
 			}
 			return
 		case <-time.After(10 * time.Millisecond):
-			_ = windows.CancelIoEx(pipe, nil)
+			_ = windows.CancelIoEx(file, nil)
 		}
 	}
 }
