@@ -152,7 +152,7 @@ L’application garde une sauvegarde dans `recovery-backup.json`, dans
 `$XDG_STATE_HOME/keyz-elite-400` (par défaut `~/.local/state/keyz-elite-400`). Tant
 qu’elle existe, l’application ne lance aucun nouveau changement d’éclairage, et
 l’éclairage par jeu n’applique ni ne rétablit rien. Le changement en cours reste
-réglable jusqu’à la fermeture de l’application. `preview-backup.json`, laissé par une
+réglable jusqu’à la fermeture de l’application ou un rebranchement. `preview-backup.json`, laissé par une
 ancienne préversion, a le même effet. L’envoi de touches et les commandes de la
 CLI ne sont pas bloqués.
 
