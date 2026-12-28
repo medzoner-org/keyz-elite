@@ -457,6 +457,11 @@ essayé `flash-away`, `raindrops`, `ripples`, `stars`, `shadow`, `snake`, `react
 Avec `static`, `breathe`, `rainbow`, `neon-stream` et `sine-wave`, déjà vus, les 15
 effets pris en charge ont été essayés.
 
+Le même jour, `static` était toujours affiché après débranchement puis rebranchement
+du câble, et relu dans le profil. Un seul effet a été essayé ainsi ; la position de
+l’interrupteur n’a pas été notée, donc une coupure complète de l’alimentation,
+batterie comprise, n’est pas établie.
+
 Derrière un hub USB, 3 lectures sur 9 ont échoué avec `SET_FEATURE: connection timed
 out`. Branché directement sur le PC, le même clavier a répondu à 9 lectures sur 9. Le
 hub est donc suspecté, sur un seul poste et peu de lectures.
