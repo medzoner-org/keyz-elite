@@ -86,6 +86,15 @@ func WriteReport(p Profile) (Report, error) {
 	return report, nil
 }
 
+// IsProfileWrite reports whether report is exactly the one WriteReport builds for
+// a supported profile.
+func IsProfileWrite(report Report) bool {
+	var profile Profile
+	copy(profile[:], report[len(writeHeader):])
+	expected, err := WriteReport(profile)
+	return err == nil && report == expected
+}
+
 func (p Profile) Status() (Status, error) {
 	if err := p.Validate(); err != nil {
 		return Status{}, err

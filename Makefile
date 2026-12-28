@@ -26,7 +26,7 @@ build: check-version ui cli
 cli: check-version
 	go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz ./cmd/cli
 
-# Experimental, reads only and not released.
+# Experimental and not released.
 cli-windows: check-version
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz.exe ./cmd/cli
 
@@ -54,7 +54,7 @@ e2e:
 lint: ui
 	@test -z "$$(gofmt -l $(GO_FILES))" || (gofmt -l $(GO_FILES); exit 1)
 	go vet -mod=readonly -tags $(TAGS) ./...
-	GOOS=windows CGO_ENABLED=0 go vet -mod=readonly ./cmd/cli ./internal/hidraw
+	GOOS=windows CGO_ENABLED=0 go vet -mod=readonly ./cmd/cli ./internal/engine ./internal/hidraw
 	npm --prefix frontend run check
 	npm --prefix frontend run lint
 

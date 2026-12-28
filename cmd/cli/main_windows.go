@@ -2,24 +2,32 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
-	"os/signal"
+	"slices"
 
 	"keyz-elite-400/internal/buildinfo"
-	"keyz-elite-400/internal/engine"
 	"keyz-elite-400/internal/hidpolicy"
+	"keyz-elite-400/internal/keyz"
 )
 
-const usage = "Usage: keyz version | discover | identify | status | animation | power\n" +
-	"This Windows build is experimental and only reads the keyboard."
+const usage = "Usage: keyz version | discover | identify | status | animation | power | effects | backup PATH | " +
+	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP\n" +
+	"This Windows build is experimental."
+
+// commands are the ones tried on Windows.
+var commands = []string{
+	"discover", "identify", "status", "animation", "power", "effects",
+	"backup", "restore", "brightness", "effect",
+}
 
 func main() { os.Exit(execute()) }
 
 func execute() int {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := untilStopped(context.Background())
 	defer stop()
 	ctx, cancel := context.WithTimeout(ctx, ioBudget)
 	defer cancel()
@@ -31,35 +39,29 @@ func execute() int {
 }
 
 func run(ctx context.Context, args []string, out io.Writer) error {
-	if len(args) != 1 {
+	if len(args) == 0 {
 		return errors.New(usage)
 	}
-	switch args[0] {
-	case "--help", "-h":
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		_, err := fmt.Fprintln(out, usage)
 		return err
-	case "version", "--version":
+	}
+	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
 		_, err := fmt.Fprintln(out, "keyz", buildinfo.Read())
 		return err
-	case "discover", "identify", "status", "animation", "power":
-	default:
+	}
+	if !slices.Contains(commands, args[0]) {
 		return errors.New(usage)
 	}
-	if err := hidpolicy.Check(hidpolicy.Read); err != nil {
-		return err
-	}
-	paths, err := discover()
+	command, err := validateArgs(args)
 	if err != nil {
 		return err
 	}
-	if args[0] == "discover" {
-		return writePaths(paths, out)
+	if command.cmd == "effects" {
+		return json.NewEncoder(out).Encode(keyz.Effects())
 	}
-	path, err := onlyKeyboard(paths)
-	if err != nil {
+	if err := hidpolicy.Check(hardwareAccess(command.cmd)); err != nil {
 		return err
 	}
-	return withDevice(ctx, path, func(device engine.Transport) error {
-		return readKeyboard(ctx, device, args[0], out)
-	})
+	return runKeyboard(ctx, command, out)
 }

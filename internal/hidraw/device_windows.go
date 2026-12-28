@@ -1,7 +1,7 @@
 // Package hidraw implements the Feature-report transport.
 //
-// On Windows it can only read: Send refuses every report which is not a known
-// query, until writes have been tried on that system.
+// On Windows, Send refuses every report except the identity and profile queries
+// and the lighting profile: nothing else has been tried on that system.
 package hidraw
 
 import (
@@ -38,8 +38,8 @@ const (
 	transferTimeout = 5 * time.Second
 )
 
-// ErrReadOnly is returned before a report which could change the keyboard.
-var ErrReadOnly = errors.New("only reads are supported on Windows")
+// ErrUnsupported is returned before the report reaches the keyboard.
+var ErrUnsupported = errors.New("this operation is not supported on Windows yet")
 
 var (
 	hidInterface = windows.GUID{
@@ -165,8 +165,17 @@ func Open(ctx context.Context, path string) (*Device, error) {
 }
 
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
-	if report != keyz.IdentityQuery().Report() && report != keyz.ProfileQuery().Report() {
-		return ErrReadOnly
+	write := keyz.IsProfileWrite(report)
+	if !write && report != keyz.IdentityQuery().Report() && report != keyz.ProfileQuery().Report() {
+		return ErrUnsupported
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// A write which has started is not interrupted by the caller, only by the
+	// transfer timeout. The engine then reads the profile back.
+	if write {
+		ctx = context.WithoutCancel(ctx)
 	}
 	if _, err := transfer(ctx, d.handle, ioctlSetFeature, report[:], nil); err != nil {
 		return fmt.Errorf("SET_FEATURE: %w", err)

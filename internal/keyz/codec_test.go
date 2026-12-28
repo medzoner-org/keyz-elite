@@ -114,3 +114,33 @@ func TestStatusRejectsUnknownLayoutEffectAndBrightness(t *testing.T) {
 		}
 	}
 }
+
+func TestIsProfileWrite(t *testing.T) {
+	profile := Profile{modeOffset: 1, 0x38: 0xff, 0x39: 0xff, 0x3a: 20, 126: 0x5a, 127: 0xa5}
+	write, err := WriteReport(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !IsProfileWrite(write) {
+		t.Error("profile write refused")
+	}
+	altered := func(offset int, value byte) Report {
+		report := write
+		report[offset] = value
+		return report
+	}
+	for name, report := range map[string]Report{
+		"empty":          {},
+		"profile query":  ProfileQuery().Report(),
+		"keymap query":   KeymapQuery().Report(),
+		"other command":  altered(1, 0x05),
+		"other bank":     altered(4, 2),
+		"unknown effect": altered(len(writeHeader)+modeOffset, 19),
+		"no marker":      altered(len(writeHeader)+126, 0),
+		"extra data":     altered(519, 1),
+	} {
+		if IsProfileWrite(report) {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}

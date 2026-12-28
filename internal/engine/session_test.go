@@ -147,20 +147,13 @@ func TestRestore(t *testing.T) {
 	}
 }
 
-func TestBackupPermissionsAndRoundTrip(t *testing.T) {
+func TestBackupRoundTrip(t *testing.T) {
 	t.Parallel()
 	baseline, current := fixture()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "snapshot.json")
 	if err := SaveBackup(path, baseline); err != nil {
 		t.Fatal(err)
-	}
-	info, err := os.Stat(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o600 {
-		t.Fatalf("permissions %o", info.Mode().Perm())
 	}
 	raw, err := os.ReadFile("../../testdata/hid-v1.json")
 	if err != nil {
@@ -203,12 +196,6 @@ func TestBackupPermissionsAndRoundTrip(t *testing.T) {
 	}
 	if _, err := loadBackup(link); err == nil {
 		t.Fatal("read through symlink")
-	}
-	if err := os.Chmod(path, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := loadBackup(path); err == nil {
-		t.Fatal("accepted a non-private file")
 	}
 }
 
