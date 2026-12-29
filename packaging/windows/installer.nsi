@@ -37,39 +37,70 @@ LangString Failed ${LANG_FRENCH} "Des fichiers n’ont pas pu être modifiés. F
 LangString Kept ${LANG_ENGLISH} "Lighting backups are kept in $LOCALAPPDATA\keyz-elite-400"
 LangString Kept ${LANG_FRENCH} "Les sauvegardes d’éclairage sont conservées dans $LOCALAPPDATA\keyz-elite-400"
 
-; Windows refuses to open a running program for writing.
-!macro StopIfRunning PROGRAM
-  ${If} ${FileExists} "$INSTDIR\${PROGRAM}"
-    ClearErrors
-    FileOpen $0 "$INSTDIR\${PROGRAM}" a
-    ${If} ${Errors}
-      SetErrorLevel 2
-      MessageBox MB_OK|MB_ICONEXCLAMATION "$(InUse)" /SD IDOK
-      Abort
-    ${EndIf}
-    FileClose $0
-  ${EndIf}
-!macroend
+!define PROGRAM "$INSTDIR\keyz-desktop.exe"
+!define CLI "$INSTDIR\keyz.exe"
 
-; KEYZ may also start after the check above.
-!macro StopOnError
+!macro StopOnError MESSAGE
   ${If} ${Errors}
     SetErrorLevel 2
-    MessageBox MB_OK|MB_ICONEXCLAMATION "$(Failed)" /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "${MESSAGE}" /SD IDOK
     Abort
   ${EndIf}
 !macroend
 
+!macro SetAside FILE
+  ${If} ${FileExists} "${FILE}"
+    Delete "${FILE}.old"
+    Rename "${FILE}" "${FILE}.old"
+  ${EndIf}
+!macroend
+
+; Windows refuses to open a running program for writing.
+!macro CheckNotRunning FILE
+  ${If} ${FileExists} "${FILE}.old"
+    FileOpen $0 "${FILE}.old" a
+    FileClose $0
+  ${EndIf}
+!macroend
+
+; Once set aside, the programs can no longer be started, so the check stays true.
+!macro SetProgramsAside
+  ClearErrors
+  !insertmacro SetAside "${PROGRAM}"
+  !insertmacro SetAside "${CLI}"
+  !insertmacro CheckNotRunning "${PROGRAM}"
+  !insertmacro CheckNotRunning "${CLI}"
+  !insertmacro StopOnError "$(InUse)"
+!macroend
+
+!macro PutBack FILE
+  ${If} ${FileExists} "${FILE}.old"
+    Delete "${FILE}"
+    Rename "${FILE}.old" "${FILE}"
+  ${EndIf}
+!macroend
+
+; Any failure or cancellation brings both previous programs back.
+Function .onInstFailed
+  !insertmacro PutBack "${PROGRAM}"
+  !insertmacro PutBack "${CLI}"
+FunctionEnd
+Function un.onUninstFailed
+  !insertmacro PutBack "${PROGRAM}"
+  !insertmacro PutBack "${CLI}"
+FunctionEnd
+
 Section
-  !insertmacro StopIfRunning keyz-desktop.exe
-  !insertmacro StopIfRunning keyz.exe
+  !insertmacro SetProgramsAside
   SetOutPath "$INSTDIR"
   ClearErrors
   File "${BIN}/keyz-desktop.exe"
   File "${BIN}/keyz.exe"
   File /oname=LICENSE.txt "../../LICENSE"
   WriteUninstaller "$INSTDIR\uninstall.exe"
-  !insertmacro StopOnError
+  !insertmacro StopOnError "$(Failed)"
+  Delete "${PROGRAM}.old"
+  Delete "${CLI}.old"
   CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\keyz-desktop.exe"
   WriteRegStr HKCU "${UNINSTALL}" DisplayName "${NAME}"
   WriteRegStr HKCU "${UNINSTALL}" DisplayVersion "${VERSION}"
@@ -84,12 +115,11 @@ Section
 SectionEnd
 
 Section Uninstall
-  !insertmacro StopIfRunning keyz-desktop.exe
-  !insertmacro StopIfRunning keyz.exe
+  !insertmacro SetProgramsAside
   ClearErrors
-  Delete "$INSTDIR\keyz-desktop.exe"
-  Delete "$INSTDIR\keyz.exe"
-  !insertmacro StopOnError
+  Delete "${PROGRAM}.old"
+  Delete "${CLI}.old"
+  !insertmacro StopOnError "$(Failed)"
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
