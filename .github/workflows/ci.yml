@@ -93,7 +93,6 @@ jobs:
       version: ${{ steps.package.outputs.version }}
       digest: ${{ steps.package.outputs.digest }}
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
-      installer_id: ${{ steps.installer.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -136,20 +135,6 @@ jobs:
           (cd bin/release && sha256sum "$asset" > SHA256SUMS)
           digest="$(cut -d ' ' -f1 bin/release/SHA256SUMS)"
           printf 'name=%s\nversion=%s\ndigest=%s\n' "$asset" "$version" "$digest" >> "$GITHUB_OUTPUT"
-      - name: Build the Windows installer
-        env:
-          VERSION: ${{ steps.package.outputs.version }}
-        run: |
-          sudo apt-get install -y --no-install-recommends nsis
-          make installer-windows
-      - name: Upload the Windows installer for testing
-        id: installer
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: keyz-windows-setup-${{ github.run_attempt }}
-          path: bin/*_setup.exe
-          if-no-files-found: error
-          retention-days: 7
       - name: Upload package for testing
         id: upload
         if: github.ref_type == 'tag'
@@ -159,38 +144,64 @@ jobs:
           path: bin/release/
           if-no-files-found: error
 
+  # Experimental and not released. Two versions, to test an update.
+  windows-setup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-linux
+      - run: |
+          sudo apt-get install -y --no-install-recommends nsis
+          make installer-windows VERSION=0.0.1~ci1
+          make installer-windows VERSION=0.0.2~ci1
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: keyz-windows-setup-${{ github.run_attempt }}
+          path: bin/*_setup.exe
+          if-no-files-found: error
+          retention-days: 7
+
   # Experimental and not released: installs, opens and removes the Windows program.
   windows-installer:
-    needs: package
+    needs: windows-setup
     runs-on: windows-2025
     timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.package.outputs.installer_id }}
+          artifact-ids: ${{ needs.windows-setup.outputs.artifact_id }}
           path: candidate
       - name: Install, open and remove
         shell: pwsh
         run: |
-          $setup = (Get-Item candidate\*_setup.exe).FullName
           $dir = "$env:LOCALAPPDATA\Programs\KEYZ Elite 400"
           $link = "$([Environment]::GetFolderPath('Programs'))\KEYZ Elite 400.lnk"
           $key = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\keyz-elite-400"
-          function Setup { (Start-Process $setup /S -Wait -PassThru).ExitCode }
-          if ((Setup) -ne 0) { throw "installation failed" }
+          function Setup($version) { (Start-Process "candidate\keyz-elite-400_$version.ci1_setup.exe" /S -Wait -PassThru).ExitCode }
+          function Version { & "$dir\keyz.exe" version }
+          if ((Setup 0.0.1) -ne 0) { throw "installation failed" }
           if (-not (Test-Path $link) -or -not (Test-Path $key)) { throw "incomplete installation" }
-          & "$dir\keyz.exe" version
-          (Get-Item "$dir\keyz-desktop.exe").VersionInfo | Format-List ProductName, ProductVersion
+          if ("$(Version)" -notlike "keyz 0.0.1~ci1 *") { throw "unexpected version" }
           $app = Start-Process "$dir\keyz-desktop.exe" -PassThru
           for ($i = 0; $i -lt 30 -and -not $app.HasExited -and $app.MainWindowTitle -ne "KEYZ Elite 400"; $i++) {
             Start-Sleep 1
             $app.Refresh()
           }
           if ($app.HasExited -or $app.MainWindowTitle -ne "KEYZ Elite 400") { throw "the window did not open" }
-          if ((Setup) -eq 0) { throw "replaced a running program" }
+          if ((Setup 0.0.2) -ne 2) { throw "the update was not refused" }
+          Start-Process "$dir\uninstall.exe" /S -Wait
+          Start-Sleep 5
+          if ("$(Version)" -notlike "keyz 0.0.1~ci1 *" -or -not (Test-Path $link) -or -not (Test-Path $key)) { throw "a running program was changed" }
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(10000)) { throw "the application did not close" }
-          if ((Setup) -ne 0) { throw "update failed" }
+          if ((Setup 0.0.2) -ne 0 -or "$(Version)" -notlike "keyz 0.0.2~ci1 *") { throw "update failed" }
+          if ((Get-Item "$dir\keyz-desktop.exe").VersionInfo.FileVersion -notlike "0.0.2*") { throw "unexpected program version" }
           $state = "$env:LOCALAPPDATA\keyz-elite-400"
           New-Item -ItemType Directory -Force $state | Out-Null
           Set-Content "$state\kept" kept

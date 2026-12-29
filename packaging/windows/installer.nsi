@@ -4,6 +4,7 @@ Unicode true
 ManifestDPIAware true
 SetCompressor /SOLID lzma
 RequestExecutionLevel user
+AllowSkipFiles off
 
 !include MUI2.nsh
 !include FileFunc.nsh
@@ -31,6 +32,8 @@ VIAddVersionKey LegalCopyright "Apache License 2.0"
 
 LangString InUse ${LANG_ENGLISH} "KEYZ is running. Close it, then try again."
 LangString InUse ${LANG_FRENCH} "KEYZ est ouvert. Fermez-le, puis recommencez."
+LangString Failed ${LANG_ENGLISH} "Some files could not be changed. Close KEYZ, then try again."
+LangString Failed ${LANG_FRENCH} "Des fichiers n’ont pas pu être modifiés. Fermez KEYZ, puis recommencez."
 LangString Kept ${LANG_ENGLISH} "Lighting backups are kept in $LOCALAPPDATA\keyz-elite-400"
 LangString Kept ${LANG_FRENCH} "Les sauvegardes d’éclairage sont conservées dans $LOCALAPPDATA\keyz-elite-400"
 
@@ -48,14 +51,25 @@ LangString Kept ${LANG_FRENCH} "Les sauvegardes d’éclairage sont conservées 
   ${EndIf}
 !macroend
 
+; KEYZ may also start after the check above.
+!macro StopOnError
+  ${If} ${Errors}
+    SetErrorLevel 2
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(Failed)" /SD IDOK
+    Abort
+  ${EndIf}
+!macroend
+
 Section
   !insertmacro StopIfRunning keyz-desktop.exe
   !insertmacro StopIfRunning keyz.exe
   SetOutPath "$INSTDIR"
+  ClearErrors
   File "${BIN}/keyz-desktop.exe"
   File "${BIN}/keyz.exe"
   File /oname=LICENSE.txt "../../LICENSE"
   WriteUninstaller "$INSTDIR\uninstall.exe"
+  !insertmacro StopOnError
   CreateShortcut "$SMPROGRAMS\${NAME}.lnk" "$INSTDIR\keyz-desktop.exe"
   WriteRegStr HKCU "${UNINSTALL}" DisplayName "${NAME}"
   WriteRegStr HKCU "${UNINSTALL}" DisplayVersion "${VERSION}"
@@ -72,8 +86,10 @@ SectionEnd
 Section Uninstall
   !insertmacro StopIfRunning keyz-desktop.exe
   !insertmacro StopIfRunning keyz.exe
+  ClearErrors
   Delete "$INSTDIR\keyz-desktop.exe"
   Delete "$INSTDIR\keyz.exe"
+  !insertmacro StopOnError
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"

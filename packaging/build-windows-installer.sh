@@ -3,7 +3,9 @@
 set -eu
 
 version=${1:-}
-if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(~[a-zA-Z0-9.]+)?$'; then
+case "$version" in *[!0-9a-zA-Z.~]*) version= ;; esac
+# Windows stores each number on 16 bits.
+if ! printf '%s\n' "$version" | grep -Eq '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}(~[a-zA-Z0-9.]+)?$'; then
     echo 'Set VERSION, for example 0.11.0~dev1.' >&2
     exit 2
 fi
