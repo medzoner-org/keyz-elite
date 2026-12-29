@@ -1,7 +1,7 @@
 // Package hidraw implements the Feature-report transport.
 //
-// On Windows, Send refuses every report except the identity and profile queries
-// and the lighting profile: nothing else has been tried on that system.
+// On Windows, Send only accepts the reports which this program builds: the queries of
+// the wired keyboard, its lighting profile, its keys and its macros.
 package hidraw
 
 import (
@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -140,6 +141,12 @@ func match(handle windows.Handle) (bool, error) {
 	return caps.match(), nil
 }
 
+// queries are the only reports which ask for data.
+var queries = []keyz.Report{
+	keyz.IdentityQuery().Report(), keyz.ProfileQuery().Report(),
+	keyz.KeymapQuery().Report(), keyz.MacroQuery().Report(),
+}
+
 type Device struct {
 	handle windows.Handle
 	path   string
@@ -168,15 +175,15 @@ func Open(ctx context.Context, path string) (*Device, error) {
 }
 
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
-	write := keyz.IsProfileWrite(report)
-	if !write && report != keyz.IdentityQuery().Report() && report != keyz.ProfileQuery().Report() {
+	write := keyz.IsProfileWrite(report) || keyz.IsKeysWrite(report)
+	if !write && !slices.Contains(queries, report) {
 		return ErrUnsupported
 	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	// A write which has started is not interrupted by the caller, only by the
-	// transfer timeout. The engine then reads the profile back.
+	// transfer timeout. The engine then reads the result back.
 	if write {
 		ctx = context.WithoutCancel(ctx)
 	}

@@ -21,7 +21,7 @@ func TestOtherCommandsNeverReachTheKeyboard(t *testing.T) {
 	calls := countDiscoveries(t)
 	for _, args := range [][]string{
 		nil, {"effect"}, {"status", "x"}, {"effect", "wave", "b"}, {"brightness", "101", "b"}, {"restore", "missing"},
-		{"brightness", "40", "missing"}, {"backup"}, {"keys"}, {"games", "watch"}, {"debounce", "1", "b"}, {"preview", "static", "b"},
+		{"brightness", "40", "missing"}, {"backup"}, {"keys"}, {"keys", "reset"}, {"keys", "apply", acceptKeyLoss, "missing"}, {"games", "watch"}, {"debounce", "1", "b"}, {"preview", "static", "b"},
 	} {
 		if err := run(context.Background(), args, io.Discard); err == nil {
 			t.Errorf("%v accepted", args)
@@ -39,7 +39,7 @@ func TestPolicyStopsAccess(t *testing.T) {
 		t.Error(err)
 	}
 	t.Setenv(hidpolicy.Environment, "read-only")
-	for _, args := range [][]string{{"effect", "static", "b"}, {"brightness", "40", "b"}, {"restore", "b"}} {
+	for _, args := range [][]string{{"effect", "static", "b"}, {"brightness", "40", "b"}, {"restore", "b"}, {"keys", "reset", acceptKeyLoss}} {
 		if err := run(context.Background(), args, io.Discard); !errors.Is(err, hidpolicy.ErrReadOnly) {
 			t.Errorf("%v: %v", args, err)
 		}

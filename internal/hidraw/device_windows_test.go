@@ -55,9 +55,9 @@ func TestMatchCapabilities(t *testing.T) {
 func TestSendRefusesUnsupportedReports(t *testing.T) {
 	device := &Device{handle: windows.InvalidHandle}
 	for name, report := range map[string]keyz.Report{
-		"empty":  {},
-		"keymap": keyz.KeymapQuery().Report(),
-		"almost": func() keyz.Report { r := keyz.ProfileQuery().Report(); r[519] ^= 1; return r }(),
+		"empty":    {},
+		"receiver": {0x13},
+		"almost":   func() keyz.Report { r := keyz.ProfileQuery().Report(); r[519] ^= 1; return r }(),
 	} {
 		if err := device.Send(context.Background(), report); !errors.Is(err, ErrUnsupported) {
 			t.Errorf("%s: %v", name, err)
@@ -69,7 +69,11 @@ func TestSendRefusesUnsupportedReports(t *testing.T) {
 	}
 	stopped, cancel := context.WithCancel(context.Background())
 	cancel()
-	for name, report := range map[string]keyz.Report{"query": keyz.ProfileQuery().Report(), "write": write} {
+	for name, report := range map[string]keyz.Report{
+		"query": keyz.ProfileQuery().Report(), "write": write,
+		"key query": keyz.KeymapQuery().Report(), "keys": keyz.FactoryKeymap().Report(),
+		"macro query": keyz.MacroQuery().Report(), "macros": keyz.MacroBlock{}.Report(),
+	} {
 		if err := device.Send(context.Background(), report); !errors.Is(err, windows.ERROR_INVALID_HANDLE) {
 			t.Errorf("%s stopped before the device: %v", name, err)
 		}

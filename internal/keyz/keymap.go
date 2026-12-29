@@ -174,6 +174,15 @@ func (m MacroBlock) Report() Report {
 	return report
 }
 
+// IsKeysWrite reports whether report is exactly a macro block or a base layer whose
+// slots which cannot be read back are the factory ones.
+func IsKeysWrite(report Report) bool {
+	macros := MacroBlock(report[len(macroWriteHeader):])
+	layer := Keymap(report[len(keymapWriteHeader):])
+	return report == macros.Report() ||
+		report == FactoryKeymap().WithPrefix(layer.Prefix()).Report()
+}
+
 // MacroStep is one transition followed by a delay in milliseconds.
 type MacroStep struct {
 	Usage   Usage

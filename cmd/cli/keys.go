@@ -8,8 +8,7 @@ import (
 	"io"
 	"os"
 	"slices"
-
-	"golang.org/x/sys/unix"
+	"syscall"
 
 	"keyz-elite-400/internal/engine"
 	"keyz-elite-400/internal/hidpolicy"
@@ -49,8 +48,8 @@ func keysCommand(ctx context.Context, args []string, out io.Writer) error {
 }
 
 func loadKeys(path string) (engine.Keys, error) {
-	// O_NONBLOCK keeps a FIFO from hanging the command.
-	file, err := os.OpenFile(path, os.O_RDONLY|unix.O_NONBLOCK, 0)
+	// O_NONBLOCK keeps a FIFO from hanging the command. Windows ignores it.
+	file, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return engine.Keys{}, err
 	}

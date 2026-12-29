@@ -124,19 +124,3 @@ func runWithInput(ctx context.Context, args []string, in io.Reader, out io.Write
 	}
 	return runKeyboard(ctx, command, out)
 }
-
-// withKeyboard runs use on the only connected keyboard, if the policy allows it.
-func withKeyboard(ctx context.Context, access hidpolicy.Access, use func(engine.Transport) error) error {
-	if err := hidpolicy.Check(access); err != nil {
-		return err
-	}
-	paths, err := discover()
-	if err != nil {
-		return err
-	}
-	path, err := onlyKeyboard(paths)
-	if err != nil {
-		return err
-	}
-	return withDevice(ctx, path, use)
-}

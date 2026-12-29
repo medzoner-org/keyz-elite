@@ -16,14 +16,14 @@ import (
 )
 
 const usage = "Usage: keyz version | discover | identify | status | animation | power | effects | backup PATH | " +
-	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP\n" +
+	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP\n" + keysUsage + "\n" +
 	"This Windows build is experimental."
 
 // budget leaves room for a slow write after retried reads: running out of time then
 // rolls the write back.
 const budget = 30 * time.Second
 
-// commands are the ones tried on Windows.
+// commands are the ones which only concern the lighting.
 var commands = []string{
 	"discover", "identify", "status", "animation", "power", "effects",
 	"backup", "restore", "brightness", "effect",
@@ -54,6 +54,9 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
 		_, err := fmt.Fprintln(out, "keyz", buildinfo.Read())
 		return err
+	}
+	if args[0] == "keys" {
+		return keysCommand(ctx, args[1:], out)
 	}
 	if !slices.Contains(commands, args[0]) {
 		return errors.New(usage)

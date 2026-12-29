@@ -129,3 +129,34 @@ func TestNavigationAndKeypadIDsMatchTheirKeys(t *testing.T) {
 		t.Fatalf("%d of %d keys found", found, len(want))
 	}
 }
+
+func TestIsKeysWrite(t *testing.T) {
+	layer := FactoryKeymap()
+	if err := layer.Assign("k-caps", KeyAction(0x3e)); err != nil {
+		t.Fatal(err)
+	}
+	macros := MacroBlock{0: 4, 251: 1}
+	for name, report := range map[string]Report{"keys": layer.Report(), "macros": macros.Report(), "no macro": MacroBlock{}.Report()} {
+		if !IsKeysWrite(report) {
+			t.Errorf("%s refused", name)
+		}
+	}
+	altered := func(report Report, offset int, value byte) Report {
+		report[offset] = value
+		return report
+	}
+	for name, report := range map[string]Report{
+		"empty":           {},
+		"key query":       KeymapQuery().Report(),
+		"macro query":     MacroQuery().Report(),
+		"other command":   altered(layer.Report(), 1, 0x07),
+		"other layer":     altered(layer.Report(), 4, 2),
+		"unreadable slot": altered(layer.Report(), len(keymapWriteHeader)+readableSize, 1),
+		"no marker":       altered(layer.Report(), 519, 0),
+		"extra data":      altered(macros.Report(), len(macroWriteHeader)+readableSize, 1),
+	} {
+		if IsKeysWrite(report) {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}
