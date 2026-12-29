@@ -26,7 +26,7 @@ build: check-version ui cli
 cli: check-version
 	go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz ./cmd/cli
 
-# Experimental and not released.
+# Experimental.
 cli-windows: check-version
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz.exe ./cmd/cli
 

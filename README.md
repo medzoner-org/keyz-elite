@@ -1,9 +1,12 @@
-# KEYZ Elite 400 for Linux
+# KEYZ Elite 400 for Linux and Windows
 
 [Français](README.fr.md)
 
-An unofficial Linux configurator for the **wired** The G-Lab KEYZ Elite 400.
-It includes a desktop application and a CLI for reading the keyboard's RGB
+An unofficial configurator for the **wired** The G-Lab KEYZ Elite 400, for Linux.
+An experimental [Windows version](#install-on-windows-11-experimental) only changes
+effects and brightness.
+
+On Linux, it includes a desktop application and a CLI for reading the keyboard's RGB
 profile, changing supported lighting settings, and previewing an effect.
 The project is not affiliated with The G-Lab and does not distribute its
 driver or assets. The wireless dongle has an experimental read-only
@@ -25,7 +28,7 @@ Then run these commands from the download directory:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.10.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.11.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -33,6 +36,26 @@ KEYZ_HID_MODE=off keyz-desktop
 The package enables no service and no udev rule. It does not grant
 device access; an [optional rule](#optional-permanent-access) is included. To uninstall it, run `sudo apt remove keyz-elite-400`.
 The development AppDir is not a finished or portable AppImage.
+
+## Install on Windows 11 (experimental)
+
+Download `keyz-elite-400_0.11.0_setup.exe` from the same
+[GitHub release](https://github.com/medzoner-org/keyz-elite/releases) and open it. It
+installs KEYZ for your account, without administrator rights. The file is not signed, so
+Windows may show a SmartScreen warning. To check your download, compare the result of
+this PowerShell command with the `.sha256` file:
+
+```powershell
+Get-FileHash keyz-elite-400_0.11.0_setup.exe
+```
+
+Plug the keyboard in with its cable and close the manufacturer's software. The app reads
+the lighting, applies an effect or a brightness, then restores or keeps it. Profiles,
+keys, macros, per-key colors and game lighting are only on Linux for now. It was tried
+with one keyboard, on Windows 11 in a virtual machine.
+
+Uninstall it from the Windows settings. Lighting backups stay in
+`%LOCALAPPDATA%\keyz-elite-400`.
 
 ## Build from source
 
@@ -61,9 +84,10 @@ people; scripts should use the existing JSON output where available.
 
 GitHub Actions runs Linux checks, browser tests, and package builds in
 parallel. A version tag adds two independent tests on clean Ubuntu
-containers: a fresh installation and an upgrade from a previous release.
+containers: a fresh installation and an upgrade from a previous release. The Windows
+installer is installed, updated and removed on a Windows machine without a keyboard.
 Only after all checks pass does CI upload a draft GitHub release, verify
-its downloads against `SHA256SUMS`, and publish it. `vX.Y.Z-rc.N` tags
+its downloads against the tested files, and publish it. `vX.Y.Z-rc.N` tags
 produce prereleases; `vX.Y.Z` tags produce stable releases. Nothing is
 installed on a user's machine by this workflow.
 

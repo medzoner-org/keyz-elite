@@ -1,6 +1,6 @@
 # Essayer la version Windows
 
-Les programmes Windows sont expérimentaux et ne sont pas publiés. Une machine
+La version Windows est expérimentale. Une machine
 virtuelle Windows 11, dans Docker, permet de les essayer sans PC Windows.
 
 Il faut les outils de compilation du projet (Go et Node, puis `make deps`), Docker

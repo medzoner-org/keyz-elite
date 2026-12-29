@@ -1,9 +1,12 @@
-# KEYZ Elite 400 sous Linux
+# KEYZ Elite 400 sous Linux et Windows
 
 [English](README.md)
 
-Configurateur Linux non officiel pour le clavier The G-Lab KEYZ Elite 400
-**filaire**. Il comprend une application de bureau et une CLI pour lire l’éclairage
+Configurateur non officiel pour le clavier The G-Lab KEYZ Elite 400 **filaire**, sous
+Linux. Une [version Windows](#installer-sous-windows-11-expérimental) expérimentale
+change seulement les effets et la luminosité.
+
+Sous Linux, il comprend une application de bureau et une CLI pour lire l’éclairage
 du clavier, le modifier et prévisualiser un effet. Le projet est indépendant de
 The G-Lab et ne distribue ni son pilote ni ses ressources. Le dongle est seulement
 lu, à titre expérimental, avec `receiver-status` ; toute configuration demande le
@@ -28,7 +31,7 @@ lancer dans le dossier de téléchargement :
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.10.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.11.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -36,6 +39,27 @@ KEYZ_HID_MODE=off keyz-desktop
 Le paquet n’active ni service ni règle udev et ne donne aucun accès au clavier ; une
 [règle facultative](#accès-permanent-facultatif) est fournie. Pour désinstaller :
 `sudo apt remove keyz-elite-400`. Aucune AppImage n’est distribuée.
+
+## Installer sous Windows 11 (expérimental)
+
+Télécharger `keyz-elite-400_0.11.0_setup.exe` depuis la même
+[version GitHub](https://github.com/medzoner-org/keyz-elite/releases), puis l’ouvrir. Il
+installe KEYZ pour votre compte, sans droits administrateur. Le fichier n’est pas signé :
+Windows peut afficher un avertissement SmartScreen. Pour vérifier le téléchargement,
+comparer le résultat de cette commande PowerShell avec le fichier `.sha256` :
+
+```powershell
+Get-FileHash keyz-elite-400_0.11.0_setup.exe
+```
+
+Brancher le clavier avec son câble et fermer le logiciel du fabricant. L’application lit
+l’éclairage, applique un effet ou une luminosité, puis le restaure ou le garde. Les
+profils, les touches, les macros, les couleurs par touche et l’éclairage par jeu
+n’existent que sous Linux pour l’instant. Elle a été essayée avec un seul clavier, sous
+Windows 11 dans une machine virtuelle.
+
+La désinstaller depuis les paramètres de Windows. Les sauvegardes d’éclairage restent
+dans `%LOCALAPPDATA%\keyz-elite-400`.
 
 ## Brancher le clavier
 
@@ -257,7 +281,8 @@ La version Windows s’[essaie dans une machine virtuelle](docs/windows.md).
 
 Un tag `vX.Y.Z` publie une version stable, `vX.Y.Z-rc.N` une préversion. La CI teste
 d’abord une installation neuve et une mise à niveau dans des conteneurs Ubuntu
-propres, sans clavier. Ne jamais déplacer ni supprimer un tag publié.
+propres, sans clavier, puis l’installateur sous Windows. Ne jamais déplacer ni
+supprimer un tag publié.
 
 ## En savoir plus
 
