@@ -7,9 +7,9 @@ set "A=%D%\keyz-desktop.exe"
 set "R=%TEMP%\keyz-result.txt"
 set "B=%D%\before-%RANDOM%-%RANDOM%.json"
 if not exist "%D%" mkdir "%D%"
-copy /y "%~dp0keyz.exe" "%K%" >nul
-copy /y "%~dp0keyz-desktop.exe" "%A%" >nul
 ver > "%R%"
+copy /y "%~dp0keyz.exe" "%K%" >nul || goto copyfailed
+copy /y "%~dp0keyz-desktop.exe" "%A%" >nul || goto copyfailed
 call :run version || goto end
 call :run status || goto end
 call :run backup "%B%" || goto end
@@ -20,12 +20,16 @@ if errorlevel 1 (
 )
 echo The app opens. Close it when you are done: the trial then ends by itself.
 start "" /wait "%A%"
-echo ^> app closed, code %errorlevel% >> "%R%"
+if errorlevel 1 echo FAILED to run the app>> "%R%"
+echo ^> app closed>> "%R%"
 call :run status
 call :run restore "%B%"
 call :run status
 echo ^> files >> "%R%"
 dir /b "%LOCALAPPDATA%\keyz-elite-400" >> "%R%" 2>&1
+goto end
+:copyfailed
+echo FAILED to copy the programs>> "%R%"
 :end
 echo END>> "%R%"
 type "%R%"

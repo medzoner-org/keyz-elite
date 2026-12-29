@@ -36,7 +36,8 @@ revient. Les mesures sont dans `bin/windows/result.txt` et la sauvegarde dans
 `bin/windows/before.json`.
 
 Sans résultat au bout de deux heures, ou si le terminal est fermé, Windows
-s’arrête aussi. Dans ce cas l’éclairage n’est pas remis. De retour sous Linux :
+s’arrête aussi. Dans ce cas l’éclairage n’est pas remis. De retour sous Linux, si
+`before.json` existe :
 
 ```sh
 chmod 600 bin/windows/before.json

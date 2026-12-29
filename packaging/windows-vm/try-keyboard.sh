@@ -6,7 +6,7 @@ shared=../../bin/windows
 result=$shared/result.txt
 compose=(docker compose -f compose.yaml -f compose.keyboard.yaml)
 
-exec 9>"$shared/.lock" || exit 1
+exec 9>../../bin/windows.lock || exit 1
 flock -n 9 || { echo "A trial is already running."; exit 1; }
 
 ports=()
@@ -23,11 +23,11 @@ finish() {
   trap - EXIT
   trap '' INT TERM HUP # Nothing may interrupt the return of the keyboard.
   echo "Stopping Windows, the keyboard comes back (2 minutes at most)..."
-  if ! "${compose[@]}" stop; then
+  if ! timeout 180 "${compose[@]}" stop; then
     echo "WINDOWS IS STILL RUNNING and may hold the keyboard. Run: docker kill keyz-windows"
     status=1
   fi
-  if [ "$games" = active ] && ! systemctl --user start keyz-games.service; then
+  if [ "$games" = active ] && ! timeout 30 systemctl --user start keyz-games.service; then
     echo "Game lighting did not restart. Run: systemctl --user start keyz-games"
     status=1
   fi
@@ -37,12 +37,14 @@ finish() {
 trap finish EXIT
 trap 'exit 1' INT TERM HUP
 rm -f "$result" || exit 1
-if [ "$games" = active ]; then systemctl --user stop keyz-games.service || exit 1; fi
+# before.json must only ever belong to this trial.
+if [ -e "$shared/before.json" ]; then mv -f "$shared/before.json" "$shared/previous-before.json" || exit 1; fi
+if [ "$games" = active ]; then timeout 30 systemctl --user stop keyz-games.service || exit 1; fi
 echo "Windows restarts with the keyboard. Go on with the mouse: http://127.0.0.1:8006"
-"${compose[@]}" up -d || exit 1
+timeout 300 "${compose[@]}" up -d || exit 1
 echo "In Windows, open the Shared folder and double-click try.bat (2 hours at most)."
 for _ in $(seq 3600); do
-  if grep -q '^END' "$result" 2>/dev/null; then
+  if tail -n 1 "$result" 2>/dev/null | grep -q '^END'; then
     grep -q '^FAILED' "$result" || { echo "Trial finished: bin/windows/result.txt"; exit 0; }
     echo "A step failed, the lighting may not be restored: see bin/windows/result.txt"
     exit 1
