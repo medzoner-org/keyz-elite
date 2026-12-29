@@ -207,3 +207,28 @@ test("a consent has no effect while hardware writes are disabled", async ({
     panel.getByRole("button", { name: "Send keys to the keyboard" }),
   ).toHaveCount(0);
 });
+
+test("a late first answer does not take back the consent", async ({ page }) => {
+  await install(page, { allowed: false });
+  await page.addInitScript(() => {
+    const { Keyboard } = (
+      window as unknown as { go: { main: { Keyboard: object } } }
+    ).go.main;
+    Object.assign(Keyboard, {
+      CanReplaceStored: () =>
+        new Promise((answer) =>
+          Object.assign(window, { answerLate: () => answer(false) }),
+        ),
+    });
+  });
+  await page.reload();
+  await openSection(page, "Keys");
+  await allow(page).click();
+  const send = page.getByRole("button", { name: "Send keys to the keyboard" });
+  await expect(send).toBeVisible();
+  await page.evaluate(async () => {
+    (window as unknown as { answerLate: () => void }).answerLate();
+    await new Promise(requestAnimationFrame);
+  });
+  await expect(send).toBeVisible();
+});

@@ -117,7 +117,8 @@
     void refreshPreview();
     void refreshAnimation();
     storedKeys = wailsStoredKeys();
-    void replaceAllowed().then((allowed) => (canReplace = allowed));
+    // A late answer never takes back a consent given meanwhile.
+    void replaceAllowed().then((allowed) => (canReplace ||= allowed));
   });
 
   const selected = $derived(keys.find((key) => key.id === selectedId) ?? null);
