@@ -35,6 +35,8 @@ remet l’éclairage quand elle est fermée. Windows s’arrête ensuite et le c
 revient. Les mesures sont dans `bin/windows/result.txt` et la sauvegarde dans
 `bin/windows/before.json`.
 
+`try.bat` ne sert qu’une fois : pour un autre essai, relancer la commande `make`.
+
 Sans résultat au bout de deux heures, ou si le terminal est fermé, Windows
 s’arrête aussi. Dans ce cas l’éclairage n’est pas remis. De retour sous Linux, si
 `before.json` existe :

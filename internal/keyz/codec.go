@@ -138,13 +138,12 @@ func (p Profile) CanRestoreFrom(current Profile) error {
 	if p.differsOnlyInPower(current) {
 		return nil
 	}
-	previous := brightnessOffset(baseline.Effect)
-	if !validBrightness(current[previous]) {
+	previous, shown := brightnessOffset(baseline.Effect), brightnessOffset(status.Effect)
+	if !validBrightness(current[previous]) || !validBrightness(p[shown]) {
 		return errors.New("unrecognized brightness tier")
 	}
 	p = p.withMode(status.Effect)
-	p[previous] = current[previous]
-	p[brightnessOffset(status.Effect)] = byte(status.Brightness / 5)
+	p[previous], p[shown] = current[previous], current[shown]
 	if p != current {
 		return errors.New("the profile differs in other settings; no write performed")
 	}

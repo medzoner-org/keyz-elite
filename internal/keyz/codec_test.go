@@ -106,6 +106,11 @@ func TestRestoreEffectAndBrightness(t *testing.T) {
 			t.Errorf("accepted another change: %s", name)
 		}
 	}
+	damaged := baseline
+	damaged[brightnessOffset(3)] = 3
+	if damaged.CanRestoreFrom(rainbow) == nil {
+		t.Error("accepted a backup with an unknown brightness tier")
+	}
 }
 
 func TestInvalidResponses(t *testing.T) {

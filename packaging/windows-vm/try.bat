@@ -1,9 +1,10 @@
 @echo off
 setlocal
 rem Backs the lighting up, opens the app, then restores the lighting.
-rem This folder refuses a second double-click. Every "make windows*" removes it.
+rem One trial per "make windows*", which removes this folder: Linux may already be
+rem stopping Windows when a trial ends.
 mkdir "%~dp0running" 2>nul || (
-  echo A trial is already running.
+  echo A trial already ran or is running. For another one, run make again on Linux.
   ping -n 6 127.0.0.1 >nul
   exit /b 1
 )
@@ -41,7 +42,6 @@ echo END>> "%R%"
 type "%R%"
 copy /y "%R%" "%~dp0result.txt" >nul
 echo.
-rmdir "%~dp0running"
 echo Done. The keyboard goes back to Linux.
 ping -n 16 127.0.0.1 >nul
 exit /b 0
