@@ -314,12 +314,15 @@ jobs:
             release='{"draft":true,"assets":[]}'
           fi
           state="$(jq -er '.draft | tostring' <<<"$release")"
-          # An interrupted upload can leave an empty asset, which is not "uploaded".
           for file in "${files[@]}"; do
-            if ! jq -e --arg file "$file" '.assets | any(.name == $file and .state == "uploaded")' <<<"$release" >/dev/null; then
-              [[ "$state" = true ]]
-              gh release upload "$tag" "candidate/$file" --clobber --repo "$GITHUB_REPOSITORY"
+            asset="$(jq -c --arg file "$file" '.assets | map(select(.name == $file)) | first // empty' <<<"$release")"
+            [[ -z "$asset" || "$(jq -r .state <<<"$asset")" != uploaded ]] || continue
+            [[ "$state" = true ]]
+            # An interrupted upload can leave an empty asset. Never replace any other one.
+            if [[ -n "$asset" ]]; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$(jq -er .id <<<"$asset")"
             fi
+            gh release upload "$tag" "candidate/$file" --repo "$GITHUB_REPOSITORY"
           done
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir uploaded
           diff <(printf '%s\n' "${files[@]}" | sort) <(find uploaded -mindepth 1 -printf '%P\n' | sort)
