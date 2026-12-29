@@ -41,10 +41,10 @@ closes, and the lighting from before the game is saved as
 `previous-lighting-*-game.json`.
 
 To go back to it, close the game, then run `keyz restore` with that file, in
-`~/.local/state/keyz-elite-400/`. `keyz restore` refuses a file which differs by
-more than one kind of change, for example when the game changed the effect and you
-changed its brightness. In that case, restore the `previous-lighting-*-0.json` file
-with the same date first, then the `-game.json` file.
+`~/.local/state/keyz-elite-400/`. `keyz restore` refuses a file when other
+settings changed too, for example the brightness of a third effect. In that case,
+restore the `previous-lighting-*-0.json` file with the same date first, then the
+`-game.json` file.
 
 ## Start with your session
 

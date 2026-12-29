@@ -207,9 +207,9 @@ If the result is uncertain:
    `preview-backup.json`. Once the restore is confirmed, move the file elsewhere. Changes stay blocked while either file
    remains.
 
-`keyz restore` only undoes one kind of change: the effect, the brightness of the
-active effect, or known sleep and debounce values. It refuses anything else, including
-several changes at once, speed and multicolor, and never restores per-key colors. If
+`keyz restore` undoes a lighting change (the effect, and the brightness of the effects
+shown before and after it) or known sleep and debounce values, but not both at once. It
+refuses anything else, including speed and multicolor, and never restores per-key colors. If
 it refuses, keep the backup. KEYZ recognizes the model, not your own keyboard: a
 backup from another one can be accepted.
 

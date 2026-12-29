@@ -182,9 +182,9 @@ Si le résultat est incertain :
    la restauration confirmée, déplacer le fichier ailleurs. Les changements restent
    bloqués tant que l’un des deux fichiers est là.
 
-`keyz restore` n’annule qu’un seul type de changement : l’effet, la luminosité de
-l’effet actif, ou des valeurs connues de veille et d’anti-rebond. Il refuse tout le reste, dont
-plusieurs changements à la fois, la vitesse et le multicolore, et ne restaure jamais les
+`keyz restore` annule un changement d’éclairage (l’effet, et la luminosité des effets
+affichés avant et après) ou des valeurs connues de veille et d’anti-rebond, mais pas les
+deux à la fois. Il refuse tout le reste, dont la vitesse et le multicolore, et ne restaure jamais les
 couleurs par touche. S’il refuse, garder la sauvegarde. KEYZ reconnaît le modèle, pas
 votre exemplaire : la sauvegarde d’un autre clavier peut être acceptée.
 

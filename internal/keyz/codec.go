@@ -105,11 +105,13 @@ func (p Profile) Status() (Status, error) {
 		return Status{}, errors.New("unrecognized RGB layout or mode")
 	}
 	raw := p[brightnessOffset(effect)]
-	if raw > 20 || raw%4 != 0 {
+	if !validBrightness(raw) {
 		return Status{}, errors.New("unrecognized brightness tier")
 	}
 	return Status{Effect: effect, Name: name, Brightness: Brightness(raw * 5)}, nil
 }
+
+func validBrightness(raw byte) bool { return raw <= 20 && raw%4 == 0 }
 
 func brightnessOffset(effect EffectID) int { return 0x3a + 2*(int(effect)-1) }
 
@@ -122,6 +124,8 @@ func (p Profile) WithStateOf(current Profile) Profile {
 	return p
 }
 
+// CanRestoreFrom accepts a lighting change, meaning the effect and the brightness
+// of the effects shown before and after it, or a power change. Never both.
 func (p Profile) CanRestoreFrom(current Profile) error {
 	baseline, err := p.Status()
 	if err != nil {
@@ -134,11 +138,13 @@ func (p Profile) CanRestoreFrom(current Profile) error {
 	if p.differsOnlyInPower(current) {
 		return nil
 	}
-	if baseline.Effect == status.Effect {
-		p[brightnessOffset(baseline.Effect)] = byte(status.Brightness / 5)
-	} else {
-		p = p.withMode(status.Effect)
+	previous := brightnessOffset(baseline.Effect)
+	if !validBrightness(current[previous]) {
+		return errors.New("unrecognized brightness tier")
 	}
+	p = p.withMode(status.Effect)
+	p[previous] = current[previous]
+	p[brightnessOffset(status.Effect)] = byte(status.Brightness / 5)
 	if p != current {
 		return errors.New("the profile differs in other settings; no write performed")
 	}

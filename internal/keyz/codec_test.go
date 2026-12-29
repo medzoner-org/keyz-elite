@@ -71,8 +71,40 @@ func TestParityVectors(t *testing.T) {
 	target := profile
 	target[vector.StaticChange[0]] = vector.StaticChange[1]
 	target[vector.DimChange[0]] = vector.DimChange[1]
-	if err := profile.CanRestoreFrom(target); err == nil {
-		t.Fatal("accepted simultaneous changes")
+	if err := profile.CanRestoreFrom(target); err != nil {
+		t.Fatalf("effect and brightness changed together: %v", err)
+	}
+}
+
+func TestRestoreEffectAndBrightness(t *testing.T) {
+	baseline := Profile{modeOffset: 1, 0x38: 0xff, 0x39: 0xff, 126: 0x5a, 127: 0xa5}
+	for effect := range effects {
+		if effect > 0 {
+			baseline[brightnessOffset(EffectID(effect))] = 20
+		}
+	}
+	rainbow := baseline
+	rainbow[modeOffset] = 3
+	rainbow[brightnessOffset(3)] = 8
+	dimmedFirst := rainbow
+	dimmedFirst[brightnessOffset(1)] = 4
+	for _, current := range []Profile{rainbow, dimmedFirst} {
+		if err := baseline.CanRestoreFrom(current); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for name, change := range map[string][2]byte{
+		"another effect":  {byte(brightnessOffset(2)), 8},
+		"previous tier":   {byte(brightnessOffset(1)), 3},
+		"animation":       {byte(brightnessOffset(3)) + 1, 0x50},
+		"debounce":        {debounceOffset, 2},
+		"unknown setting": {3, 1},
+	} {
+		current := rainbow
+		current[change[0]] = change[1]
+		if baseline.CanRestoreFrom(current) == nil {
+			t.Errorf("accepted another change: %s", name)
+		}
 	}
 }
 
