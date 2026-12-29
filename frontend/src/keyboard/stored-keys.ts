@@ -27,7 +27,6 @@ export interface Configuration {
 }
 
 export interface StoredKeysBinding {
-  CanReplaceStored(): Promise<unknown>;
   KeysConfiguration(): Promise<unknown>;
   ApplyKeys(document: string): Promise<unknown>;
 }
@@ -157,23 +156,15 @@ export function keysFailure(error: unknown): string {
   }
 }
 
-/** Returns the bridge only if it is complete and hardware writes are allowed. */
-export async function connectStoredKeys(): Promise<
-  StoredKeysBinding | undefined
-> {
+/** Returns the bridge only if it is complete. */
+export function wailsStoredKeys(): StoredKeysBinding | undefined {
   const keyboard = (
     window as { go?: { main?: { Keyboard?: Partial<StoredKeysBinding> } } }
   ).go?.main?.Keyboard;
   if (
-    typeof keyboard?.CanReplaceStored !== "function" ||
-    typeof keyboard.KeysConfiguration !== "function" ||
+    typeof keyboard?.KeysConfiguration !== "function" ||
     typeof keyboard.ApplyKeys !== "function"
   )
     return undefined;
-  const complete = keyboard as StoredKeysBinding;
-  try {
-    return (await complete.CanReplaceStored()) === true ? complete : undefined;
-  } catch {
-    return undefined;
-  }
+  return keyboard as StoredKeysBinding;
 }

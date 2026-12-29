@@ -63,7 +63,6 @@ func (s *keysSession) Receive(ctx context.Context) ([]byte, error) {
 
 func keysFixture(t *testing.T) (*Keyboard, *keysSession, string) {
 	t.Helper()
-	t.Setenv(replaceOptIn, "1")
 	t.Setenv(hidpolicy.Environment, "enabled")
 	dir := t.TempDir()
 	s := &keysSession{
@@ -71,11 +70,13 @@ func keysFixture(t *testing.T) (*Keyboard, *keysSession, string) {
 		base:           keyz.FactoryKeymap(),
 	}
 	s.connection = "keys"
-	return &Keyboard{
+	k := &Keyboard{
 		discover: func() ([]string, error) { return []string{"keyboard"}, nil },
 		open:     func(context.Context, string) (keyboardSession, error) { return s, nil },
 		drawings: func() (*os.Root, error) { return os.OpenRoot(dir) },
-	}, s, dir
+	}
+	k.AllowReplace()
+	return k, s, dir
 }
 
 func TestApplyKeysSavesConfigurationThenRestoresFactoryKeys(t *testing.T) {
@@ -107,7 +108,7 @@ func TestApplyKeysRefusesBeforeAnyWrite(t *testing.T) {
 		want     error
 	}{
 		"invalid": {document: "{}", want: errKeysInvalid},
-		"policy":  {prepare: func(t *testing.T, _ *Keyboard, _ string) { t.Setenv(replaceOptIn, "") }, document: capsToF5, want: errKeysDisabled},
+		"policy":  {prepare: func(_ *testing.T, k *Keyboard, _ string) { k.replaceAllowed.Store(false) }, document: capsToF5, want: errKeysDisabled},
 		"absent":  {prepare: func(_ *testing.T, k *Keyboard, _ string) { k.discover = func() ([]string, error) { return nil, nil } }, document: capsToF5, want: errLightingNoKeyboard},
 	} {
 		t.Run(name, func(t *testing.T) {

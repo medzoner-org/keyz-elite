@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"keyz-elite-400/internal/engine"
@@ -25,6 +26,8 @@ type Keyboard struct {
 	drawings     func() (*os.Root, error)
 	readReceiver func(context.Context) (keyz.Status, error)
 	receiverRead sync.Mutex
+	// replaceAllowed is the consent to replace what cannot be backed up.
+	replaceAllowed atomic.Bool
 
 	mu            sync.Mutex
 	closing       bool

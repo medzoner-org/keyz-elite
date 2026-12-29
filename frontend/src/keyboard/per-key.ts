@@ -13,7 +13,6 @@ export interface SentDrawing {
 }
 
 export interface PerKeyBinding {
-  CanReplaceStored(): Promise<unknown>;
   ApplyPerKey(drawing: Drawing): Promise<unknown>;
   SentDrawings(): Promise<unknown>;
   UndoEffect(): Promise<unknown>;
@@ -51,22 +50,16 @@ export function parseSentDrawings(payload: unknown): SentDrawing[] {
   });
 }
 
-/** Retourne le pont seulement si toutes ses méthodes existent et sont autorisées. */
-export async function connectPerKey(): Promise<PerKeyBinding | undefined> {
+/** Returns the bridge only if it is complete. */
+export function wailsPerKey(): PerKeyBinding | undefined {
   const keyboard = (
     window as { go?: { main?: { Keyboard?: Partial<PerKeyBinding> } } }
   ).go?.main?.Keyboard;
   if (
-    typeof keyboard?.CanReplaceStored !== "function" ||
-    typeof keyboard.ApplyPerKey !== "function" ||
+    typeof keyboard?.ApplyPerKey !== "function" ||
     typeof keyboard.SentDrawings !== "function" ||
     typeof keyboard.UndoEffect !== "function"
   )
     return undefined;
-  const complete = keyboard as PerKeyBinding;
-  try {
-    return (await complete.CanReplaceStored()) === true ? complete : undefined;
-  } catch {
-    return undefined;
-  }
+  return keyboard as PerKeyBinding;
 }

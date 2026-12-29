@@ -14,25 +14,17 @@ import (
 )
 
 func TestLightingAndStoredDataHaveSeparatePolicies(t *testing.T) {
-	k := &Keyboard{}
-	for _, tt := range []struct {
-		optIn, mode       string
-		lighting, replace bool
-	}{
-		{mode: "", lighting: true},
-		{optIn: "0", mode: "enabled", lighting: true},
-		{optIn: "1", mode: "enabled", lighting: true, replace: true},
-		{optIn: "1", mode: "read-only"},
-		{optIn: "1", mode: "off"},
-		{optIn: "1", mode: "unknown"},
-	} {
-		t.Setenv(previewOptIn, "1")
-		t.Setenv(replaceOptIn, tt.optIn)
-		t.Setenv(hidpolicy.Environment, tt.mode)
-		if k.CanApplyEffect() != tt.lighting || k.CanReplaceStored() != tt.replace {
-			t.Errorf("%+v: lighting %t, replace %t", tt, k.CanApplyEffect(), k.CanReplaceStored())
+	for mode, writes := range map[string]bool{"": true, "enabled": true, "read-only": false, "off": false, "unknown": false} {
+		k := &Keyboard{}
+		t.Setenv(hidpolicy.Environment, mode)
+		if k.CanApplyEffect() != writes || k.CanReplaceStored() {
+			t.Errorf("%q without consent: lighting %t, replace %t", mode, k.CanApplyEffect(), k.CanReplaceStored())
+		}
+		if k.AllowReplace() != writes || k.CanReplaceStored() != writes {
+			t.Errorf("%q with consent: replace %t", mode, k.CanReplaceStored())
 		}
 	}
+	k := &Keyboard{}
 	t.Setenv(hidpolicy.Environment, "read-only")
 	if _, err := k.applyEffect("static"); !errors.Is(err, hidpolicy.ErrReadOnly) {
 		t.Fatalf("read-only guard: %v", err)

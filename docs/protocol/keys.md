@@ -33,8 +33,8 @@ fails, `keys not restored` is shown: run
 
 ## Desktop
 
-With `KEYZ_DESKTOP_APPLY=1`, **Keys → Keys in the keyboard** sends the same
-document after confirmation. Select a key on the diagram, then another key or a
+In **Keys → Keys in the keyboard**, choose **Allow until the app closes**. The app then
+sends the same document after a confirmation. Select a key on the diagram, then another key or a
 macro from the collection saved in **Macros**. The last verified document is
 kept in the private file `keys-configuration.json`, next to the drawing history.
 It is not a reading of the keyboard.

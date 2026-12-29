@@ -39,7 +39,7 @@ func (k *Keyboard) applyPerKey(drawing keyz.Drawing) error {
 	if _, err := drawing.Report(); err != nil {
 		return err
 	}
-	if err := checkReplacePolicy(); err != nil {
+	if err := k.checkReplacePolicy(); err != nil {
 		return err
 	}
 	ctx, finish, err := k.beginOperation(applyOperation)

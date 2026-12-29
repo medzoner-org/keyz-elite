@@ -6,8 +6,9 @@
   import KeepLighting from "./KeepLighting.svelte";
   import Keyboard from "./Keyboard.svelte";
   import { keys, type Key } from "./model";
+  import ReplaceConsent from "./ReplaceConsent.svelte";
   import {
-    connectPerKey,
+    wailsPerKey,
     isColor,
     parseSentDrawings,
     type Color,
@@ -20,6 +21,7 @@
     blocked = false,
     busy = $bindable(false),
     pending = $bindable(false),
+    allowed = $bindable(false),
     kept,
     onkept,
   }: {
@@ -27,6 +29,8 @@
     busy?: boolean;
     /** An earlier change blocks new ones; shared by all panels. */
     pending?: boolean;
+    /** The user accepted to replace the stored colors; shared with the keys. */
+    allowed?: boolean;
     /** Changes each time a lighting is kept, here or in another panel. */
     kept: number;
     onkept: () => void;
@@ -90,7 +94,10 @@
     color = defaultColor;
   }
 
-  let binding = $state.raw<PerKeyBinding>();
+  let available = $state.raw<PerKeyBinding>();
+  const binding = $derived<PerKeyBinding | undefined>(
+    allowed ? available : undefined,
+  );
   let background = $state<string>("#000000");
   let sent = $state.raw<SentDrawing[]>([]);
   let confirmed = $state.raw<Drawing>();
@@ -104,12 +111,12 @@
     message = t("The current lighting is kept.");
   });
 
-  onMount(() => void connect());
-
-  async function connect(): Promise<void> {
-    binding = await connectPerKey();
-    await refreshHistory();
-  }
+  onMount(() => {
+    available = wailsPerKey();
+  });
+  $effect(() => {
+    if (binding) void refreshHistory();
+  });
 
   async function refreshHistory(): Promise<void> {
     if (!binding) return;
@@ -373,12 +380,7 @@
     >
       {message}
     </p>
-  {:else}
-    <p class="mt-4 text-sm text-zinc-400">
-      {t(
-        "This drawing stays on this computer. Sending it permanently replaces the colors stored in the keyboard, so it must be allowed first: start the app with",
-      )}
-      <code class="font-mono">KEYZ_DESKTOP_APPLY=1 keyz-desktop</code>.
-    </p>
+  {:else if available}
+    <ReplaceConsent bind:allowed />
   {/if}
 </section>

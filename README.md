@@ -155,8 +155,8 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
 
 - The desktop **Per-key RGB draft** colors the AZERTY diagram,
   one key at a time or by dragging with **Paint**. **Erase** returns keys to the
-  **Uncolored keys** color; it does not turn them off. With
-  `KEYZ_DESKTOP_APPLY=1`, **Send drawing to the keyboard** writes it to a
+  **Uncolored keys** color; it does not turn them off. Once
+  allowed, **Send drawing to the keyboard** writes it to a
   wired keyboard after confirmation. This permanently replaces the per-key
   colors stored in the keyboard, which cannot be read back or restored. The
   last 20 drawings are saved locally just before sending, so one may be listed even
@@ -184,9 +184,9 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
   `previous-lighting-*.json`, next to the recovery file, and never deleted.
   Applying `static` and undoing it were verified on hardware by comparing all 128
   profile bytes.
-- Sending keys, macros or per-key colors cannot be undone, so it stays disabled
-  unless the app is started with `KEYZ_DESKTOP_APPLY=1`. The simulated settings
-  never change the keyboard.
+- Sending keys, macros or per-key colors cannot be undone, so it stays locked
+  until you choose **Allow until the app closes** in the app. Each sending still asks
+  for a confirmation. The simulated settings never change the keyboard.
 - `KEYZ_DESKTOP_PREVIEW=1`
   enables five-second previews, including speed and multicolor when the
   connected keyboard is already running Neon Stream with recognized
@@ -242,8 +242,8 @@ the lighting from before the game may still come back.
 
 ## Keys and macros in the keyboard
 
-`keyz keys`, or **Keys in the keyboard** in the desktop app with
-`KEYZ_DESKTOP_APPLY=1`, can remap keys and store macros that the wired keyboard
+`keyz keys`, or **Keys in the keyboard** in the desktop app once
+allowed there, can remap keys and store macros that the wired keyboard
 runs by itself. It is experimental and replaces every assignment already stored; read
 [the format and its limits](docs/protocol/keys.md) first.
 

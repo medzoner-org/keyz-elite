@@ -30,18 +30,19 @@ func (s *perKeySession) Send(ctx context.Context, report keyz.Report) error {
 
 func perKeyFixture(t *testing.T) (*Keyboard, *perKeySession, string) {
 	t.Helper()
-	t.Setenv(replaceOptIn, "1")
 	t.Setenv(hidpolicy.Environment, "enabled")
 	dir := t.TempDir()
 	path := filepath.Join(dir, recoveryBackupName)
 	s := &perKeySession{previewSession: previewSession{profile: keyz.Profile{10: 11, 11: 0x20, 0x38: 0xff, 0x39: 0xff, 78: 20, 0x5e: 20, 126: 0x5a, 127: 0xa5}}}
 	s.connection = "per-key"
-	return &Keyboard{
+	k := &Keyboard{
 		discover: func() ([]string, error) { return []string{"/dev/hidraw7"}, nil },
 		open:     func(context.Context, string) (keyboardSession, error) { return s, nil },
 		recovery: func() (string, error) { return path, nil },
 		drawings: func() (*os.Root, error) { return os.OpenRoot(dir) },
-	}, s, dir
+	}
+	k.AllowReplace()
+	return k, s, dir
 }
 
 func drawingOf(color keyz.Color) keyz.Drawing {
@@ -89,7 +90,7 @@ func TestPerKeyRefusalsHappenBeforeAnyWrite(t *testing.T) {
 		want    error
 	}{
 		"unknown key": {drawing: keyz.Drawing{Keys: map[keyz.KeyID]keyz.Color{"k-menu": {}}}, want: errLightingFailed},
-		"policy":      {prepare: func(t *testing.T, _ *Keyboard, _ *perKeySession, _ string) { t.Setenv(replaceOptIn, "") }, want: errLightingFailed},
+		"policy":      {prepare: func(_ *testing.T, k *Keyboard, _ *perKeySession, _ string) { k.replaceAllowed.Store(false) }, want: errLightingFailed},
 		"pending backup": {prepare: func(_ *testing.T, k *Keyboard, _ *perKeySession, _ string) {
 			k.recovery = func() (string, error) { return "", errRecoveryPending }
 		}, want: errLightingPending},

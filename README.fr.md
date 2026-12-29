@@ -143,8 +143,8 @@ l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/rece
   figurer même si l’envoi a échoué. L’envoi a été confirmé sur le
   clavier ; lors d’un essai, le dessin est resté après un débranchement.
 - L’envoi de touches, de macros ou de couleurs par touche ne peut pas être annulé.
-  Il est donc désactivé, sauf si l’application est lancée avec
-  `KEYZ_DESKTOP_APPLY=1`. Les réglages simulés ne changent jamais le clavier.
+  Il est donc verrouillé jusqu’au choix **Autoriser jusqu’à la fermeture de
+  l’application**, puis chaque envoi demande une confirmation. Les réglages simulés ne changent jamais le clavier.
 - `KEYZ_DESKTOP_PREVIEW=1` autorise des aperçus de cinq secondes, y compris la vitesse
   et le multicolore si le clavier est déjà en Flux néon (`neon-stream`) avec des réglages reconnus.
 - **Démo RGB réactive au son** est une simulation : ni micro, ni son du système, ni
@@ -217,8 +217,8 @@ distinct : l’éclairage d’avant le jeu peut encore revenir.
 
 ## Touches et macros dans le clavier
 
-`keyz keys`, ou **Touches dans le clavier** dans l’application lancée avec
-`KEYZ_DESKTOP_APPLY=1`, change des touches et enregistre des macros que le clavier
+`keyz keys`, ou **Touches dans le clavier** dans l’application une fois
+autorisé, change des touches et enregistre des macros que le clavier
 filaire exécute lui-même. C’est expérimental et cela remplace toutes les
 affectations déjà enregistrées : lire d’abord
 [le format et ses limites](docs/protocol/keys.md) (en anglais).

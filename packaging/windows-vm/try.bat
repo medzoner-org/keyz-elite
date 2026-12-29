@@ -27,8 +27,6 @@ if errorlevel 1 (
   goto end
 )
 echo The app opens. Close it when you are done: the trial then ends by itself.
-rem Keys and macros need this explicit choice.
-set KEYZ_DESKTOP_APPLY=1
 start "" /wait "%A%"
 if errorlevel 1 echo FAILED to run the app>> "%R%"
 echo ^> app closed>> "%R%"

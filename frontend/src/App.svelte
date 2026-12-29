@@ -11,9 +11,11 @@
   import SteamGames from "./SteamGames.svelte";
   import { wailsProfiles } from "./local-profiles";
   import { steamGames, type SteamGamesBinding } from "./steam-games";
+  import ReplaceConsent from "./keyboard/ReplaceConsent.svelte";
+  import { replaceAllowed } from "./keyboard/replace-consent";
   import StoredKeys from "./keyboard/StoredKeys.svelte";
   import {
-    connectStoredKeys,
+    wailsStoredKeys,
     type StoredKeysBinding,
   } from "./keyboard/stored-keys";
   import Navigation from "./Navigation.svelte";
@@ -92,6 +94,7 @@
   let selectedId = $state<string | null>(null);
   let planner = $state.raw<InputPlanner>();
   let storedKeys = $state.raw<StoredKeysBinding>();
+  let canReplace = $state(false);
   let games = $state.raw<SteamGamesBinding>();
   let sectionId = $state<SectionId>("lighting");
   /** Entry opened in the section; empty for its default view. */
@@ -113,7 +116,8 @@
       receiverState = { phase: "inactif" };
     void refreshPreview();
     void refreshAnimation();
-    void connectStoredKeys().then((binding) => (storedKeys = binding));
+    storedKeys = wailsStoredKeys();
+    void replaceAllowed().then((allowed) => (canReplace = allowed));
   });
 
   const selected = $derived(keys.find((key) => key.id === selectedId) ?? null);
@@ -420,13 +424,22 @@
 
       {#if storedKeys}
         <div id="stored-keys" hidden={sectionId !== "keys"}>
-          <StoredKeys
-            binding={storedKeys}
-            loadCollection={planner?.LoadMacroCollection}
-            {selected}
-            blocked={reading || previewState.phase === "preview"}
-            bind:busy={applying}
-          />
+          {#if canReplace}
+            <StoredKeys
+              binding={storedKeys}
+              loadCollection={planner?.LoadMacroCollection}
+              {selected}
+              blocked={reading || previewState.phase === "preview"}
+              bind:busy={applying}
+            />
+          {:else}
+            <section class="panel" aria-labelledby="stored-keys-title">
+              <h2 id="stored-keys-title" class="text-lg font-medium">
+                {t("Keys in the keyboard")}
+              </h2>
+              <ReplaceConsent bind:allowed={canReplace} />
+            </section>
+          {/if}
         </div>
       {/if}
 
@@ -770,6 +783,7 @@
 
       <div id="per-key" hidden={activeItem !== "per-key"}>
         <RGBDraft
+          bind:allowed={canReplace}
           blocked={reading || previewState.phase === "preview"}
           bind:busy={applying}
           bind:pending={recoveryPending}

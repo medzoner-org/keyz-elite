@@ -14,10 +14,10 @@ const macro = {
 
 async function install(
   page: Page,
-  { allowed = true, error = "", document = "" } = {},
+  { allowed = true, writable = true, error = "", document = "" } = {},
 ): Promise<void> {
   await page.addInitScript(
-    ({ allowed, error, document, macro }) => {
+    ({ allowed, writable, error, document, macro }) => {
       const sent: string[] = [];
       Object.assign(window, {
         sentKeys: sent,
@@ -33,6 +33,10 @@ async function install(
             },
             Keyboard: {
               CanReplaceStored: async () => allowed,
+              AllowReplace: async () => (allowed = writable),
+              ApplyPerKey: async () => ({ undoable: false }),
+              SentDrawings: async () => [],
+              UndoEffect: async () => true,
               KeysConfiguration: async () => ({
                 document,
                 choices: [
@@ -52,7 +56,7 @@ async function install(
         },
       });
     },
-    { allowed, error, document, macro },
+    { allowed, writable, error, document, macro },
   );
   await page.goto("/");
   await openSection(page, "Keys");
@@ -168,14 +172,38 @@ test("a failed write keeps the draft and explains the recovery", async ({
   await expect(panel.getByRole("list", { name: "Changed keys" })).toBeVisible();
 });
 
-test("stored keys stay hidden without the hardware opt-in", async ({
+const allow = (page: Page) =>
+  page
+    .getByRole("button", { name: "Allow until the app closes" })
+    .filter({ visible: true });
+
+test("one consent unlocks the keys and the per-key colors", async ({
   page,
 }) => {
   await install(page, { allowed: false });
+  const panel = page.getByRole("region", { name: "Keys in the keyboard" });
+  const send = panel.getByRole("button", { name: "Send keys to the keyboard" });
+  await expect(panel).toContainText("KEYZ cannot back them up");
+  await expect(send).toHaveCount(0);
+  await allow(page).click();
+  await expect(send).toBeVisible();
+  expect(await sent(page)).toEqual([]);
+
+  await openSection(page, "Lighting", "Custom");
   await expect(
-    page.getByRole("region", { name: "Keys in the keyboard" }),
-  ).toHaveCount(0);
+    page.getByRole("button", { name: "Send drawing to the keyboard" }),
+  ).toBeVisible();
+  await expect(allow(page)).toHaveCount(0);
+});
+
+test("a consent has no effect while hardware writes are disabled", async ({
+  page,
+}) => {
+  await install(page, { allowed: false, writable: false });
+  const panel = page.getByRole("region", { name: "Keys in the keyboard" });
+  await allow(page).click();
+  await expect(panel).toContainText("Hardware writes are disabled");
   await expect(
-    page.getByRole("button", { name: "Keys in the keyboard" }),
+    panel.getByRole("button", { name: "Send keys to the keyboard" }),
   ).toHaveCount(0);
 });

@@ -12,8 +12,6 @@ import (
 	"keyz-elite-400/internal/keyz"
 )
 
-const replaceOptIn = "KEYZ_DESKTOP_APPLY"
-
 // Stable bridge errors for failures before a device write. Do not send an
 // underlying filesystem error to the renderer for these cases.
 var (
@@ -48,7 +46,15 @@ const (
 func (k *Keyboard) CanApplyEffect() bool { return checkLightingPolicy() == nil }
 
 // CanReplaceStored reports whether keys, macros and per-key colors can be sent.
-func (k *Keyboard) CanReplaceStored() bool { return checkReplacePolicy() == nil }
+func (k *Keyboard) CanReplaceStored() bool { return k.checkReplacePolicy() == nil }
+
+// AllowReplace records the consent of the user until the app closes. Each write still
+// has its own confirmation in the interface. It returns false if KEYZ_HID_MODE
+// forbids writes.
+func (k *Keyboard) AllowReplace() bool {
+	k.replaceAllowed.Store(true)
+	return k.CanReplaceStored()
+}
 
 func (k *Keyboard) ApplyEffect(name string) (bool, error) {
 	changed, err := k.applyEffect(name)
@@ -248,13 +254,13 @@ func closeEffectSession(device keyboardSession) {
 func checkLightingPolicy() error { return hidpolicy.Check(hidpolicy.Write) }
 
 // checkReplacePolicy covers what cannot be backed up: stored keys, macros and
-// per-key colors. It also requires an explicit opt-in.
-func checkReplacePolicy() error {
+// per-key colors. It also requires the consent given through AllowReplace.
+func (k *Keyboard) checkReplacePolicy() error {
 	if err := hidpolicy.Check(hidpolicy.Write); err != nil {
 		return err
 	}
-	if os.Getenv(replaceOptIn) != "1" {
-		return errors.New("replacing data stored in the keyboard is disabled")
+	if !k.replaceAllowed.Load() {
+		return errors.New("replacing data stored in the keyboard was not allowed")
 	}
 	return nil
 }

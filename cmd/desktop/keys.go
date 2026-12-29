@@ -58,7 +58,7 @@ func (k *Keyboard) applyKeys(document string) error {
 	if err != nil {
 		return errKeysInvalid
 	}
-	if err := checkReplacePolicy(); err != nil {
+	if err := k.checkReplacePolicy(); err != nil {
 		return errKeysDisabled
 	}
 	ctx, finish, err := k.beginOperation(applyOperation)
