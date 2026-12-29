@@ -85,7 +85,7 @@ try {
     if ($element::FocusedElement.Current.Name -ne "KEYZ Elite 400") { throw "the page did not get the focus back" }
 
     $file = Join-Path ([IO.Path]::GetTempPath()) "keyz-trial.json"
-    [IO.File]::WriteAllText($file, '{"format":"keyz-local-profile-v1","version":1,"name":"Trial","effect":"static","level":50}')
+    [IO.File]::WriteAllText($file, '{"format":"keyz-local-profile-v1","version":1,"name":"Trial","effect":"static","level":80}')
     $dialog = OpenImport
     $dialog = [IntPtr]$dialog.Current.NativeWindowHandle
     $name = [Keyz.Native]::GetDlgItem($dialog, 0x47C) # cmb13
