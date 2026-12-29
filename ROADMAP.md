@@ -1,6 +1,6 @@
 # KEYZ Elite 400 — feuille de route
 
-État au 29 décembre 2026, avec la `v0.11.0`. Les essais matériels cités portent
+État au 29 décembre 2026, avec la `v0.12.0`. Les essais matériels cités portent
 sur **un seul clavier filaire**.
 
 ## Livré
@@ -16,6 +16,7 @@ sur **un seul clavier filaire**.
 | `0.9.0` | **Rupture :** `keyz sleep` retirée. Relecture automatique après un délai USB dépassé, README français réécrit, les 15 effets essayés sur le clavier. |
 | `0.10.0` | Application de bureau en français et en anglais, icône du lanceur et de la fenêtre. |
 | `0.11.0` | Première version Windows, expérimentale : effets, luminosité, installateur. `keyz restore` annule ensemble un effet et une luminosité. |
+| `0.12.0` | **Rupture :** `KEYZ_DESKTOP_APPLY` remplacée par une autorisation dans l’application. Sous Windows : profils locaux, touches, macros et couleurs par touche. |
 
 Détail dans les
 [notes de version](https://github.com/medzoner-org/keyz-elite/releases).
@@ -28,11 +29,11 @@ figurent pas.
 | --- | --- | --- |
 | Éclairage par jeu | [Validé avec deux jeux](docs/games.md#hardware-trial) sous Proton, Steam en Flatpak, avec un effet ou une luminosité | Essayer sur le clavier un jeu natif, une reprise après incident et un changement pendant la partie. |
 | Effets | [Les 15 effets essayés](docs/retro-engineering.md#essai-des-effets-et-du-hub-usb) sur le clavier ; `static` conservé après débranchement du câble | Vérifier la conservation après une coupure complète, batterie comprise. |
-| Macros du bureau | Envoi validé par la CLI, simulé depuis le bureau | Envoyer une macro depuis le bureau sur le clavier. |
+| Macros du bureau | Envoi validé par la CLI, et depuis l’application Windows | Envoyer une macro depuis l’application Linux sur le clavier. |
 | Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
-| Windows | Effets et luminosité essayés sous Windows 11, publiés à titre expérimental | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet, luminosité, annulation et « garder ce réglage » confirmés sur le clavier. Icône et installateur contrôlés en CI et essayés à la main (`make installer-windows`). Profils locaux ajoutés depuis la `0.11.0` : export, import, annulation et suppression essayés à la main, sans clavier. Une touche changée, une macro et le retour aux touches d’usine confirmés sur le clavier depuis l’application, après autorisation ; `keyz keys apply` et `reset` testés avec un clavier simulé seulement. Envoi d’un dessin par touche et retour à l’éclairage précédent confirmés sur le clavier depuis l’application. |
+| Windows | Éclairage, touches, macros et profils essayés sous Windows 11, publiés à titre expérimental | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet, luminosité, annulation et « garder ce réglage » confirmés sur le clavier. Icône et installateur contrôlés en CI et essayés à la main (`make installer-windows`). Profils locaux : export, import, annulation et suppression essayés à la main, sans clavier. Une touche changée, une macro et le retour aux touches d’usine confirmés sur le clavier depuis l’application, après autorisation ; `keyz keys apply` et `reset` testés avec un clavier simulé seulement. Envoi d’un dessin par touche et retour à l’éclairage précédent confirmés sur le clavier depuis l’application. |
 
 La `1.0.0` demande que les parcours publics soient documentés et validés sur le
 clavier, procédure de récupération comprise.

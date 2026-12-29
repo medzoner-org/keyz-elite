@@ -3,8 +3,8 @@
 [Français](README.fr.md)
 
 An unofficial configurator for the **wired** The G-Lab KEYZ Elite 400, for Linux.
-An experimental [Windows version](#install-on-windows-11-experimental) only changes
-effects and brightness.
+An experimental [Windows version](#install-on-windows-11-experimental) covers lighting,
+local profiles, keys and macros.
 
 On Linux, it includes a desktop application and a CLI for reading the keyboard's RGB
 profile, changing supported lighting settings, and previewing an effect.
@@ -28,7 +28,7 @@ Then run these commands from the download directory:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.11.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.12.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -39,22 +39,22 @@ The development AppDir is not a finished or portable AppImage.
 
 ## Install on Windows 11 (experimental)
 
-Download `keyz-elite-400_0.11.0_setup.exe` from the same
+Download `keyz-elite-400_0.12.0_setup.exe` from the same
 [GitHub release](https://github.com/medzoner-org/keyz-elite/releases) and open it. It
 installs KEYZ for your account, without administrator rights. The file is not signed, so
 Windows may show a SmartScreen warning. To check your download, compare the result of
 this PowerShell command with the `.sha256` file:
 
 ```powershell
-Get-FileHash keyz-elite-400_0.11.0_setup.exe
+Get-FileHash keyz-elite-400_0.12.0_setup.exe
 ```
 
-Plug the keyboard in with its cable and close the manufacturer's software. The app reads
-the lighting, applies an effect or a brightness, then restores or keeps it. Profiles,
-keys, macros, per-key colors and game lighting are only on Linux for now. It was tried
-with one keyboard, on Windows 11 in a virtual machine.
+Plug the keyboard in with its cable and close the manufacturer's software. The app changes
+effects, brightness, per-key colors, keys and macros, and keeps local profiles. Game
+lighting and reading through the dongle are only on Linux for now. It was tried with one
+keyboard, on Windows 11 in a virtual machine.
 
-Uninstall it from the Windows settings. Lighting backups stay in
+Uninstall it from the Windows settings. Lighting backups, profiles and macros stay in
 `%LOCALAPPDATA%\keyz-elite-400`.
 
 ## Build from source

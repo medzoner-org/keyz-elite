@@ -4,7 +4,7 @@
 
 Configurateur non officiel pour le clavier The G-Lab KEYZ Elite 400 **filaire**, sous
 Linux. Une [version Windows](#installer-sous-windows-11-expérimental) expérimentale
-change seulement les effets et la luminosité.
+couvre l’éclairage, les profils locaux, les touches et les macros.
 
 Sous Linux, il comprend une application de bureau et une CLI pour lire l’éclairage
 du clavier, le modifier et prévisualiser un effet. Le projet est indépendant de
@@ -31,7 +31,7 @@ lancer dans le dossier de téléchargement :
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.11.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.12.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -42,24 +42,24 @@ Le paquet n’active ni service ni règle udev et ne donne aucun accès au clavi
 
 ## Installer sous Windows 11 (expérimental)
 
-Télécharger `keyz-elite-400_0.11.0_setup.exe` depuis la même
+Télécharger `keyz-elite-400_0.12.0_setup.exe` depuis la même
 [version GitHub](https://github.com/medzoner-org/keyz-elite/releases), puis l’ouvrir. Il
 installe KEYZ pour votre compte, sans droits administrateur. Le fichier n’est pas signé :
 Windows peut afficher un avertissement SmartScreen. Pour vérifier le téléchargement,
 comparer le résultat de cette commande PowerShell avec le fichier `.sha256` :
 
 ```powershell
-Get-FileHash keyz-elite-400_0.11.0_setup.exe
+Get-FileHash keyz-elite-400_0.12.0_setup.exe
 ```
 
-Brancher le clavier avec son câble et fermer le logiciel du fabricant. L’application lit
-l’éclairage, applique un effet ou une luminosité, puis le restaure ou le garde. Les
-profils, les touches, les macros, les couleurs par touche et l’éclairage par jeu
-n’existent que sous Linux pour l’instant. Elle a été essayée avec un seul clavier, sous
-Windows 11 dans une machine virtuelle.
+Brancher le clavier avec son câble et fermer le logiciel du fabricant. L’application change
+les effets, la luminosité, les couleurs par touche, les touches et les macros, et garde des
+profils locaux. L’éclairage par jeu et la lecture par le dongle n’existent que sous Linux
+pour l’instant. Elle a été essayée avec un seul clavier, sous Windows 11 dans une machine
+virtuelle.
 
-La désinstaller depuis les paramètres de Windows. Les sauvegardes d’éclairage restent
-dans `%LOCALAPPDATA%\keyz-elite-400`.
+La désinstaller depuis les paramètres de Windows. Les sauvegardes d’éclairage, les
+profils et les macros restent dans `%LOCALAPPDATA%\keyz-elite-400`.
 
 ## Brancher le clavier
 

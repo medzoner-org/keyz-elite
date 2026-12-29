@@ -66,7 +66,7 @@ Docker n’est pas nécessaire. En plus des outils de compilation, il faut `make
 (`sudo apt install nsis`) :
 
 ```sh
-make installer-windows VERSION=0.11.0~dev1
+make installer-windows VERSION=0.12.0~dev1
 ```
 
 Le fichier `bin/keyz-elite-400_…_setup.exe` installe KEYZ sur un
