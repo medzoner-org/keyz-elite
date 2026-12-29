@@ -50,7 +50,7 @@ fichier ni un périphérique.
 Le format ne porte ni trame ni identité matérielle, ni macros, ni chemin de
 fichier, ni métadonnées d’auteur : uniquement le nom, l’effet et le palier.
 
-## Gestion locale dans le bureau Linux
+## Gestion locale dans l’application de bureau
 
 Dans **Local lighting profiles**, **Create from draft** enregistre l'effet
 et la luminosité du brouillon de simulation sous le nom saisi. La liste

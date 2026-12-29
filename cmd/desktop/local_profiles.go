@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"syscall"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 
@@ -98,15 +99,16 @@ func (p *LocalProfiles) Import() (*LocalProfileEntry, error) {
 // readProfileDocument reads one byte more than allowed, which Import then refuses.
 // Its errors never show the path to the page.
 func readProfileDocument(path string) ([]byte, error) {
-	info, err := os.Stat(path)
-	if err != nil || !info.Mode().IsRegular() {
-		return nil, errors.New("the chosen file is not readable")
-	}
-	f, err := os.Open(path)
+	// Never wait on a special file. Windows ignores this flag.
+	f, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return nil, errors.New("the chosen file is not readable")
 	}
 	defer f.Close()
+	info, err := f.Stat()
+	if err != nil || !info.Mode().IsRegular() {
+		return nil, errors.New("the chosen file is not readable")
+	}
 	raw, err := io.ReadAll(io.LimitReader(f, localprofile.MaxBytes+1))
 	if err != nil {
 		return nil, errors.New("the chosen file is not readable")

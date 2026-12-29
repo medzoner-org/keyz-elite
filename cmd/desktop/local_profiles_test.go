@@ -179,3 +179,24 @@ func TestContainsDirectoryIsBounded(t *testing.T) {
 		t.Error("accepted a state directory which is too large to check")
 	}
 }
+
+func TestLocalProfilesOneDialogAtATime(t *testing.T) {
+	useStateHome(t)
+	binding := &LocalProfiles{library: desktopProfileLibrary}
+	entry, err := binding.Create("Night", "static", 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	binding.openPath = func() (string, error) {
+		if _, err := binding.Export(entry.ID, entry.Revision); !errors.Is(err, localprofile.ErrBusy) {
+			t.Errorf("export during an import: %v", err)
+		}
+		if _, err := binding.Import(); !errors.Is(err, localprofile.ErrBusy) {
+			t.Errorf("import during an import: %v", err)
+		}
+		return "", nil
+	}
+	if _, err := binding.Import(); err != nil {
+		t.Fatal(err)
+	}
+}
