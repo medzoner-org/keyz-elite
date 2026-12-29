@@ -8,7 +8,6 @@
     parseHistory,
     parseProfile,
     parseProfiles,
-    readProfileFile,
     wailsProfiles,
     type LocalProfile,
     type Revision,
@@ -168,15 +167,14 @@
     });
   }
 
-  function importFile(
-    event: Event & { currentTarget: HTMLInputElement },
-  ): void {
+  // The native dialog belongs to Go, see LocalProfiles.Import.
+  function importFile(): void {
     const api = binding;
-    const file = event.currentTarget.files?.[0];
-    event.currentTarget.value = "";
-    if (!api || !file) return;
+    if (!api) return;
     void run(async () => {
-      saveEntry(await api.ImportJSON(await readProfileFile(file)));
+      const entry = await api.Import();
+      if (entry === null) return msg("Import cancelled.");
+      saveEntry(entry);
       return msg("JSON profile imported. Simulation unchanged.");
     });
   }
@@ -340,16 +338,9 @@
           </button>
         </div>
       {/if}
-      <label class="text-sm" for="local-profile-import">
+      <button class="{button} justify-self-start" onclick={importFile}>
         {t("Import JSON profile (up to {0} bytes)", MAX_PROFILE_BYTES)}
-        <input
-          id="local-profile-import"
-          class={field}
-          type="file"
-          accept=".json,application/json"
-          onchange={importFile}
-        />
-      </label>
+      </button>
     </fieldset>
   {/if}
 

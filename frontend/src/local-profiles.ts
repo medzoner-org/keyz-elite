@@ -25,7 +25,7 @@ interface Binding {
     effect: Settings["effect"],
     level: Settings["level"],
   ): Promise<unknown>;
-  ImportJSON(raw: string): Promise<unknown>;
+  Import(): Promise<unknown>;
   Save(
     id: ProfileID,
     revision: RevisionID,
@@ -56,7 +56,7 @@ export function wailsProfiles(): Binding | null {
   if (
     typeof binding?.List !== "function" ||
     typeof binding.Create !== "function" ||
-    typeof binding.ImportJSON !== "function" ||
+    typeof binding.Import !== "function" ||
     typeof binding.Save !== "function" ||
     typeof binding.Rename !== "function" ||
     typeof binding.Duplicate !== "function" ||
@@ -146,17 +146,4 @@ export function parseHistory(value: unknown): Revision[] {
 export function parseExport(value: unknown): boolean {
   if (typeof value !== "boolean") invalid();
   return value;
-}
-
-// File names and paths never enter the bridge. Decode the bounded contents
-// without silently substituting invalid UTF-8 or stripping a BOM.
-export async function readProfileFile(file: Blob): Promise<string> {
-  if (file.size === 0 || file.size > MAX_PROFILE_BYTES) {
-    throw new Error(
-      t("Choose a JSON profile of 1–{0} bytes.", MAX_PROFILE_BYTES),
-    );
-  }
-  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
-    await file.arrayBuffer(),
-  );
 }

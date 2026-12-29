@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"io/fs"
 	"log"
@@ -21,11 +20,12 @@ import (
 const profileLibraryDir = "local-profiles-v1"
 
 // LocalProfiles is an offline Wails binding. The renderer cannot select the
-// store, pass a destination path, or access keyboard operations through it.
+// store, pass a file path, or access keyboard operations through it.
 type LocalProfiles struct {
 	library  func() (*localprofile.Library, error)
-	exportMu sync.Mutex
+	dialogMu sync.Mutex
 	savePath func() (string, error)
+	openPath func() (string, error)
 }
 
 type LocalRevision struct {
@@ -62,15 +62,56 @@ func (p *LocalProfiles) Create(name localprofile.Name, effect localprofile.Effec
 	return p.create(localprofile.Profile{Name: name, Effect: effect, Level: brightness})
 }
 
-func (p *LocalProfiles) ImportJSON(raw string) (LocalProfileEntry, error) {
-	if len(raw) > localprofile.MaxBytes {
-		return LocalProfileEntry{}, fmt.Errorf("local profile exceeds %d bytes", localprofile.MaxBytes)
+// Import returns nil if the user dismisses the native dialog. The page must not
+// open a file dialog by itself: on Windows, Wails exits when WebView2 refuses the
+// focus after such a dialog.
+func (p *LocalProfiles) Import() (*LocalProfileEntry, error) {
+	if !p.dialogMu.TryLock() {
+		return nil, localprofile.ErrBusy
 	}
-	profile, err := localprofile.Import([]byte(raw))
+	defer p.dialogMu.Unlock()
+	if p.openPath == nil {
+		return nil, errors.New("local profile open dialog unavailable")
+	}
+	path, err := p.openPath()
 	if err != nil {
-		return LocalProfileEntry{}, err
+		return nil, errors.New("local profile open dialog unavailable")
 	}
-	return p.create(profile)
+	if path == "" {
+		return nil, nil
+	}
+	raw, err := readProfileDocument(path)
+	if err != nil {
+		return nil, err
+	}
+	profile, err := localprofile.Import(raw)
+	if err != nil {
+		return nil, err
+	}
+	entry, err := p.create(profile)
+	if err != nil {
+		return nil, err
+	}
+	return &entry, nil
+}
+
+// readProfileDocument reads one byte more than allowed, which Import then refuses.
+// Its errors never show the path to the page.
+func readProfileDocument(path string) ([]byte, error) {
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil, errors.New("the chosen file is not readable")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, errors.New("the chosen file is not readable")
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, localprofile.MaxBytes+1))
+	if err != nil {
+		return nil, errors.New("the chosen file is not readable")
+	}
+	return raw, nil
 }
 
 func (p *LocalProfiles) Save(id localprofile.ProfileID, base string, effect localprofile.Effect, level int) (LocalProfileEntry, error) {
@@ -138,10 +179,10 @@ func (p *LocalProfiles) Restore(id localprofile.ProfileID, base, target string) 
 // Export returns false if the user dismisses the native save dialog. The
 // destination comes only from the dialog and existing files are not replaced.
 func (p *LocalProfiles) Export(id localprofile.ProfileID, base string) (bool, error) {
-	if !p.exportMu.TryLock() {
+	if !p.dialogMu.TryLock() {
 		return false, localprofile.ErrBusy
 	}
-	defer p.exportMu.Unlock()
+	defer p.dialogMu.Unlock()
 	if p.savePath == nil {
 		return false, errors.New("local profile save dialog unavailable")
 	}
@@ -254,14 +295,20 @@ func readDirectory(path string, limit int) (os.FileInfo, []fs.DirEntry, error) {
 	return info, entries, err
 }
 
-func (p *LocalProfiles) setSaveDialog(ctx context.Context) {
-	p.exportMu.Lock()
-	defer p.exportMu.Unlock()
+func (p *LocalProfiles) setDialogs(ctx context.Context) {
+	p.dialogMu.Lock()
+	defer p.dialogMu.Unlock()
 	p.savePath = func() (string, error) {
 		return runtime.SaveFileDialog(ctx, runtime.SaveDialogOptions{
 			Title:           "Export local lighting profile",
 			DefaultFilename: "keyz-local-profile.json",
 			Filters:         []runtime.FileFilter{{DisplayName: "JSON profile", Pattern: "*.json"}},
+		})
+	}
+	p.openPath = func() (string, error) {
+		return runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{
+			Title:   "Import local lighting profile",
+			Filters: []runtime.FileFilter{{DisplayName: "JSON profile", Pattern: "*.json"}},
 		})
 	}
 }

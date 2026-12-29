@@ -67,7 +67,7 @@ contenu de la révision choisie, nom inclus, comme état courant. Une opération
 qui ne change pas le document ne crée pas de révision. **Delete profile**
 demande confirmation et supprime le document ainsi que son historique.
 
-**Import JSON profile** lit uniquement le contenu (1 à 1024 octets) du fichier
+**Import JSON profile** ouvre le dialogue natif et lit uniquement le contenu (1 à 1024 octets) du fichier
 choisi, le valide par le codec Go et crée un profil indépendant. **Export JSON**
 valide la révision courante et ouvre le dialogue natif pour enregistrer le même
 document v1. Le fichier est privé, un nom déjà pris n'est jamais écrasé et

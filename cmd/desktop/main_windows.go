@@ -8,5 +8,5 @@ func newKeyboard() *Keyboard {
 
 func newFeatures() features {
 	profiles := &LocalProfiles{library: desktopProfileLibrary}
-	return features{bindings: []any{profiles}, startup: profiles.setSaveDialog, busy: func() bool { return false }}
+	return features{bindings: []any{profiles}, startup: profiles.setDialogs, busy: func() bool { return false }}
 }

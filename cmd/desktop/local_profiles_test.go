@@ -48,8 +48,9 @@ func TestLocalProfilesBridgeRoundTripWithHIDOff(t *testing.T) {
 	if err != nil || string(document) != string(expected) {
 		t.Fatalf("unexpected v1 JSON: %s, %v", document, err)
 	}
-	imported, err := binding.ImportJSON(string(document))
-	if err != nil || imported.ID == entry.ID || imported.LocalRevision != entry.LocalRevision {
+	binding.openPath = func() (string, error) { return destination, nil }
+	imported, err := binding.Import()
+	if err != nil || imported == nil || imported.ID == entry.ID || imported.LocalRevision != entry.LocalRevision {
 		t.Fatalf("import: %+v, %v", imported, err)
 	}
 	if saved, err := binding.Export(entry.ID, entry.Revision); err == nil || saved {
@@ -85,15 +86,32 @@ func TestLocalProfilesBridgeRejectsInvalidInput(t *testing.T) {
 	t.Setenv("KEYZ_HID_MODE", "off")
 	useStateHome(t)
 	binding := &LocalProfiles{library: desktopProfileLibrary}
+	document := filepath.Join(t.TempDir(), "import.json")
+	binding.openPath = func() (string, error) { return document, nil }
 	for _, invalid := range []string{
+		"",
+		"\xff",
 		`{"format":"keyz-filaire-profile-v1","profile_hex":"00"}`,
 		`{"format":"keyz-local-profile-v1","version":2,"name":"Night","effect":"static","level":20}`,
 		`{"format":"keyz-local-profile-v1","version":1,"name":"Night","effect":"static","level":20,"path":"/tmp/synthetic"}`,
 		strings.Repeat(" ", localprofile.MaxBytes+1),
 	} {
-		if _, err := binding.ImportJSON(invalid); err == nil {
+		if err := os.WriteFile(document, []byte(invalid), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if entry, err := binding.Import(); err == nil || entry != nil {
 			t.Fatal("invalid import accepted")
 		}
+	}
+	for _, unreadable := range []string{filepath.Dir(document), document + ".missing"} {
+		binding.openPath = func() (string, error) { return unreadable, nil }
+		if _, err := binding.Import(); err == nil || strings.Contains(err.Error(), unreadable) {
+			t.Fatalf("unreadable import: %v", err)
+		}
+	}
+	binding.openPath = func() (string, error) { return "", nil }
+	if entry, err := binding.Import(); err != nil || entry != nil {
+		t.Fatalf("cancelled import: %+v, %v", entry, err)
 	}
 	for _, level := range []int{-256, 21, 256, 276} {
 		if _, err := binding.Create("Night", "static", level); err == nil {

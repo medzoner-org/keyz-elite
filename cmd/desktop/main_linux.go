@@ -15,5 +15,5 @@ func newKeyboard() *Keyboard {
 func newFeatures() features {
 	games := newGames()
 	profiles := &LocalProfiles{library: desktopProfileLibrary}
-	return features{bindings: []any{profiles, games}, startup: profiles.setSaveDialog, busy: games.changing}
+	return features{bindings: []any{profiles, games}, startup: profiles.setDialogs, busy: games.changing}
 }

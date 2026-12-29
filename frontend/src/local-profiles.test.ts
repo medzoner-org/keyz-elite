@@ -1,11 +1,9 @@
 import { expect, test } from "vitest";
 import {
-  MAX_PROFILE_BYTES,
   parseExport,
   parseHistory,
   parseProfile,
   parseProfiles,
-  readProfileFile,
 } from "./local-profiles";
 
 const profile = {
@@ -44,16 +42,4 @@ test("lists and histories are bounded and have stable unique keys", () => {
   expect(() => parseHistory([old, current])).toThrow();
   expect(() => parseHistory([current, current])).toThrow();
   expect(() => parseHistory(Array(65).fill(current))).toThrow();
-});
-
-test("file input is byte-bounded and does not rewrite the v1 JSON", async () => {
-  await expect(readProfileFile(new Blob())).rejects.toThrow("1024 bytes");
-  await expect(
-    readProfileFile(new Blob(["é".repeat(MAX_PROFILE_BYTES / 2 + 1)])),
-  ).rejects.toThrow("1024 bytes");
-  await expect(
-    readProfileFile(new Blob([new Uint8Array([0xff])])),
-  ).rejects.toThrow();
-  const raw = '\ufeff{"name":"Éclairage"}';
-  await expect(readProfileFile(new Blob([raw]))).resolves.toBe(raw);
 });

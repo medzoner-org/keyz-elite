@@ -8,7 +8,8 @@ async function installProfiles(page: Page): Promise<void> {
     const profiles = new Map<string, Revision[]>();
     const calls = {
       hardware: 0,
-      imports: [] as string[],
+      imports: 0,
+      chosen: null as string | null,
       exports: [] as Draft[],
     };
     let next = 0;
@@ -78,9 +79,10 @@ async function installProfiles(page: Page): Promise<void> {
               if (!prior) throw new Error("unknown local profile revision");
               return append(id, prior);
             },
-            ImportJSON: async (raw: string) => {
-              calls.imports.push(raw);
-              const document = JSON.parse(raw);
+            Import: async () => {
+              calls.imports++;
+              if (calls.chosen === null) return null;
+              const document = JSON.parse(calls.chosen);
               if (document.format !== "keyz-local-profile-v1")
                 throw new Error("a hardware backup is not a local profile");
               return create(document);
@@ -107,7 +109,8 @@ function bridgeCalls(page: Page) {
         window as unknown as {
           profileCalls: {
             hardware: number;
-            imports: string[];
+            imports: number;
+            chosen: string | null;
             exports: unknown[];
           };
         }
@@ -174,26 +177,26 @@ test("create, rename, save, duplicate, restore and delete an offline profile", a
   expect((await bridgeCalls(page)).hardware).toBe(0);
 });
 
-test("validate file bounds, surface bridge rejection and export the selected JSON profile", async ({
+async function importProfile(page: Page, chosen: string | null) {
+  await page.evaluate((document) => {
+    (
+      window as unknown as { profileCalls: { chosen: string | null } }
+    ).profileCalls.chosen = document;
+  }, chosen);
+  await page.getByRole("button", { name: "Import JSON profile" }).click();
+}
+
+test("cancel an import, surface bridge rejection and export the selected JSON profile", async ({
   page,
 }) => {
   await installProfiles(page);
   await page.goto("/");
   await openSection(page, "Lighting", "Local profiles");
-  const input = page.getByLabel("Import JSON profile", { exact: false });
-  await input.setInputFiles({
-    name: "big.json",
-    mimeType: "application/json",
-    buffer: Buffer.alloc(1025, 0x20),
-  });
-  await expect(feedback(page)).toContainText("1024 bytes");
-  expect((await bridgeCalls(page)).imports).toEqual([]);
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  await importProfile(page, null);
+  await expect(feedback(page)).toHaveText("Import cancelled.");
   const hardware = '{"format":"keyz-filaire-profile-v1","profile_hex":"00"}';
-  await input.setInputFiles({
-    name: "backup.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(hardware),
-  });
+  await importProfile(page, hardware);
   await expect(feedback(page)).toContainText(
     "a hardware backup is not a local profile",
   );
@@ -203,11 +206,7 @@ test("validate file bounds, surface bridge rejection and export the selected JSO
     version: 1,
     ...draft,
   });
-  await input.setInputFiles({
-    name: "local.json",
-    mimeType: "application/json",
-    buffer: Buffer.from(local),
-  });
+  await importProfile(page, local);
   await expect(feedback(page)).toContainText("JSON profile imported");
   const saved = page.getByRole("combobox", { name: "Saved profile" });
   await expect(saved.locator("option").last()).toHaveText(
@@ -218,7 +217,8 @@ test("validate file bounds, surface bridge rejection and export the selected JSO
   await expect(feedback(page)).toHaveText("JSON profile exported.");
   expect(await bridgeCalls(page)).toEqual({
     hardware: 0,
-    imports: [hardware, local],
+    imports: 3,
+    chosen: local,
     exports: [draft],
   });
 });
