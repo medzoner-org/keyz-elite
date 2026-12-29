@@ -32,10 +32,29 @@ VIAddVersionKey LegalCopyright "Apache License 2.0"
 
 LangString InUse ${LANG_ENGLISH} "KEYZ is running. Close it, then try again."
 LangString InUse ${LANG_FRENCH} "KEYZ est ouvert. Fermez-le, puis recommencez."
+LangString Busy ${LANG_ENGLISH} "KEYZ is already being installed or removed."
+LangString Busy ${LANG_FRENCH} "KEYZ est déjà en cours d’installation ou de désinstallation."
 LangString Failed ${LANG_ENGLISH} "Some files could not be changed. Close KEYZ, then try again."
 LangString Failed ${LANG_FRENCH} "Des fichiers n’ont pas pu être modifiés. Fermez KEYZ, puis recommencez."
 LangString Kept ${LANG_ENGLISH} "Lighting backups are kept in $LOCALAPPDATA\keyz-elite-400"
 LangString Kept ${LANG_FRENCH} "Les sauvegardes d’éclairage sont conservées dans $LOCALAPPDATA\keyz-elite-400"
+
+; Windows releases the mutex when the installer or uninstaller ends.
+!macro RunAlone
+  System::Call 'kernel32::CreateMutex(p 0, i 0, t "keyz-elite-400-setup") p .r1 ?e'
+  Pop $0
+  ${If} $0 <> 0
+    SetErrorLevel 2
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(Busy)" /SD IDOK
+    Quit
+  ${EndIf}
+!macroend
+Function .onInit
+  !insertmacro RunAlone
+FunctionEnd
+Function un.onInit
+  !insertmacro RunAlone
+FunctionEnd
 
 !define PROGRAM "$INSTDIR\keyz-desktop.exe"
 !define CLI "$INSTDIR\keyz.exe"
@@ -94,10 +113,11 @@ Section
   !insertmacro SetProgramsAside
   SetOutPath "$INSTDIR"
   ClearErrors
-  File "${BIN}/keyz-desktop.exe"
-  File "${BIN}/keyz.exe"
   File /oname=LICENSE.txt "../../LICENSE"
   WriteUninstaller "$INSTDIR\uninstall.exe"
+  File "${BIN}/keyz.exe"
+  ; Last: the shortcut can start it at once, and it could then not be put back.
+  File "${BIN}/keyz-desktop.exe"
   !insertmacro StopOnError "$(Failed)"
   Delete "${PROGRAM}.old"
   Delete "${CLI}.old"
