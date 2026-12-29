@@ -129,7 +129,7 @@ func TestLocalProfilesExportRefusesStateDirectoryAndSymlinkAlias(t *testing.T) {
 	if err := os.Symlink(internal, alias); err != nil {
 		t.Fatal(err)
 	}
-	for _, path := range []string{internal, alias, filepath.Join(alias, string(entry.ID))} {
+	for _, path := range []string{internal, alias, filepath.Join(alias, string(entry.ID)), filepath.Join(home, "keyz-elite-400")} {
 		binding.savePath = func() (string, error) { return filepath.Join(path, "export.json"), nil }
 		if ok, err := binding.Export(entry.ID, entry.Revision); ok || err == nil {
 			t.Fatalf("export into application state accepted: %t, %v", ok, err)

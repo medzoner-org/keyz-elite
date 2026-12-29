@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
-	"strings"
 	"sync"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -180,24 +180,44 @@ func profileExportDestination(path string) (string, error) {
 	if err != nil {
 		return "", errors.New("private state directory unavailable")
 	}
-	state, err = statedir.Resolve(state)
+	state, err = filepath.EvalSymlinks(state)
 	if err != nil {
 		return "", errors.New("private state directory unavailable")
 	}
-	parent, err := statedir.Resolve(filepath.Dir(path))
+	parent, err := filepath.EvalSymlinks(filepath.Dir(path))
 	if err != nil {
 		return "", errors.New("export directory unavailable")
 	}
-	destination := filepath.Join(parent, filepath.Base(path))
-	// Both paths are real: another Windows drive cannot hold the state.
-	if !strings.EqualFold(filepath.VolumeName(state), filepath.VolumeName(parent)) {
-		return destination, nil
+	inside, err := containsDirectory(state, parent)
+	if err != nil {
+		return "", errors.New("export directory not verified")
 	}
-	relative, err := filepath.Rel(state, parent)
-	if err != nil || filepath.IsLocal(relative) {
+	if inside {
 		return "", errors.New("choose a destination outside the application state directory")
 	}
-	return destination, nil
+	return filepath.Join(parent, filepath.Base(path)), nil
+}
+
+// containsDirectory compares directories, not paths: a network share, a drive alias
+// or a mount can give another path to the same directory. The tree is small.
+func containsDirectory(tree, dir string) (bool, error) {
+	wanted, err := os.Stat(dir)
+	if err != nil {
+		return false, err
+	}
+	found := false
+	err = filepath.WalkDir(tree, func(_ string, entry fs.DirEntry, err error) error {
+		if err != nil || !entry.IsDir() {
+			return err
+		}
+		info, err := entry.Info()
+		if err != nil || !os.SameFile(info, wanted) {
+			return err
+		}
+		found = true
+		return filepath.SkipAll
+	})
+	return found, err
 }
 
 func (p *LocalProfiles) setSaveDialog(ctx context.Context) {

@@ -70,3 +70,28 @@ func TestLocalProfilesExportToAnotherDrive(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestLocalProfilesExportRefusesNetworkAlias(t *testing.T) {
+	useStateHome(t)
+	binding := &LocalProfiles{library: desktopProfileLibrary}
+	entry, err := binding.Create("Night", "static", 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := stateDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
+	volume := filepath.VolumeName(state)
+	share := `\\localhost\` + volume[:1] + "$"
+	alias := share + state[len(volume):]
+	if _, err := os.Stat(alias); err != nil {
+		t.Skipf("no administrative share: %v", err)
+	}
+	for _, dir := range []string{alias, filepath.Join(alias, profileLibraryDir, string(entry.ID))} {
+		binding.savePath = func() (string, error) { return filepath.Join(dir, "export.json"), nil }
+		if saved, err := binding.Export(entry.ID, entry.Revision); saved || err == nil {
+			t.Errorf("export through a network alias: %t, %v", saved, err)
+		}
+	}
+}

@@ -42,6 +42,7 @@ jobs:
       - shell: bash
         run: make cli-windows desktop-windows
       - run: go test -mod=readonly -tags production ./cmd/cli ./cmd/desktop ./internal/buildinfo ./internal/engine ./internal/hidpolicy ./internal/hidraw ./internal/keyz ./internal/localprofile ./internal/statedir
+      - run: go test -mod=readonly -tags production -v -run LocalProfilesExport ./cmd/desktop
       - name: Run the programs without a keyboard
         shell: pwsh
         run: |
