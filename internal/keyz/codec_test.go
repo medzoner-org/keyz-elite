@@ -161,6 +161,13 @@ func TestIsProfileWrite(t *testing.T) {
 	if !IsProfileWrite(write) {
 		t.Error("profile write refused")
 	}
+	custom, err := profile.WithSelfDefine()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if write, err := WriteReport(custom); err != nil || !IsProfileWrite(write) {
+		t.Errorf("per-key mode refused: %v", err)
+	}
 	altered := func(offset int, value byte) Report {
 		report := write
 		report[offset] = value

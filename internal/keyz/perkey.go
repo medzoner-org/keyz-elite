@@ -64,6 +64,17 @@ func (d Drawing) Report() (Report, error) {
 	return report, nil
 }
 
+// IsDrawingWrite reports whether report is exactly the one a Drawing builds.
+func IsDrawingWrite(report Report) bool {
+	drawing := Drawing{Keys: make(map[KeyID]Color, len(keyLEDs))}
+	for id, led := range keyLEDs {
+		red := len(perKeyHeader) + int(led)
+		drawing.Keys[id] = Color{report[red], report[red+perKeyPlaneSize], report[red+2*perKeyPlaneSize]}
+	}
+	expected, err := drawing.Report()
+	return err == nil && report == expected
+}
+
 func paint(report *Report, led byte, color Color) {
 	red := len(perKeyHeader) + int(led)
 	report[red] = color.R

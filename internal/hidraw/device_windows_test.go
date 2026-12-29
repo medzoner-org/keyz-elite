@@ -67,10 +67,15 @@ func TestSendRefusesUnsupportedReports(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	drawing, err := keyz.Drawing{Background: keyz.Color{B: 255}}.Report()
+	if err != nil {
+		t.Fatal(err)
+	}
 	stopped, cancel := context.WithCancel(context.Background())
 	cancel()
 	for name, report := range map[string]keyz.Report{
-		"query": keyz.ProfileQuery().Report(), "write": write,
+		"colors": drawing,
+		"query":  keyz.ProfileQuery().Report(), "write": write,
 		"key query": keyz.KeymapQuery().Report(), "keys": keyz.FactoryKeymap().Report(),
 		"macro query": keyz.MacroQuery().Report(), "macros": keyz.MacroBlock{}.Report(),
 	} {

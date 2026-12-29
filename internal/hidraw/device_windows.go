@@ -1,7 +1,8 @@
 // Package hidraw implements the Feature-report transport.
 //
 // On Windows, Send only accepts the reports which this program builds: the queries of
-// the wired keyboard, its lighting profile, its keys and its macros.
+// the wired keyboard, its lighting profile, its colors, its keys and its
+// macros.
 package hidraw
 
 import (
@@ -175,7 +176,7 @@ func Open(ctx context.Context, path string) (*Device, error) {
 }
 
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
-	write := keyz.IsProfileWrite(report) || keyz.IsKeysWrite(report)
+	write := keyz.IsProfileWrite(report) || keyz.IsKeysWrite(report) || keyz.IsDrawingWrite(report)
 	if !write && !slices.Contains(queries, report) {
 		return ErrUnsupported
 	}

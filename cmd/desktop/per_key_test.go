@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"keyz-elite-400/internal/hidpolicy"
@@ -161,8 +162,11 @@ func TestDrawingHistoryIsBoundedPrivateAndDeduplicated(t *testing.T) {
 	}
 	path := filepath.Join(dir, drawingHistoryName)
 	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
+	if err != nil || !private(info) {
 		t.Fatalf("mode %v, %v", info.Mode(), err)
+	}
+	if runtime.GOOS == "windows" {
+		return // It has no permission bits.
 	}
 	if err := os.Chmod(path, 0o644); err != nil {
 		t.Fatal(err)

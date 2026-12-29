@@ -91,3 +91,31 @@ func TestSelfDefineRoundTripsWithOrdinaryEffects(t *testing.T) {
 		}
 	}
 }
+
+func TestIsDrawingWrite(t *testing.T) {
+	write, err := Drawing{Background: Color{1, 2, 3}, Keys: map[KeyID]Color{"k-caps": {0xff, 0x80, 0x40}}}.Report()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !IsDrawingWrite(write) {
+		t.Error("drawing refused")
+	}
+	altered := func(offset int, value byte) Report {
+		report := write
+		report[offset] = value
+		return report
+	}
+	for name, report := range map[string]Report{
+		"empty":         {},
+		"profile query": ProfileQuery().Report(),
+		"keys":          FactoryKeymap().Report(),
+		"other command": altered(1, 5),
+		"other bank":    altered(4, 2),
+		"unknown LED":   altered(len(perKeyHeader)+76, 1),
+		"extra data":    altered(len(perKeyHeader)+3*perKeyPlaneSize, 1),
+	} {
+		if IsDrawingWrite(report) {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}
