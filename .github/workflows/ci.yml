@@ -63,6 +63,9 @@ jobs:
           $image.Save("$PWD\bin\window.png")
           $app.CloseMainWindow() | Out-Null
           if (-not $app.WaitForExit(10000)) { throw "the application did not close" }
+      - name: Survive a refused focus and import a profile
+        shell: pwsh
+        run: packaging/windows/focus_trial.ps1 bin/keyz-desktop.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-window-${{ github.run_attempt }}

@@ -63,9 +63,7 @@ func (p *LocalProfiles) Create(name localprofile.Name, effect localprofile.Effec
 	return p.create(localprofile.Profile{Name: name, Effect: effect, Level: brightness})
 }
 
-// Import returns nil if the user dismisses the native dialog. The page must not
-// open a file dialog by itself: on Windows, Wails exits when WebView2 refuses the
-// focus after such a dialog.
+// Import returns nil if the user dismisses the native dialog.
 func (p *LocalProfiles) Import() (*LocalProfileEntry, error) {
 	if !p.dialogMu.TryLock() {
 		return nil, localprofile.ErrBusy
