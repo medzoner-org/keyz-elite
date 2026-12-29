@@ -82,12 +82,17 @@ func paint(report *Report, led byte, color Color) {
 	report[red+2*perKeyPlaneSize] = color.B
 }
 
-// WithSelfDefine selects bank zero and keeps every other setting.
+// WithSelfDefine selects bank zero and keeps every other setting. It refuses a profile
+// which could not be written: colors sent before it would be lost for nothing.
 func (p Profile) WithSelfDefine() (Profile, error) {
 	if _, err := p.Status(); err != nil {
 		return Profile{}, err
 	}
-	return p.withMode(SelfDefine), nil
+	target := p.withMode(SelfDefine)
+	if _, err := target.Status(); err != nil {
+		return Profile{}, err
+	}
+	return target, nil
 }
 
 func (p Profile) withMode(effect EffectID) Profile {

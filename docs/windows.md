@@ -37,7 +37,8 @@ revient. Les mesures sont dans `bin/windows/result.txt` et la sauvegarde dans
 
 `try.bat` note aussi les touches modifiées avant et après. **Il ne les sauvegarde pas
 et ne les remet pas :** envoyer des touches, ou choisir **Restore factory keys**, efface
-toutes celles déjà enregistrées dans le clavier.
+toutes celles déjà enregistrées dans le clavier. De même, envoyer un dessin efface
+définitivement les couleurs par touche : remettre l’éclairage ne les rend pas.
 
 `try.bat` ne sert qu’une fois : pour un autre essai, relancer la commande `make`.
 

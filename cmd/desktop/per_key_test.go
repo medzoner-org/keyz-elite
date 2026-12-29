@@ -100,7 +100,8 @@ func TestPerKeyRefusalsHappenBeforeAnyWrite(t *testing.T) {
 				t.Fatal(err)
 			}
 		}, want: errDrawingNotSaved},
-		"unknown layout": {prepare: func(_ *testing.T, _ *Keyboard, s *perKeySession, _ string) { s.profile[0x38] = 0 }, want: errLightingFailed},
+		"unknown per-key brightness": {prepare: func(_ *testing.T, _ *Keyboard, s *perKeySession, _ string) { s.profile[0x5e] = 7 }, want: errLightingFailed},
+		"unknown layout":             {prepare: func(_ *testing.T, _ *Keyboard, s *perKeySession, _ string) { s.profile[0x38] = 0 }, want: errLightingFailed},
 	} {
 		t.Run(name, func(t *testing.T) {
 			k, s, dir := perKeyFixture(t)
