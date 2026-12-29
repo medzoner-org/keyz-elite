@@ -44,7 +44,7 @@ func guardFocus() error {
 	previous, _, err := setWindowLongPtr.Call(window, gwlpWndProc, windows.NewCallback(func(hwnd, message, w, l uintptr) uintptr {
 		if message == wmGiveFocus {
 			// The user may have left the window since the message was posted.
-			if !focusable(hwnd) || !focused(hwnd) {
+			if !focusable(hwnd) || !focused(hwnd) || uintptr(windows.GetForegroundWindow()) != hwnd {
 				return 0
 			}
 			message = wmSetFocus
