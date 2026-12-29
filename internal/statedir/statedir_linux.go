@@ -58,3 +58,6 @@ func EnsureTree(dir string) error {
 func RenameNew(from, to string) error {
 	return unix.Renameat2(unix.AT_FDCWD, from, unix.AT_FDCWD, to, unix.RENAME_NOREPLACE)
 }
+
+// Resolve returns the real path of an existing directory.
+func Resolve(dir string) (string, error) { return filepath.EvalSymlinks(dir) }

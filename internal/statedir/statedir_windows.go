@@ -36,3 +36,22 @@ func RenameNew(from, to string) error {
 	}
 	return windows.MoveFileEx(source, target, windows.MOVEFILE_WRITE_THROUGH)
 }
+
+// Resolve returns the real path of an existing directory. Unlike EvalSymlinks, it
+// also resolves a drive letter which only stands for another directory (subst).
+func Resolve(dir string) (string, error) {
+	d, err := os.Open(dir)
+	if err != nil {
+		return "", err
+	}
+	defer d.Close()
+	path := make([]uint16, windows.MAX_LONG_PATH)
+	n, err := windows.GetFinalPathNameByHandle(windows.Handle(d.Fd()), &path[0], uint32(len(path)), 0)
+	if err != nil {
+		return "", err
+	}
+	if int(n) >= len(path) {
+		return "", windows.ERROR_BUFFER_OVERFLOW
+	}
+	return windows.UTF16ToString(path[:n]), nil
+}

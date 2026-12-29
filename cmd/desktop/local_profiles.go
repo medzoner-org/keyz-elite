@@ -180,16 +180,16 @@ func profileExportDestination(path string) (string, error) {
 	if err != nil {
 		return "", errors.New("private state directory unavailable")
 	}
-	state, err = filepath.EvalSymlinks(state)
+	state, err = statedir.Resolve(state)
 	if err != nil {
 		return "", errors.New("private state directory unavailable")
 	}
-	parent, err := filepath.EvalSymlinks(filepath.Dir(path))
+	parent, err := statedir.Resolve(filepath.Dir(path))
 	if err != nil {
 		return "", errors.New("export directory unavailable")
 	}
 	destination := filepath.Join(parent, filepath.Base(path))
-	// Another Windows drive has no relative path, and cannot hold the state.
+	// Both paths are real: another Windows drive cannot hold the state.
 	if !strings.EqualFold(filepath.VolumeName(state), filepath.VolumeName(parent)) {
 		return destination, nil
 	}

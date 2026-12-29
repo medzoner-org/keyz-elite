@@ -10,8 +10,8 @@ import (
 	"keyz-elite-400/internal/statedir"
 )
 
-// openFlags is empty: os.Root confines links, and each caller checks the file.
-const openFlags = 0
+// openFlags opens a link itself, which is then refused as not regular.
+const openFlags = windows.FILE_FLAG_OPEN_REPARSE_POINT
 
 // tryLock never waits. Windows releases the lock when the file is closed.
 func tryLock(f *os.File, mode lockMode) error {

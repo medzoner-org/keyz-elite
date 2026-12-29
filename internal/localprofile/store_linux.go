@@ -39,7 +39,7 @@ func publish(root *os.Root, temp, name string) error {
 	// A leftover temporary file after a failed removal is harmless: it is
 	// never read and the next Append removes it before publishing.
 	_ = root.Remove(temp)
-	return syncRoot(root)
+	return nil
 }
 
 // syncRoot confirms the publication on disk, as SaveBackup does for a

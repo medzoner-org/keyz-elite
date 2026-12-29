@@ -661,3 +661,21 @@ func TestRevisionIDFileNames(t *testing.T) {
 		}
 	}
 }
+
+func TestLockLinkRefused(t *testing.T) {
+	t.Parallel()
+	history := newTestHistory(t)
+	if _, err := history.Append(Profile{Name: "bureau", Effect: "static", Level: 80}); err != nil {
+		t.Fatal(err)
+	}
+	lock := filepath.Join(history.dir, lockName)
+	if err := os.Remove(lock); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(RevisionID(1).fileName(), lock); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := history.List(); !errors.Is(err, ErrStoreIntegrity) {
+		t.Fatalf("lock link accepted: %v", err)
+	}
+}

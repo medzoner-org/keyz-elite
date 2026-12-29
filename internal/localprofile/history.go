@@ -306,10 +306,18 @@ func lockStore(root *os.Root, mode lockMode) (*os.File, error) {
 	if !privateRegularFile(info) {
 		return nil, errors.Join(fmt.Errorf("%w: lock is not regular or not private", ErrStoreIntegrity), lock.Close())
 	}
-	if err := tryLock(lock, mode); err != nil {
+	// os.Root follows a link which stays in the store, whatever the open flags.
+	if named, err := root.Lstat(lockName); err != nil || !os.SameFile(info, named) {
+		return nil, errors.Join(fmt.Errorf("%w: lock is a link or was replaced", ErrStoreIntegrity), err, lock.Close())
+	}
+	err = tryLock(lock, mode)
+	if err == nil {
+		return lock, nil
+	}
+	if errors.Is(err, ErrBusy) {
 		return nil, errors.Join(err, lock.Close())
 	}
-	return lock, nil
+	return nil, errors.Join(fmt.Errorf("local profile history: lock: %w", err), lock.Close())
 }
 
 // storeState is one bounded scan of the store directory.
@@ -422,7 +430,7 @@ func publishDocument(root *os.Root, temp, name string, raw []byte) error {
 	if err := publish(root, temp, name); err != nil {
 		return errors.Join(fmt.Errorf("local profile: publishing document: %w", err), root.Remove(temp))
 	}
-	return nil
+	return syncRoot(root)
 }
 
 func writeAndSync(f *os.File, raw []byte) error {
