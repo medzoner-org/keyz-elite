@@ -11,8 +11,6 @@ import (
 	"slices"
 	"strings"
 
-	"golang.org/x/sys/unix"
-
 	"keyz-elite-400/internal/keyz"
 )
 
@@ -52,7 +50,7 @@ type Library struct{ dir string }
 func NewLibrary(dir string) *Library { return &Library{dir: dir} }
 
 func (l *Library) List() ([]Entry, error) {
-	return withLibrary(l, unix.LOCK_SH, func(root *os.Root) ([]Entry, error) {
+	return withLibrary(l, shared, func(root *os.Root) ([]Entry, error) {
 		ids, err := scanLibrary(root)
 		if err != nil {
 			return nil, err
@@ -74,13 +72,13 @@ func (l *Library) Create(profile Profile) (Entry, error) {
 	if err != nil {
 		return Entry{}, err
 	}
-	return withLibrary(l, unix.LOCK_EX, func(root *os.Root) (Entry, error) {
+	return withLibrary(l, exclusive, func(root *os.Root) (Entry, error) {
 		return addProfile(root, profile, raw)
 	})
 }
 
 func (l *Library) Duplicate(id ProfileID, base RevisionID, name Name) (Entry, error) {
-	return withLibrary(l, unix.LOCK_EX, func(root *os.Root) (Entry, error) {
+	return withLibrary(l, exclusive, func(root *os.Root) (Entry, error) {
 		current, err := readCurrent(root, id)
 		if err != nil {
 			return Entry{}, err
@@ -124,7 +122,7 @@ func (l *Library) Restore(id ProfileID, base, target RevisionID) (Entry, error) 
 }
 
 func (l *Library) History(id ProfileID) ([]Revision, error) {
-	return withLibrary(l, unix.LOCK_SH, func(root *os.Root) ([]Revision, error) {
+	return withLibrary(l, shared, func(root *os.Root) ([]Revision, error) {
 		history, err := openProfile(root, id)
 		if err != nil {
 			return nil, err
@@ -135,7 +133,7 @@ func (l *Library) History(id ProfileID) ([]Revision, error) {
 }
 
 func (l *Library) Current(id ProfileID, base RevisionID) (Profile, error) {
-	return withLibrary(l, unix.LOCK_SH, func(root *os.Root) (Profile, error) {
+	return withLibrary(l, shared, func(root *os.Root) (Profile, error) {
 		current, err := readCurrent(root, id)
 		if err != nil {
 			return Profile{}, err
@@ -148,7 +146,7 @@ func (l *Library) Current(id ProfileID, base RevisionID) (Profile, error) {
 }
 
 func (l *Library) Delete(id ProfileID, base RevisionID) error {
-	_, err := withLibrary(l, unix.LOCK_EX, func(root *os.Root) (struct{}, error) {
+	_, err := withLibrary(l, exclusive, func(root *os.Root) (struct{}, error) {
 		var done struct{}
 		current, err := readCurrent(root, id)
 		if err != nil {
@@ -173,7 +171,7 @@ func (l *Library) Delete(id ProfileID, base RevisionID) error {
 }
 
 func (l *Library) change(id ProfileID, base RevisionID, edit func(*os.Root, Profile) (Profile, error)) (Entry, error) {
-	return withLibrary(l, unix.LOCK_EX, func(root *os.Root) (Entry, error) {
+	return withLibrary(l, exclusive, func(root *os.Root) (Entry, error) {
 		history, err := openProfile(root, id)
 		if err != nil {
 			return Entry{}, err
@@ -202,7 +200,7 @@ func (l *Library) change(id ProfileID, base RevisionID, edit func(*os.Root, Prof
 	})
 }
 
-func withLibrary[T any](l *Library, mode int, run func(*os.Root) (T, error)) (T, error) {
+func withLibrary[T any](l *Library, mode lockMode, run func(*os.Root) (T, error)) (T, error) {
 	var zero T
 	root, err := openStore(l.dir)
 	if err != nil {
@@ -323,7 +321,7 @@ func readCurrent(root *os.Root, id ProfileID) (Revision, error) {
 }
 
 func latestRevision(root *os.Root) (Revision, error) {
-	lock, err := lockStore(root, unix.LOCK_SH)
+	lock, err := lockStore(root, shared)
 	if err != nil {
 		return Revision{}, err
 	}
@@ -351,7 +349,7 @@ func clearPending(root *os.Root) error {
 		return err
 	}
 	defer staged.Close()
-	lock, err := lockStore(staged, unix.LOCK_EX)
+	lock, err := lockStore(staged, exclusive)
 	if err != nil {
 		return err
 	}
@@ -368,7 +366,8 @@ func clearPending(root *os.Root) error {
 	if err := resetTemps(staged, state.temps); err != nil {
 		return err
 	}
-	if err := staged.Remove(lockName); err != nil {
+	// Windows only removes what is closed. The library lock still protects both.
+	if err := errors.Join(lock.Close(), staged.Remove(lockName), staged.Close()); err != nil {
 		return err
 	}
 	if err := root.Remove(pendingName); err != nil {

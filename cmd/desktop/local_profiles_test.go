@@ -13,7 +13,7 @@ import (
 
 func TestLocalProfilesBridgeRoundTripWithHIDOff(t *testing.T) {
 	t.Setenv("KEYZ_HID_MODE", "off")
-	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	useStateHome(t)
 	destination := filepath.Join(t.TempDir(), "synthetic-export.json")
 	binding := &LocalProfiles{
 		library:  desktopProfileLibrary,
@@ -40,7 +40,7 @@ func TestLocalProfilesBridgeRoundTripWithHIDOff(t *testing.T) {
 		t.Fatal(err)
 	}
 	info, err := os.Stat(destination)
-	if err != nil || info.Mode().Perm() != 0o600 {
+	if err != nil || !private(info) {
 		t.Fatalf("export is not private: %v, %v", info, err)
 	}
 	expected, err := (localprofile.Profile{Name: "Night", Effect: "breathe", Level: 20}).Export()
@@ -82,7 +82,7 @@ func TestLocalProfilesBridgeRoundTripWithHIDOff(t *testing.T) {
 
 func TestLocalProfilesBridgeRejectsInvalidInput(t *testing.T) {
 	t.Setenv("KEYZ_HID_MODE", "off")
-	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	useStateHome(t)
 	binding := &LocalProfiles{library: desktopProfileLibrary}
 	for _, invalid := range []string{
 		`{"format":"keyz-filaire-profile-v1","profile_hex":"00"}`,
@@ -118,6 +118,7 @@ func TestLocalProfilesExportRefusesStateDirectoryAndSymlinkAlias(t *testing.T) {
 	t.Setenv("KEYZ_HID_MODE", "off")
 	home := filepath.Join(t.TempDir(), "missing", "state")
 	t.Setenv("XDG_STATE_HOME", home)
+	t.Setenv("LocalAppData", home)
 	binding := &LocalProfiles{library: desktopProfileLibrary}
 	entry, err := binding.Create("Night", "static", 20)
 	if err != nil {

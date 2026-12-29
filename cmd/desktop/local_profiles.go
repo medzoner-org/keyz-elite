@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -187,11 +188,16 @@ func profileExportDestination(path string) (string, error) {
 	if err != nil {
 		return "", errors.New("export directory unavailable")
 	}
+	destination := filepath.Join(parent, filepath.Base(path))
+	// Another Windows drive has no relative path, and cannot hold the state.
+	if !strings.EqualFold(filepath.VolumeName(state), filepath.VolumeName(parent)) {
+		return destination, nil
+	}
 	relative, err := filepath.Rel(state, parent)
 	if err != nil || filepath.IsLocal(relative) {
 		return "", errors.New("choose a destination outside the application state directory")
 	}
-	return filepath.Join(parent, filepath.Base(path)), nil
+	return destination, nil
 }
 
 func (p *LocalProfiles) setSaveDialog(ctx context.Context) {

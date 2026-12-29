@@ -1,15 +1,12 @@
 package main
 
-import (
-	"context"
-
-	"keyz-elite-400/internal/hidraw"
-)
+import "keyz-elite-400/internal/hidraw"
 
 func newKeyboard() *Keyboard {
 	return &Keyboard{discover: hidraw.Discover, open: openKeyboard, recovery: recoveryPath}
 }
 
 func newFeatures() features {
-	return features{startup: func(context.Context) {}, busy: func() bool { return false }}
+	profiles := &LocalProfiles{library: desktopProfileLibrary}
+	return features{bindings: []any{profiles}, startup: profiles.setSaveDialog, busy: func() bool { return false }}
 }

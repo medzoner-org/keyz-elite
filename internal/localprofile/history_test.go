@@ -7,13 +7,19 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
-
-	"golang.org/x/sys/unix"
 )
+
+func skipWithoutPermissions(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has no permission bits")
+	}
+}
 
 func newTestHistory(t *testing.T) *History {
 	t.Helper()
@@ -51,6 +57,7 @@ func TestNewHistoryChecksStoreDirectory(t *testing.T) {
 	})
 
 	t.Run("public", func(t *testing.T) {
+		skipWithoutPermissions(t)
 		dir := filepath.Join(t.TempDir(), "public")
 		if err := os.Mkdir(dir, 0o755); err != nil {
 			t.Fatal(err)
@@ -77,6 +84,7 @@ func TestNewHistoryChecksStoreDirectory(t *testing.T) {
 }
 
 func TestStoreInvariantsRecheckedOnEveryOperation(t *testing.T) {
+	skipWithoutPermissions(t)
 	t.Parallel()
 	history := newTestHistory(t)
 	id, err := history.Append(Profile{Name: "bureau", Effect: "static", Level: 80})
@@ -142,7 +150,7 @@ func TestAppendThenLoadAndList(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Mode().Perm() != 0o600 {
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("perm = %v, attendu 0600", info.Mode().Perm())
 	}
 
@@ -359,6 +367,7 @@ func TestLoadRejectsUnsafeRevisionFiles(t *testing.T) {
 	})
 
 	t.Run("non privé", func(t *testing.T) {
+		skipWithoutPermissions(t)
 		history := newTestHistory(t)
 		if _, err := history.Append(profile); err != nil {
 			t.Fatal(err)
@@ -509,12 +518,8 @@ func TestConcurrentOperationsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	held, err := root.OpenFile(lockName, os.O_RDWR|os.O_CREATE, 0o600)
+	held, err := lockStore(root, exclusive)
 	if err != nil {
-		t.Fatal(err)
-	}
-	defer held.Close()
-	if err := unix.Flock(int(held.Fd()), unix.LOCK_EX); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := history.Append(profile); !errors.Is(err, ErrBusy) {
@@ -523,7 +528,7 @@ func TestConcurrentOperationsRefused(t *testing.T) {
 	if _, err := history.List(); !errors.Is(err, ErrBusy) {
 		t.Fatalf("List = %v, attendu ErrBusy", err)
 	}
-	if err := unix.Flock(int(held.Fd()), unix.LOCK_UN); err != nil {
+	if err := held.Close(); err != nil {
 		t.Fatal(err)
 	}
 

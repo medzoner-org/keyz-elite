@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"golang.org/x/sys/unix"
 )
 
 func TestLibraryLifecycle(t *testing.T) {
@@ -92,7 +90,7 @@ func TestLibraryLimitsAndNonBlockingLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	lock, err := lockStore(root, unix.LOCK_EX)
+	lock, err := lockStore(root, exclusive)
 	if err != nil {
 		t.Fatal(err)
 	}

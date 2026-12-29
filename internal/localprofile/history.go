@@ -19,9 +19,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 
-	"golang.org/x/sys/unix"
+	"keyz-elite-400/internal/statedir"
 )
 
 const (
@@ -145,8 +144,7 @@ func (h *History) Append(profile Profile) (RevisionID, error) {
 }
 
 func appendRevision(root *os.Root, raw []byte) (RevisionID, error) {
-	// Closing the lock file releases the flock.
-	lock, err := lockStore(root, unix.LOCK_EX)
+	lock, err := lockStore(root, exclusive)
 	if err != nil {
 		return 0, err
 	}
@@ -231,7 +229,7 @@ func (h *History) List() ([]Revision, error) {
 }
 
 func listRevisions(root *os.Root) ([]Revision, error) {
-	lock, err := lockStore(root, unix.LOCK_SH)
+	lock, err := lockStore(root, shared)
 	if err != nil {
 		return nil, err
 	}
@@ -281,18 +279,23 @@ func checkStoreRoot(root *os.Root) error {
 	if err != nil {
 		return fmt.Errorf("local profile history: %w", err)
 	}
-	stat, ok := info.Sys().(*syscall.Stat_t)
-	if !ok || !info.IsDir() || info.Mode().Perm()&0o077 != 0 || stat.Uid != uint32(os.Geteuid()) {
+	if !statedir.Private(info) {
 		return ErrUnsafeStore
 	}
 	return nil
 }
 
-// lockStore takes the store lock without waiting. On Linux EAGAIN and
-// EWOULDBLOCK are the same value, so a meeting operation reports ErrBusy
-// instead of blocking.
-func lockStore(root *os.Root, how int) (*os.File, error) {
-	lock, err := root.OpenFile(lockName, os.O_RDWR|os.O_CREATE|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0o600)
+type lockMode int
+
+const (
+	shared lockMode = iota
+	exclusive
+)
+
+// lockStore takes the store lock without waiting: a meeting operation reports
+// ErrBusy instead of blocking. Closing the file releases the lock.
+func lockStore(root *os.Root, mode lockMode) (*os.File, error) {
+	lock, err := root.OpenFile(lockName, os.O_RDWR|os.O_CREATE|openFlags, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("local profile history: lock: %w", err)
 	}
@@ -303,14 +306,10 @@ func lockStore(root *os.Root, how int) (*os.File, error) {
 	if !privateRegularFile(info) {
 		return nil, errors.Join(fmt.Errorf("%w: lock is not regular or not private", ErrStoreIntegrity), lock.Close())
 	}
-	err = unix.Flock(int(lock.Fd()), how|unix.LOCK_NB)
-	if err == nil {
-		return lock, nil
+	if err := tryLock(lock, mode); err != nil {
+		return nil, errors.Join(err, lock.Close())
 	}
-	if errors.Is(err, unix.EAGAIN) {
-		return nil, errors.Join(ErrBusy, lock.Close())
-	}
-	return nil, errors.Join(fmt.Errorf("local profile history: lock: %w", err), lock.Close())
+	return lock, nil
 }
 
 // storeState is one bounded scan of the store directory.
@@ -402,16 +401,15 @@ func resetTemps(root *os.Root, temps []string) error {
 	return nil
 }
 
-// publishRevision writes the document to a private temporary file, syncs it,
-// then hard-links it to the final name. Link refuses to replace an existing
-// path, which is what keeps a published revision immutable.
+// publishRevision writes the document to a private temporary file, syncs it, then
+// gives it its final name.
 func publishRevision(root *os.Root, id RevisionID, raw []byte) error {
 	temp := fmt.Sprintf("%s%s", tempPrefix, id.String())
 	return publishDocument(root, temp, id.fileName(), raw)
 }
 
 func publishDocument(root *os.Root, temp, name string, raw []byte) error {
-	f, err := root.OpenFile(temp, os.O_RDWR|os.O_CREATE|os.O_EXCL|unix.O_NOFOLLOW, 0o600)
+	f, err := root.OpenFile(temp, os.O_RDWR|os.O_CREATE|os.O_EXCL|openFlags, 0o600)
 	if err != nil {
 		return fmt.Errorf("local profile: temporary file: %w", err)
 	}
@@ -421,13 +419,10 @@ func publishDocument(root *os.Root, temp, name string, raw []byte) error {
 	if err := f.Close(); err != nil {
 		return errors.Join(fmt.Errorf("local profile history: close: %w", err), root.Remove(temp))
 	}
-	if err := root.Link(temp, name); err != nil {
+	if err := publish(root, temp, name); err != nil {
 		return errors.Join(fmt.Errorf("local profile: publishing document: %w", err), root.Remove(temp))
 	}
-	// A leftover temporary file after a failed removal is harmless: it is
-	// never read and the next Append removes it before publishing.
-	_ = root.Remove(temp)
-	return syncRoot(root)
+	return nil
 }
 
 func writeAndSync(f *os.File, raw []byte) error {
@@ -438,19 +433,6 @@ func writeAndSync(f *os.File, raw []byte) error {
 		return fmt.Errorf("local profile history: sync: %w", err)
 	}
 	return nil
-}
-
-// syncRoot confirms the publication on disk, as SaveBackup does for a
-// recovery snapshot.
-func syncRoot(root *os.Root) error {
-	dir, err := root.Open(".")
-	if err != nil {
-		return fmt.Errorf("local profile history: persistence not confirmed: %w", err)
-	}
-	if err := dir.Sync(); err != nil {
-		return errors.Join(fmt.Errorf("local profile history: persistence not confirmed: %w", err), dir.Close())
-	}
-	return dir.Close()
 }
 
 // loadRevision re-imports one revision file: regular and private file,
@@ -468,7 +450,7 @@ func loadRevision(root *os.Root, id RevisionID) (Profile, error) {
 	if err := checkRevisionInfo(id, info); err != nil {
 		return Profile{}, err
 	}
-	f, err := root.OpenFile(name, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
+	f, err := root.OpenFile(name, os.O_RDONLY|openFlags, 0)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return Profile{}, fmt.Errorf("%w: %s", ErrUnknownRevision, id)
@@ -506,9 +488,4 @@ func checkRevisionInfo(id RevisionID, info os.FileInfo) error {
 		return fmt.Errorf("%w: size %d out of bounds for revision %s", ErrStoreIntegrity, info.Size(), id)
 	}
 	return nil
-}
-
-func privateRegularFile(info os.FileInfo) bool {
-	stat, ok := info.Sys().(*syscall.Stat_t)
-	return ok && info.Mode().IsRegular() && info.Mode().Perm()&0o077 == 0 && stat.Uid == uint32(os.Geteuid())
 }
