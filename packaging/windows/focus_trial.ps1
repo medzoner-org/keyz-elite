@@ -9,6 +9,8 @@ Add-Type -Namespace Keyz -Name Native -MemberDefinition @"
 [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr w, int how);
 [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr w);
 [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr w, uint m, IntPtr a, IntPtr b);
+[DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr w, int id);
+[DllImport("user32.dll", EntryPoint = "SendMessageW", CharSet = CharSet.Unicode)] public static extern IntPtr SendText(IntPtr w, uint m, IntPtr a, string text);
 "@
 $element = [Windows.Automation.AutomationElement]
 $types = [Windows.Automation.ControlType]
@@ -20,10 +22,10 @@ function Check($step) {
   if ($app.HasExited) { Get-Content $log | Write-Host; throw "the application stopped: $step" }
   Write-Host "ok: $step"
 }
-function Find($root, $type, $name, $seconds = 30, $property = $element::NameProperty) {
+function Find($root, $type, $name, $seconds = 30) {
   $condition = [Windows.Automation.AndCondition]::new(
     [Windows.Automation.PropertyCondition]::new($element::ControlTypeProperty, $type),
-    [Windows.Automation.PropertyCondition]::new($property, $name))
+    [Windows.Automation.PropertyCondition]::new($element::NameProperty, $name))
   for ($i = 0; $i -lt $seconds; $i++) {
     $found = $root.FindFirst("Descendants", $condition)
     if ($found) { return $found }
@@ -85,10 +87,11 @@ try {
     $file = Join-Path ([IO.Path]::GetTempPath()) "keyz-trial.json"
     [IO.File]::WriteAllText($file, '{"format":"keyz-local-profile-v1","version":1,"name":"Trial","effect":"static","level":50}')
     $dialog = OpenImport
-    # Fixed ids of the common dialog: the file name, then Open.
-    $id = $element::AutomationIdProperty
-    (Find $dialog $types::Edit "1148" 30 $id).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($file)
-    [void][Keyz.Native]::SendMessage($dialog.Current.NativeWindowHandle, 0x111, [IntPtr]1, [IntPtr]::Zero) # WM_COMMAND, IDOK
+    $dialog = [IntPtr]$dialog.Current.NativeWindowHandle
+    $name = [Keyz.Native]::GetDlgItem($dialog, 0x47C) # cmb13
+    if ($name -eq [IntPtr]::Zero) { throw "no file name field" }
+    [void][Keyz.Native]::SendText($name, 0xC, [IntPtr]::Zero, $file) # WM_SETTEXT
+    [void][Keyz.Native]::SendMessage($dialog, 0x111, [IntPtr]1, [IntPtr]::Zero) # WM_COMMAND, IDOK
     [void](Need $page $types::Text "JSON profile imported. Simulation unchanged.")
     Check "profile imported"
   }
