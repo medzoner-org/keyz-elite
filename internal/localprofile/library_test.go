@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"keyz-elite-400/internal/privatefile"
 )
 
 func TestLibraryLifecycle(t *testing.T) {
@@ -90,7 +92,7 @@ func TestLibraryLimitsAndNonBlockingLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	lock, err := lockStore(root, exclusive)
+	lock, err := lockStore(root, privatefile.Exclusive)
 	if err != nil {
 		t.Fatal(err)
 	}

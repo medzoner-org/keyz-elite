@@ -12,6 +12,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+
+	"keyz-elite-400/internal/privatefile"
 )
 
 func skipWithoutPermissions(t *testing.T) {
@@ -518,7 +520,7 @@ func TestConcurrentOperationsRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	held, err := lockStore(root, exclusive)
+	held, err := lockStore(root, privatefile.Exclusive)
 	if err != nil {
 		t.Fatal(err)
 	}

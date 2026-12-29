@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"keyz-elite-400/internal/macrolibrary"
+	"keyz-elite-400/internal/privatefile"
 	"keyz-elite-400/internal/statedir"
 )
 
@@ -82,12 +83,7 @@ func prepareMacroRoot(root *os.Root) error {
 	if err := root.Mkdir(macroCollectionDir, 0o700); err != nil && !errors.Is(err, os.ErrExist) {
 		return err
 	}
-	dir, err := root.Open(".")
-	if err != nil {
-		return err
-	}
-	defer dir.Close()
-	return dir.Sync()
+	return privatefile.SyncRoot(root)
 }
 
 // stateRoot opens the private state directory and checks that it is the one

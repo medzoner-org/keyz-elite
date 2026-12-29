@@ -20,6 +20,7 @@ import (
 	"strconv"
 	"strings"
 
+	"keyz-elite-400/internal/privatefile"
 	"keyz-elite-400/internal/statedir"
 )
 
@@ -144,7 +145,7 @@ func (h *History) Append(profile Profile) (RevisionID, error) {
 }
 
 func appendRevision(root *os.Root, raw []byte) (RevisionID, error) {
-	lock, err := lockStore(root, exclusive)
+	lock, err := lockStore(root, privatefile.Exclusive)
 	if err != nil {
 		return 0, err
 	}
@@ -172,7 +173,7 @@ func appendRevision(root *os.Root, raw []byte) (RevisionID, error) {
 	if len(state.revisions) > MaxRevisions {
 		// A previous run stopped between publication and pruning. Confirm
 		// the visible successor is durable before repairing retention.
-		if err := syncRoot(root); err != nil {
+		if err := privatefile.SyncRoot(root); err != nil {
 			return 0, err
 		}
 		if err := pruneRevision(root, state.revisions[0]); err != nil {
@@ -199,7 +200,7 @@ func pruneRevision(root *os.Root, id RevisionID) error {
 	if err := root.Remove(id.fileName()); err != nil {
 		return fmt.Errorf("local profile history: pruning revision %s: %w", id, err)
 	}
-	return syncRoot(root)
+	return privatefile.SyncRoot(root)
 }
 
 // Load re-imports one revision through the localprofile codec. It reads at
@@ -229,7 +230,7 @@ func (h *History) List() ([]Revision, error) {
 }
 
 func listRevisions(root *os.Root) ([]Revision, error) {
-	lock, err := lockStore(root, shared)
+	lock, err := lockStore(root, privatefile.Shared)
 	if err != nil {
 		return nil, err
 	}
@@ -285,39 +286,20 @@ func checkStoreRoot(root *os.Root) error {
 	return nil
 }
 
-type lockMode int
-
-const (
-	shared lockMode = iota
-	exclusive
-)
-
 // lockStore takes the store lock without waiting: a meeting operation reports
 // ErrBusy instead of blocking. Closing the file releases the lock.
-func lockStore(root *os.Root, mode lockMode) (*os.File, error) {
-	lock, err := root.OpenFile(lockName, os.O_RDWR|os.O_CREATE|openFlags, 0o600)
+func lockStore(root *os.Root, mode privatefile.LockMode) (*os.File, error) {
+	lock, err := privatefile.Lock(root, lockName, mode)
+	if errors.Is(err, privatefile.ErrBusy) {
+		return nil, ErrBusy
+	}
+	if errors.Is(err, privatefile.ErrUnsafe) {
+		return nil, fmt.Errorf("%w: %w", ErrStoreIntegrity, err)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("local profile history: lock: %w", err)
 	}
-	info, err := lock.Stat()
-	if err != nil {
-		return nil, errors.Join(err, lock.Close())
-	}
-	if !privateRegularFile(info) {
-		return nil, errors.Join(fmt.Errorf("%w: lock is not regular or not private", ErrStoreIntegrity), lock.Close())
-	}
-	// os.Root follows a link which stays in the store, whatever the open flags.
-	if named, err := root.Lstat(lockName); err != nil || !os.SameFile(info, named) {
-		return nil, errors.Join(fmt.Errorf("%w: lock is a link or was replaced", ErrStoreIntegrity), err, lock.Close())
-	}
-	err = tryLock(lock, mode)
-	if err == nil {
-		return lock, nil
-	}
-	if errors.Is(err, ErrBusy) {
-		return nil, errors.Join(err, lock.Close())
-	}
-	return nil, errors.Join(fmt.Errorf("local profile history: lock: %w", err), lock.Close())
+	return lock, nil
 }
 
 // storeState is one bounded scan of the store directory.
@@ -369,7 +351,7 @@ func classifyEntry(state *storeState, entry os.DirEntry) error {
 	if suffix, matched := strings.CutPrefix(name, tempPrefix); matched {
 		_, parseErr := ParseRevisionID(suffix)
 		info, statErr := entry.Info()
-		if parseErr != nil || statErr != nil || !privateRegularFile(info) {
+		if parseErr != nil || statErr != nil || !privatefile.Regular(info) {
 			return fmt.Errorf("%w: invalid temporary entry %q", ErrStoreIntegrity, name)
 		}
 		state.temps = append(state.temps, name)
@@ -417,7 +399,7 @@ func publishRevision(root *os.Root, id RevisionID, raw []byte) error {
 }
 
 func publishDocument(root *os.Root, temp, name string, raw []byte) error {
-	f, err := root.OpenFile(temp, os.O_RDWR|os.O_CREATE|os.O_EXCL|openFlags, 0o600)
+	f, err := root.OpenFile(temp, os.O_RDWR|os.O_CREATE|os.O_EXCL|privatefile.OpenFlags, 0o600)
 	if err != nil {
 		return fmt.Errorf("local profile: temporary file: %w", err)
 	}
@@ -430,7 +412,7 @@ func publishDocument(root *os.Root, temp, name string, raw []byte) error {
 	if err := publish(root, temp, name); err != nil {
 		return errors.Join(fmt.Errorf("local profile: publishing document: %w", err), root.Remove(temp))
 	}
-	return syncRoot(root)
+	return privatefile.SyncRoot(root)
 }
 
 func writeAndSync(f *os.File, raw []byte) error {
@@ -458,7 +440,7 @@ func loadRevision(root *os.Root, id RevisionID) (Profile, error) {
 	if err := checkRevisionInfo(id, info); err != nil {
 		return Profile{}, err
 	}
-	f, err := root.OpenFile(name, os.O_RDONLY|openFlags, 0)
+	f, err := root.OpenFile(name, os.O_RDONLY|privatefile.OpenFlags, 0)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return Profile{}, fmt.Errorf("%w: %s", ErrUnknownRevision, id)
@@ -489,7 +471,7 @@ func loadRevision(root *os.Root, id RevisionID) (Profile, error) {
 }
 
 func checkRevisionInfo(id RevisionID, info os.FileInfo) error {
-	if !privateRegularFile(info) {
+	if !privatefile.Regular(info) {
 		return fmt.Errorf("%w: the file for revision %s is not regular or private", ErrStoreIntegrity, id)
 	}
 	if info.Size() == 0 || info.Size() > MaxBytes {

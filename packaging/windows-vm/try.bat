@@ -19,6 +19,7 @@ copy /y "%~dp0keyz.exe" "%K%" >nul || goto copyfailed
 copy /y "%~dp0keyz-desktop.exe" "%A%" >nul || goto copyfailed
 call :run version || goto end
 call :run status || goto end
+call :run keys status || goto end
 call :run backup "%B%" || goto end
 copy /y "%B%" "%~dp0before.json" >nul
 if errorlevel 1 (
@@ -26,12 +27,15 @@ if errorlevel 1 (
   goto end
 )
 echo The app opens. Close it when you are done: the trial then ends by itself.
+rem Keys and macros need this explicit choice.
+set KEYZ_DESKTOP_APPLY=1
 start "" /wait "%A%"
 if errorlevel 1 echo FAILED to run the app>> "%R%"
 echo ^> app closed>> "%R%"
 call :run status
 call :run restore "%B%"
 call :run status
+call :run keys status
 echo ^> files >> "%R%"
 dir /b "%LOCALAPPDATA%\keyz-elite-400" >> "%R%" 2>&1
 goto end

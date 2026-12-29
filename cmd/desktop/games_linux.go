@@ -17,6 +17,7 @@ import (
 
 	"keyz-elite-400/internal/gamelight"
 	"keyz-elite-400/internal/hidpolicy"
+	"keyz-elite-400/internal/privatefile"
 	"keyz-elite-400/internal/statedir"
 	"keyz-elite-400/internal/steamlib"
 )
@@ -247,5 +248,5 @@ func (g *Games) write(rules gamelight.Rules) error {
 		return err
 	}
 	defer root.Close()
-	return replacePrivate(root, filepath.Base(path), raw)
+	return privatefile.Replace(root, filepath.Base(path), raw)
 }

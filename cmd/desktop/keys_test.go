@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"keyz-elite-400/internal/hidpolicy"
 	"keyz-elite-400/internal/keyz"
 )
 
@@ -62,10 +63,19 @@ func (s *keysSession) Receive(ctx context.Context) ([]byte, error) {
 
 func keysFixture(t *testing.T) (*Keyboard, *keysSession, string) {
 	t.Helper()
-	k, lighting, dir := perKeyFixture(t)
-	s := &keysSession{previewSession: lighting.previewSession, base: keyz.FactoryKeymap()}
-	k.open = func(context.Context, string) (keyboardSession, error) { return s, nil }
-	return k, s, dir
+	t.Setenv(replaceOptIn, "1")
+	t.Setenv(hidpolicy.Environment, "enabled")
+	dir := t.TempDir()
+	s := &keysSession{
+		previewSession: previewSession{profile: keyz.Profile{10: 11, 0x38: 0xff, 0x39: 0xff, 78: 20, 126: 0x5a, 127: 0xa5}},
+		base:           keyz.FactoryKeymap(),
+	}
+	s.connection = "keys"
+	return &Keyboard{
+		discover: func() ([]string, error) { return []string{"keyboard"}, nil },
+		open:     func(context.Context, string) (keyboardSession, error) { return s, nil },
+		drawings: func() (*os.Root, error) { return os.OpenRoot(dir) },
+	}, s, dir
 }
 
 func TestApplyKeysSavesConfigurationThenRestoresFactoryKeys(t *testing.T) {
@@ -82,7 +92,7 @@ func TestApplyKeysSavesConfigurationThenRestoresFactoryKeys(t *testing.T) {
 	if saved, err := k.KeysConfiguration(); err != nil || saved.Document != capsToF5 {
 		t.Fatalf("saved %q, %v", saved.Document, err)
 	}
-	if info, err := os.Stat(filepath.Join(dir, keysConfigurationName)); err != nil || info.Mode().Perm() != 0o600 {
+	if info, err := os.Stat(filepath.Join(dir, keysConfigurationName)); err != nil || !private(info) {
 		t.Fatalf("private file: %v", err)
 	}
 	if ok, err := k.ApplyKeys(factoryKeys); err != nil || !ok || s.base != keyz.FactoryKeymap() {

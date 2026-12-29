@@ -8,6 +8,7 @@ import (
 
 	"keyz-elite-400/internal/engine"
 	"keyz-elite-400/internal/keyconfig"
+	"keyz-elite-400/internal/privatefile"
 )
 
 const keysConfigurationName = "keys-configuration.json"
@@ -35,7 +36,7 @@ func (k *Keyboard) KeysConfiguration() (KeysConfiguration, error) {
 		return KeysConfiguration{}, errors.New("keys-configuration-unavailable")
 	}
 	defer root.Close()
-	raw, err := readPrivate(root, keysConfigurationName, keyconfig.MaxBytes)
+	raw, err := privatefile.Read(root, keysConfigurationName, keyconfig.MaxBytes)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		slog.Warn("key configuration unreadable")
 		return KeysConfiguration{}, errors.New("keys-configuration-unavailable")
@@ -101,5 +102,5 @@ func (k *Keyboard) saveKeys(document string) error {
 		return err
 	}
 	defer root.Close()
-	return replacePrivate(root, keysConfigurationName, []byte(document))
+	return privatefile.Replace(root, keysConfigurationName, []byte(document))
 }

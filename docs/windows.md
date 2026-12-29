@@ -35,6 +35,10 @@ remet l’éclairage quand elle est fermée. Windows s’arrête ensuite et le c
 revient. Les mesures sont dans `bin/windows/result.txt` et la sauvegarde dans
 `bin/windows/before.json`.
 
+`try.bat` autorise aussi les touches et les macros (`KEYZ_DESKTOP_APPLY=1`), et note
+les touches modifiées avant et après. **Il ne les remet pas :** avant de fermer
+l’application, choisir **Restore factory keys**.
+
 `try.bat` ne sert qu’une fois : pour un autre essai, relancer la commande `make`.
 
 Sans résultat au bout de deux heures, ou si le terminal est fermé, Windows

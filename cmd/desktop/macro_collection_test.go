@@ -4,17 +4,21 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"keyz-elite-400/internal/macrolibrary"
 )
 
 func TestDesktopMacroCollection(t *testing.T) {
-	state := t.TempDir()
-	t.Setenv("XDG_STATE_HOME", state)
+	useStateHome(t)
 	t.Setenv("KEYZ_HID_MODE", "off")
+	state, err := stateDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
 	p := &InputPlanner{}
-	path := filepath.Join(state, "keyz-elite-400", macroCollectionDir, "collection.json")
+	path := filepath.Join(state, macroCollectionDir, "collection.json")
 	initial, err := p.LoadMacroCollection()
 	if err != nil || initial.Revision != "" || initial.Documents == nil || len(initial.Documents) != 0 {
 		t.Fatalf("load missing collection: %+v, %v", initial, err)
@@ -49,15 +53,20 @@ func TestDesktopMacroCollection(t *testing.T) {
 }
 
 func TestDesktopMacroStoreStaysInsideOpenedStateDirectory(t *testing.T) {
-	state := t.TempDir()
-	t.Setenv("XDG_STATE_HOME", state)
+	useStateHome(t)
+	path, err := stateDirectory()
+	if err != nil {
+		t.Fatal(err)
+	}
 	root, err := desktopMacroRoot()
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	path := filepath.Join(state, "keyz-elite-400")
-	original := filepath.Join(state, "original")
+	original := path + "-original"
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows does not rename a directory in use")
+	}
 	if err := os.Rename(path, original); err != nil {
 		t.Fatal(err)
 	}

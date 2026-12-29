@@ -2,19 +2,16 @@ package main
 
 import (
 	"bytes"
-	"crypto/rand"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"log/slog"
 	"maps"
 	"os"
 	"time"
 
-	"golang.org/x/sys/unix"
-
 	"keyz-elite-400/internal/keyz"
+	"keyz-elite-400/internal/privatefile"
 )
 
 const (
@@ -62,7 +59,7 @@ func (k *Keyboard) saveDrawing(drawing keyz.Drawing) error {
 	if err != nil {
 		return err
 	}
-	return replacePrivate(root, drawingHistoryName, raw)
+	return privatefile.Replace(root, drawingHistoryName, raw)
 }
 
 func (k *Keyboard) loadDrawings() ([]SentDrawing, error) {
@@ -79,7 +76,7 @@ func sameDrawing(a, b keyz.Drawing) bool {
 }
 
 func readDrawings(root *os.Root) ([]SentDrawing, error) {
-	raw, err := readPrivate(root, drawingHistoryName, drawingHistoryBytes)
+	raw, err := privatefile.Read(root, drawingHistoryName, drawingHistoryBytes)
 	if errors.Is(err, os.ErrNotExist) {
 		return []SentDrawing{}, nil
 	}
@@ -87,22 +84,6 @@ func readDrawings(root *os.Root) ([]SentDrawing, error) {
 		return nil, err
 	}
 	return decodeDrawings(raw)
-}
-
-func readPrivate(root *os.Root, name string, limit int64) ([]byte, error) {
-	f, err := root.OpenFile(name, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	info, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() || info.Mode().Perm()&0o077 != 0 || info.Size() > limit {
-		return nil, fmt.Errorf("%s must be a private file of at most %d bytes", name, limit)
-	}
-	return io.ReadAll(io.LimitReader(f, limit))
 }
 
 func decodeDrawings(raw []byte) ([]SentDrawing, error) {
@@ -124,26 +105,4 @@ func decodeDrawings(raw []byte) ([]SentDrawing, error) {
 		}
 	}
 	return history.Sent, nil
-}
-
-// replacePrivate publishes a complete private file in place of target.
-func replacePrivate(root *os.Root, target string, raw []byte) error {
-	name := "." + target + "-" + rand.Text()
-	f, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-	if err != nil {
-		return err
-	}
-	_, err = f.Write(raw)
-	if err := errors.Join(err, f.Sync(), f.Close()); err != nil {
-		return errors.Join(err, root.Remove(name))
-	}
-	if err := root.Rename(name, target); err != nil {
-		return errors.Join(err, root.Remove(name))
-	}
-	dir, err := root.Open(".")
-	if err != nil {
-		return err
-	}
-	defer dir.Close()
-	return dir.Sync()
 }

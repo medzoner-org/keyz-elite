@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"keyz-elite-400/internal/keyz"
+	"keyz-elite-400/internal/privatefile"
 )
 
 const (
@@ -50,7 +51,7 @@ type Library struct{ dir string }
 func NewLibrary(dir string) *Library { return &Library{dir: dir} }
 
 func (l *Library) List() ([]Entry, error) {
-	return withLibrary(l, shared, func(root *os.Root) ([]Entry, error) {
+	return withLibrary(l, privatefile.Shared, func(root *os.Root) ([]Entry, error) {
 		ids, err := scanLibrary(root)
 		if err != nil {
 			return nil, err
@@ -72,13 +73,13 @@ func (l *Library) Create(profile Profile) (Entry, error) {
 	if err != nil {
 		return Entry{}, err
 	}
-	return withLibrary(l, exclusive, func(root *os.Root) (Entry, error) {
+	return withLibrary(l, privatefile.Exclusive, func(root *os.Root) (Entry, error) {
 		return addProfile(root, profile, raw)
 	})
 }
 
 func (l *Library) Duplicate(id ProfileID, base RevisionID, name Name) (Entry, error) {
-	return withLibrary(l, exclusive, func(root *os.Root) (Entry, error) {
+	return withLibrary(l, privatefile.Exclusive, func(root *os.Root) (Entry, error) {
 		current, err := readCurrent(root, id)
 		if err != nil {
 			return Entry{}, err
@@ -122,7 +123,7 @@ func (l *Library) Restore(id ProfileID, base, target RevisionID) (Entry, error) 
 }
 
 func (l *Library) History(id ProfileID) ([]Revision, error) {
-	return withLibrary(l, shared, func(root *os.Root) ([]Revision, error) {
+	return withLibrary(l, privatefile.Shared, func(root *os.Root) ([]Revision, error) {
 		history, err := openProfile(root, id)
 		if err != nil {
 			return nil, err
@@ -133,7 +134,7 @@ func (l *Library) History(id ProfileID) ([]Revision, error) {
 }
 
 func (l *Library) Current(id ProfileID, base RevisionID) (Profile, error) {
-	return withLibrary(l, shared, func(root *os.Root) (Profile, error) {
+	return withLibrary(l, privatefile.Shared, func(root *os.Root) (Profile, error) {
 		current, err := readCurrent(root, id)
 		if err != nil {
 			return Profile{}, err
@@ -146,7 +147,7 @@ func (l *Library) Current(id ProfileID, base RevisionID) (Profile, error) {
 }
 
 func (l *Library) Delete(id ProfileID, base RevisionID) error {
-	_, err := withLibrary(l, exclusive, func(root *os.Root) (struct{}, error) {
+	_, err := withLibrary(l, privatefile.Exclusive, func(root *os.Root) (struct{}, error) {
 		var done struct{}
 		current, err := readCurrent(root, id)
 		if err != nil {
@@ -162,7 +163,7 @@ func (l *Library) Delete(id ProfileID, base RevisionID) error {
 			return done, err
 		}
 		// Commit removal from the catalogue before discarding the history.
-		if err := syncRoot(root); err != nil {
+		if err := privatefile.SyncRoot(root); err != nil {
 			return done, err
 		}
 		return done, clearPending(root)
@@ -171,7 +172,7 @@ func (l *Library) Delete(id ProfileID, base RevisionID) error {
 }
 
 func (l *Library) change(id ProfileID, base RevisionID, edit func(*os.Root, Profile) (Profile, error)) (Entry, error) {
-	return withLibrary(l, exclusive, func(root *os.Root) (Entry, error) {
+	return withLibrary(l, privatefile.Exclusive, func(root *os.Root) (Entry, error) {
 		history, err := openProfile(root, id)
 		if err != nil {
 			return Entry{}, err
@@ -200,7 +201,7 @@ func (l *Library) change(id ProfileID, base RevisionID, edit func(*os.Root, Prof
 	})
 }
 
-func withLibrary[T any](l *Library, mode lockMode, run func(*os.Root) (T, error)) (T, error) {
+func withLibrary[T any](l *Library, mode privatefile.LockMode, run func(*os.Root) (T, error)) (T, error) {
 	var zero T
 	root, err := openStore(l.dir)
 	if err != nil {
@@ -248,7 +249,7 @@ func addProfile(root *os.Root, profile Profile, raw []byte) (Entry, error) {
 	if err := root.Rename(pendingName, string(id)); err != nil {
 		return Entry{}, err
 	}
-	return Entry{id, Revision{revision, profile}}, syncRoot(root)
+	return Entry{id, Revision{revision, profile}}, privatefile.SyncRoot(root)
 }
 
 func scanLibrary(root *os.Root) ([]ProfileID, error) {
@@ -321,7 +322,7 @@ func readCurrent(root *os.Root, id ProfileID) (Revision, error) {
 }
 
 func latestRevision(root *os.Root) (Revision, error) {
-	lock, err := lockStore(root, shared)
+	lock, err := lockStore(root, privatefile.Shared)
 	if err != nil {
 		return Revision{}, err
 	}
@@ -349,7 +350,7 @@ func clearPending(root *os.Root) error {
 		return err
 	}
 	defer staged.Close()
-	lock, err := lockStore(staged, exclusive)
+	lock, err := lockStore(staged, privatefile.Exclusive)
 	if err != nil {
 		return err
 	}
@@ -373,5 +374,5 @@ func clearPending(root *os.Root) error {
 	if err := root.Remove(pendingName); err != nil {
 		return err
 	}
-	return syncRoot(root)
+	return privatefile.SyncRoot(root)
 }

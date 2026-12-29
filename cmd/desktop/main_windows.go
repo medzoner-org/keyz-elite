@@ -8,7 +8,7 @@ import (
 )
 
 func newKeyboard() *Keyboard {
-	return &Keyboard{discover: hidraw.Discover, open: openKeyboard, recovery: recoveryPath}
+	return &Keyboard{discover: hidraw.Discover, open: openKeyboard, recovery: recoveryPath, drawings: stateRoot}
 }
 
 func newFeatures() features {

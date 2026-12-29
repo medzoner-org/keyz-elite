@@ -80,7 +80,7 @@ e2e:
 lint: ui
 	@test -z "$$(gofmt -l $(GO_FILES))" || (gofmt -l $(GO_FILES); exit 1)
 	go vet -mod=readonly -tags $(TAGS) ./...
-	GOOS=windows CGO_ENABLED=0 go vet -mod=readonly -tags production ./cmd/cli ./cmd/desktop ./internal/engine ./internal/hidraw ./internal/localprofile
+	GOOS=windows CGO_ENABLED=0 go vet -mod=readonly -tags production ./cmd/cli ./cmd/desktop ./internal/engine ./internal/hidraw ./internal/localprofile ./internal/macrolibrary ./internal/privatefile
 	npm --prefix frontend run check
 	npm --prefix frontend run lint
 

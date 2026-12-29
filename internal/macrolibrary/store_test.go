@@ -4,10 +4,11 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
-	"golang.org/x/sys/unix"
+	"keyz-elite-400/internal/privatefile"
 )
 
 func privateStore(t *testing.T) Store {
@@ -63,12 +64,12 @@ func TestStoreRejectsStaleWritesAcrossInstances(t *testing.T) {
 
 func TestStoreRefusesConcurrentWriter(t *testing.T) {
 	s := privateStore(t)
-	root, dir, err := s.open(unix.LOCK_SH)
+	root, lock, err := s.open(privatefile.Shared)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer root.Close()
-	defer dir.Close()
+	defer lock.Close()
 	if _, err := NewStore(s.dir).Save(Revision{}, nil); !errors.Is(err, ErrBusy) {
 		t.Fatalf("write during read lease: %v", err)
 	}
@@ -77,6 +78,9 @@ func TestStoreRefusesConcurrentWriter(t *testing.T) {
 func TestStoreRefusesUnsafeOrCorruptSnapshots(t *testing.T) {
 	for _, kind := range []string{"symlink", "wide permissions", "corrupt"} {
 		t.Run(kind, func(t *testing.T) {
+			if kind == "wide permissions" && runtime.GOOS == "windows" {
+				t.Skip("Windows has no permission bits")
+			}
 			s := privateStore(t)
 			path := filepath.Join(s.dir, snapshotName)
 			const original = "invalid snapshot"
@@ -137,7 +141,8 @@ func TestStoreRejectsDirectorySymlinkAliases(t *testing.T) {
 	if err := os.Symlink(s.dir, link); err != nil {
 		t.Fatal(err)
 	}
-	for _, path := range []string{link, link + "/", link + "/."} {
+	sep := string(filepath.Separator)
+	for _, path := range []string{link, link + sep, link + sep + "."} {
 		if _, err := NewStore(path).Load(); !errors.Is(err, ErrUnsafeStore) {
 			t.Fatalf("load through alias %q: %v", path, err)
 		}
