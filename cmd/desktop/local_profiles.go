@@ -193,24 +193,33 @@ func profileExportDestination(path string) (string, error) {
 		return "", errors.New("export directory not verified")
 	}
 	if inside {
-		return "", errors.New("choose a destination outside the application state directory")
+		return "", errInsideState
 	}
 	return filepath.Join(parent, filepath.Base(path)), nil
 }
 
+// maxStateEntries is far above what KEYZ stores.
+const maxStateEntries = 10_000
+
+var errInsideState = errors.New("choose a destination outside the application state directory")
+
 // containsDirectory compares directories, not paths: a network share, a drive alias
-// or a mount can give another path to the same directory. The tree is small.
+// or a mount can give another path to the same directory.
 func containsDirectory(tree, dir string) (bool, error) {
-	wanted, err := os.Stat(dir)
+	wanted, err := statOpened(dir)
 	if err != nil {
 		return false, err
 	}
-	found := false
-	err = filepath.WalkDir(tree, func(_ string, entry fs.DirEntry, err error) error {
+	found, entries := false, 0
+	err = filepath.WalkDir(tree, func(path string, entry fs.DirEntry, err error) error {
+		entries++
+		if err == nil && entries > maxStateEntries {
+			return errors.New("too many entries in the state directory")
+		}
 		if err != nil || !entry.IsDir() {
 			return err
 		}
-		info, err := entry.Info()
+		info, err := statOpened(path)
 		if err != nil || !os.SameFile(info, wanted) {
 			return err
 		}
@@ -218,6 +227,17 @@ func containsDirectory(tree, dir string) (bool, error) {
 		return filepath.SkipAll
 	})
 	return found, err
+}
+
+// statOpened reads the identity at once. On Windows, os.Stat may delay it, and
+// os.SameFile then takes a failure for a difference.
+func statOpened(path string) (os.FileInfo, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return f.Stat()
 }
 
 func (p *LocalProfiles) setSaveDialog(ctx context.Context) {

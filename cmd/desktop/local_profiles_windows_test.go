@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -41,7 +42,7 @@ func TestLocalProfilesExportRefusesDriveAlias(t *testing.T) {
 		if out, err := exec.Command("subst", drive, "/D").CombinedOutput(); err != nil {
 			t.Errorf("subst /D: %v: %s", err, out)
 		}
-		if saved != accepted || (err == nil) != accepted {
+		if saved != accepted || !accepted && !errors.Is(err, errInsideState) {
 			t.Errorf("export through a drive alias of %s: %t, %v", dir, saved, err)
 		}
 	}
@@ -90,7 +91,7 @@ func TestLocalProfilesExportRefusesNetworkAlias(t *testing.T) {
 	}
 	for _, dir := range []string{alias, filepath.Join(alias, profileLibraryDir, string(entry.ID))} {
 		binding.savePath = func() (string, error) { return filepath.Join(dir, "export.json"), nil }
-		if saved, err := binding.Export(entry.ID, entry.Revision); saved || err == nil {
+		if saved, err := binding.Export(entry.ID, entry.Revision); saved || !errors.Is(err, errInsideState) {
 			t.Errorf("export through a network alias: %t, %v", saved, err)
 		}
 	}
