@@ -15,7 +15,8 @@ func newFeatures() features {
 	profiles := &LocalProfiles{library: desktopProfileLibrary}
 	startup := func(ctx context.Context) {
 		if err := guardFocus(); err != nil {
-			log.Printf("dialogs may close the application: %v", err)
+			log.Printf("no file dialogs, they could close the application: %v", err)
+			return
 		}
 		profiles.setDialogs(ctx)
 	}

@@ -7,7 +7,11 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const wmSetFocus = 0x0007
+const (
+	wmSetFocus = 0x0007
+	// wmGiveFocus is private to this window, in the WM_APP range.
+	wmGiveFocus = 0x8000 + 0x51
+)
 
 // gwlpWndProc is GWLP_WNDPROC, -4.
 const gwlpWndProc = ^uintptr(3)
@@ -38,14 +42,21 @@ func guardFocus() error {
 	// Windows calls the function below on the thread of the window only.
 	withheld := false
 	previous, _, err := setWindowLongPtr.Call(window, gwlpWndProc, windows.NewCallback(func(hwnd, message, w, l uintptr) uintptr {
+		if message == wmGiveFocus {
+			// The user may have left the window since the message was posted.
+			if !focusable(hwnd) || !focused(hwnd) {
+				return 0
+			}
+			message = wmSetFocus
+		}
 		if message == wmSetFocus && !focusable(hwnd) {
 			withheld = true
 			return 0
 		}
 		result, _, _ := callWindowProc.Call(next, hwnd, message, w, l)
 		if withheld && focusable(hwnd) && focused(hwnd) {
-			withheld = false
-			_, _, _ = postMessage.Call(hwnd, wmSetFocus, 0, 0)
+			posted, _, _ := postMessage.Call(hwnd, wmGiveFocus, 0, 0)
+			withheld = posted == 0
 		}
 		return result
 	}))
