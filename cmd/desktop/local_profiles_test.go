@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -137,5 +138,26 @@ func TestLocalProfilesExportRefusesStateDirectoryAndSymlinkAlias(t *testing.T) {
 	}
 	if entries, err := binding.List(); err != nil || len(entries) != 1 {
 		t.Fatalf("library no longer readable: %+v, %v", entries, err)
+	}
+}
+
+func TestContainsDirectoryIsBounded(t *testing.T) {
+	tree, outside := t.TempDir(), t.TempDir()
+	nested := filepath.Join(tree, "a", "b")
+	if err := os.MkdirAll(nested, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for dir, want := range map[string]bool{tree: true, nested: true, outside: false} {
+		if got, err := containsDirectory(tree, dir); err != nil || got != want {
+			t.Errorf("containsDirectory(%s) = %t, %v", dir, got, err)
+		}
+	}
+	for i := range maxStateEntries {
+		if err := os.WriteFile(filepath.Join(nested, strconv.Itoa(i)), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := containsDirectory(tree, outside); err == nil {
+		t.Error("accepted a state directory which is too large to check")
 	}
 }

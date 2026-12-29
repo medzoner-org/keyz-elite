@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"log"
 	"os"
@@ -206,38 +207,51 @@ var errInsideState = errors.New("choose a destination outside the application st
 // containsDirectory compares directories, not paths: a network share, a drive alias
 // or a mount can give another path to the same directory.
 func containsDirectory(tree, dir string) (bool, error) {
-	wanted, err := statOpened(dir)
+	wanted, _, err := readDirectory(dir, 0)
 	if err != nil {
 		return false, err
 	}
-	found, entries := false, 0
-	err = filepath.WalkDir(tree, func(path string, entry fs.DirEntry, err error) error {
-		entries++
-		if err == nil && entries > maxStateEntries {
-			return errors.New("too many entries in the state directory")
+	budget := maxStateEntries
+	for pending := []string{tree}; len(pending) > 0; {
+		current := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		info, entries, err := readDirectory(current, budget+1)
+		if err != nil {
+			return false, err
 		}
-		if err != nil || !entry.IsDir() {
-			return err
+		if os.SameFile(info, wanted) {
+			return true, nil
 		}
-		info, err := statOpened(path)
-		if err != nil || !os.SameFile(info, wanted) {
-			return err
+		if budget -= len(entries); budget < 0 {
+			return false, errors.New("too many entries in the state directory")
 		}
-		found = true
-		return filepath.SkipAll
-	})
-	return found, err
+		for _, entry := range entries {
+			if entry.IsDir() {
+				pending = append(pending, filepath.Join(current, entry.Name()))
+			}
+		}
+	}
+	return false, nil
 }
 
-// statOpened reads the identity at once. On Windows, os.Stat may delay it, and
-// os.SameFile then takes a failure for a difference.
-func statOpened(path string) (os.FileInfo, error) {
-	f, err := os.Open(path)
+// readDirectory returns the identity of a directory and at most limit entries. On
+// Windows, os.Stat may delay the identity, and os.SameFile then takes a failure for
+// a difference.
+func readDirectory(path string, limit int) (os.FileInfo, []fs.DirEntry, error) {
+	d, err := os.Open(path)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	defer f.Close()
-	return f.Stat()
+	defer d.Close()
+	info, err := d.Stat()
+	if err != nil || limit == 0 {
+		return info, nil, err
+	}
+	entries, err := d.ReadDir(limit)
+	if errors.Is(err, io.EOF) {
+		err = nil
+	}
+	return info, entries, err
 }
 
 func (p *LocalProfiles) setSaveDialog(ctx context.Context) {
