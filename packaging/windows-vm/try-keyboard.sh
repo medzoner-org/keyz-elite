@@ -2,38 +2,52 @@
 # Lends the keyboard to Windows, waits for the end of the trial, then takes it back.
 set -u
 cd "$(dirname "$0")" || exit 1
-result=../../bin/windows/result.txt
+shared=../../bin/windows
+result=$shared/result.txt
 compose=(docker compose -f compose.yaml -f compose.keyboard.yaml)
 
-port=
+exec 9>"$shared/.lock" || exit 1
+flock -n 9 || { echo "A trial is already running."; exit 1; }
+
+ports=()
 for device in /sys/bus/usb/devices/*; do
-  [ "$(cat "$device/idVendor" 2>/dev/null):$(cat "$device/idProduct" 2>/dev/null)" = 258a:019d ] && port=$(basename "$device")
+  [ "$(cat "$device/idVendor" 2>/dev/null):$(cat "$device/idProduct" 2>/dev/null)" = 258a:019d ] && ports+=("$(basename "$device")")
 done
-[ -n "$port" ] || { echo "No wired keyboard found."; exit 1; }
-case "$port" in *.*) echo "The keyboard is behind a hub ($port): plug it directly into the computer."; exit 1 ;; esac
+[ ${#ports[@]} -eq 1 ] || { echo "${#ports[@]} wired keyboards found, exactly one is needed."; exit 1; }
+case "${ports[0]}" in *.*) echo "The keyboard is behind a hub (${ports[0]}): plug it directly into the computer."; exit 1 ;; esac
 if pgrep -x keyz-desktop >/dev/null; then echo "Close the KEYZ app first."; exit 1; fi
 
 games=$(systemctl --user is-active keyz-games.service)
 finish() {
-  trap - EXIT INT TERM HUP
+  status=$?
+  trap - EXIT
+  trap '' INT TERM HUP # Nothing may interrupt the return of the keyboard.
   echo "Stopping Windows, the keyboard comes back (2 minutes at most)..."
-  "${compose[@]}" stop
-  [ "$games" = active ] && systemctl --user start keyz-games.service
-  echo "Done. If the keyboard does not answer, unplug it and plug it back."
+  if ! "${compose[@]}" stop; then
+    echo "WINDOWS IS STILL RUNNING and may hold the keyboard. Run: docker kill keyz-windows"
+    status=1
+  fi
+  if [ "$games" = active ] && ! systemctl --user start keyz-games.service; then
+    echo "Game lighting did not restart. Run: systemctl --user start keyz-games"
+    status=1
+  fi
+  echo "If the keyboard does not answer, unplug it and plug it back."
+  exit "$status"
 }
 trap finish EXIT
 trap 'exit 1' INT TERM HUP
-rm -f "$result"
-[ "$games" = active ] && systemctl --user stop keyz-games.service
+rm -f "$result" || exit 1
+if [ "$games" = active ]; then systemctl --user stop keyz-games.service || exit 1; fi
 echo "Windows restarts with the keyboard. Go on with the mouse: http://127.0.0.1:8006"
 "${compose[@]}" up -d || exit 1
 echo "In Windows, open the Shared folder and double-click try.bat (2 hours at most)."
 for _ in $(seq 3600); do
   if grep -q '^END' "$result" 2>/dev/null; then
-    echo "Result received: bin/windows/result.txt"
-    exit 0
+    grep -q '^FAILED' "$result" || { echo "Trial finished: bin/windows/result.txt"; exit 0; }
+    echo "A step failed, the lighting may not be restored: see bin/windows/result.txt"
+    exit 1
   fi
   sleep 2
 done
-echo "No result received."
+echo "No result received, the lighting may not be restored."
 exit 1

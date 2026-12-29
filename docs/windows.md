@@ -3,8 +3,9 @@
 Les programmes Windows sont expérimentaux et ne sont pas publiés. Une machine
 virtuelle Windows 11, dans Docker, permet de les essayer sans PC Windows.
 
-Il faut Docker avec Compose, KVM (`/dev/kvm`), 8 Go de mémoire libre et environ
-64 Go de disque. Au premier lancement, l’image
+Il faut les outils de compilation du projet (Go et Node, puis `make deps`), Docker
+avec Compose, KVM (`/dev/kvm`), 8 Go de mémoire libre et environ 64 Go de disque.
+Au premier lancement, l’image
 [dockurr/windows](https://github.com/dockur/windows) télécharge et installe
 Windows, dont la licence s’applique. Compter une demi-heure ou plus.
 
@@ -35,7 +36,18 @@ revient. Les mesures sont dans `bin/windows/result.txt` et la sauvegarde dans
 `bin/windows/before.json`.
 
 Sans résultat au bout de deux heures, ou si le terminal est fermé, Windows
-s’arrête aussi. Si le clavier ne répond plus, le débrancher puis le rebrancher.
+s’arrête aussi. Dans ce cas l’éclairage n’est pas remis. De retour sous Linux :
+
+```sh
+chmod 600 bin/windows/before.json
+bin/keyz restore bin/windows/before.json   # après « make cli »
+```
+
+Si Windows ne s’arrête pas, `docker kill keyz-windows` libère le clavier. S’il ne
+répond toujours pas, le débrancher puis le rebrancher.
+
+Pendant l’essai, le conteneur a accès aux périphériques USB du PC, mais Windows ne
+reçoit que le clavier.
 
 Le disque de Windows est dans le volume Docker `keyz-windows_storage`. Le
 supprimer efface cette installation de Windows.

@@ -14,6 +14,10 @@ call :run version || goto end
 call :run status || goto end
 call :run backup "%B%" || goto end
 copy /y "%B%" "%~dp0before.json" >nul
+if errorlevel 1 (
+  echo FAILED to export the backup>> "%R%"
+  goto end
+)
 echo The app opens. Close it when you are done: the trial then ends by itself.
 start "" /wait "%A%"
 echo ^> app closed, code %errorlevel% >> "%R%"
