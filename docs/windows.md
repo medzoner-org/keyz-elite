@@ -54,3 +54,21 @@ reçoit que le clavier.
 
 Le disque de Windows est dans le volume Docker `keyz-windows_storage`. Le
 supprimer efface cette installation de Windows.
+
+## Fabriquer l’installateur
+
+Docker n’est pas nécessaire. En plus des outils de compilation, il faut `makensis`
+(`sudo apt install nsis`) :
+
+```sh
+make installer-windows VERSION=0.11.0~dev1
+```
+
+Le fichier `bin/keyz-elite-400_…_setup.exe` installe KEYZ sur un
+Windows 64 bits (x64), pour l’utilisateur courant, sans droits administrateur, avec un raccourci dans le menu Démarrer. La
+désinstallation se fait depuis les paramètres de Windows et conserve les
+sauvegardes d’éclairage dans `%LOCALAPPDATA%\keyz-elite-400`.
+Fermer KEYZ avant de le mettre à jour ou de le désinstaller.
+
+L’installateur n’est pas signé : Windows peut afficher un avertissement
+SmartScreen. L’application a besoin de WebView2, présent dans Windows 11.

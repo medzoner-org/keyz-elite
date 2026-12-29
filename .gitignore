@@ -16,3 +16,4 @@ profile.*.json
 /frontend/test-results/
 *.tsbuildinfo
 keyz-profile.*.json
+/cmd/desktop/*.syso
