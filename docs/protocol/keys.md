@@ -50,4 +50,8 @@ that remapping Caps Lock to F5 and restoring the factory keys also worked from
 the desktop screen. A complete power loss, with
 the battery empty or switched off, was not tested.
 
+On 29 December 2026, the user did the same from the Windows app, in a Windows 11
+virtual machine: Caps Lock wrote `b`, F9 played a two-key macro, then the factory keys
+came back. A separate read from Linux showed the factory keys and no macro.
+
 Keep the `WIN/IOS` switch on `WIN`: `IOS` swaps modifier keys.
