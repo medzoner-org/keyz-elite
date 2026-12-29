@@ -1,6 +1,13 @@
 @echo off
 setlocal
 rem Backs the lighting up, opens the app, then restores the lighting.
+rem The open lock file refuses a second double-click during a trial.
+2>nul (9>"%TEMP%\keyz-trial.lock" call :trial) || (
+  echo A trial is already running.
+  ping -n 6 127.0.0.1 >nul
+)
+exit /b
+:trial
 set "D=%USERPROFILE%\keyz-trial"
 set "K=%D%\keyz.exe"
 set "A=%D%\keyz-desktop.exe"
@@ -37,7 +44,7 @@ copy /y "%R%" "%~dp0result.txt" >nul
 echo.
 echo Done. The keyboard goes back to Linux.
 ping -n 16 127.0.0.1 >nul
-exit /b
+exit /b 0
 :run
 echo ^> %*>> "%R%"
 "%K%" %* >> "%R%" 2>&1

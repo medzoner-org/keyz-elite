@@ -23,13 +23,16 @@ finish() {
   trap - EXIT
   trap '' INT TERM HUP # Nothing may interrupt the return of the keyboard.
   echo "Stopping Windows, the keyboard comes back (2 minutes at most)..."
-  if ! timeout 180 "${compose[@]}" stop; then
+  if ! timeout -k 10 180 "${compose[@]}" stop; then
     echo "WINDOWS IS STILL RUNNING and may hold the keyboard. Run: docker kill keyz-windows"
     status=1
   fi
-  if [ "$games" = active ] && ! timeout 30 systemctl --user start keyz-games.service; then
+  if [ "$games" = active ] && ! timeout -k 10 30 systemctl --user start keyz-games.service; then
     echo "Game lighting did not restart. Run: systemctl --user start keyz-games"
     status=1
+  fi
+  if [ "$status" -ne 0 ]; then
+    echo "The lighting may not be restored. To restore it by hand, see docs/windows.md."
   fi
   echo "If the keyboard does not answer, unplug it and plug it back."
   exit "$status"
@@ -39,17 +42,17 @@ trap 'exit 1' INT TERM HUP
 rm -f "$result" || exit 1
 # before.json must only ever belong to this trial.
 if [ -e "$shared/before.json" ]; then mv -f "$shared/before.json" "$shared/previous-before.json" || exit 1; fi
-if [ "$games" = active ]; then timeout 30 systemctl --user stop keyz-games.service || exit 1; fi
+if [ "$games" = active ]; then timeout -k 10 30 systemctl --user stop keyz-games.service || exit 1; fi
 echo "Windows restarts with the keyboard. Go on with the mouse: http://127.0.0.1:8006"
-timeout 300 "${compose[@]}" up -d || exit 1
+timeout -k 10 300 "${compose[@]}" up -d || exit 1
 echo "In Windows, open the Shared folder and double-click try.bat (2 hours at most)."
 for _ in $(seq 3600); do
   if tail -n 1 "$result" 2>/dev/null | grep -q '^END'; then
     grep -q '^FAILED' "$result" || { echo "Trial finished: bin/windows/result.txt"; exit 0; }
-    echo "A step failed, the lighting may not be restored: see bin/windows/result.txt"
+    echo "A step failed: see bin/windows/result.txt"
     exit 1
   fi
   sleep 2
 done
-echo "No result received, the lighting may not be restored."
+echo "No result received."
 exit 1
