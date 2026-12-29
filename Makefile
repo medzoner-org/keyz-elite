@@ -37,6 +37,7 @@ desktop-windows: check-version ui
 windows-shared: cli-windows desktop-windows
 	mkdir -p bin/windows
 	@flock -n bin/windows.lock true || { echo "A trial is running." >&2; exit 1; }
+	rm -rf bin/windows/running
 	cp bin/keyz.exe bin/keyz-desktop.exe bin/windows/
 	sed "s/$$/\r/" packaging/windows-vm/try.bat > bin/windows/try.bat
 

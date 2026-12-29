@@ -31,7 +31,7 @@ figurent pas.
 | Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
-| Windows | Effets et luminosité essayés sous Windows 11, rien de publié | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet `rainbow` appliqué. Reste à confirmer depuis l’application : annulation, luminosité et « garder ce réglage ». Suite : profils, touches et macros, icône et installateur. |
+| Windows | Effets et luminosité essayés sous Windows 11, rien de publié | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet, luminosité et « garder ce réglage » confirmés sur le clavier. Reste à confirmer depuis l’application : l’annulation. Suite : profils, touches et macros, icône et installateur. |
 
 La `1.0.0` demande que les parcours publics soient documentés et validés sur le
 clavier, procédure de récupération comprise.
