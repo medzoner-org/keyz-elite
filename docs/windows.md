@@ -1,0 +1,41 @@
+# Essayer la version Windows
+
+Les programmes Windows sont expérimentaux et ne sont pas publiés. Une machine
+virtuelle Windows 11, dans Docker, permet de les essayer sans PC Windows.
+
+Il faut Docker avec Compose, KVM (`/dev/kvm`), 8 Go de mémoire libre et environ
+64 Go de disque. Au premier lancement, l’image
+[dockurr/windows](https://github.com/dockur/windows) télécharge et installe
+Windows, dont la licence s’applique. Compter une demi-heure ou plus.
+
+## Sans le clavier
+
+```sh
+make windows       # fabrique les programmes et ouvre Windows
+make windows-stop  # l’arrête
+```
+
+Windows s’affiche sur <http://127.0.0.1:8006>, accessible depuis ce PC seulement.
+Les programmes sont dans le dossier **Shared** du bureau, qui correspond à
+`bin/windows` dans le dépôt.
+
+## Avec le clavier
+
+Brancher le clavier directement sur le PC, fermer l’application KEYZ et ouvrir la
+page ci-dessus, puis :
+
+```sh
+make windows-keyboard
+```
+
+**Le clavier quitte Linux pendant l’essai : continuer à la souris.** Dans
+**Shared**, lancer `try.bat`. Il sauvegarde l’éclairage, ouvre l’application, puis
+remet l’éclairage quand elle est fermée. Windows s’arrête ensuite et le clavier
+revient. Les mesures sont dans `bin/windows/result.txt` et la sauvegarde dans
+`bin/windows/before.json`.
+
+Sans résultat au bout de deux heures, ou si le terminal est fermé, Windows
+s’arrête aussi. Si le clavier ne répond plus, le débrancher puis le rebrancher.
+
+Le disque de Windows est dans le volume Docker `keyz-windows_storage`. Le
+supprimer efface cette installation de Windows.

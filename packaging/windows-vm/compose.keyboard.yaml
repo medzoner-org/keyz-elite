@@ -1,0 +1,9 @@
+# Hands the wired keyboard over to Windows. Used by try-keyboard.sh only.
+services:
+  windows:
+    environment:
+      ARGUMENTS: "-device usb-host,vendorid=0x258a,productid=0x019d"
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+    device_cgroup_rules:
+      - "c 189:* rwm"

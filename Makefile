@@ -6,7 +6,7 @@ export VERSION
 APPIMAGE_OUTPUT ?= bin
 export APPIMAGE_OUTPUT APPIMAGE_RUNTIME APPIMAGE_MKSQUASHFS APPIMAGE_MKSQUASHFS_SHA256
 
-.PHONY: check-version all deps ui build cli cli-windows desktop-windows deb appdir appimage test test-evdev-trial-guards e2e lint fmt check
+.PHONY: check-version all deps ui build cli cli-windows desktop-windows windows-shared windows windows-stop windows-keyboard deb appdir appimage test test-evdev-trial-guards e2e lint fmt check
 all: check
 
 deps:
@@ -32,6 +32,22 @@ cli-windows: check-version
 
 desktop-windows: check-version ui
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags "-H windowsgui -X keyz-elite-400/internal/buildinfo.version=$$VERSION" -tags production -o bin/keyz-desktop.exe ./cmd/desktop
+
+# Windows in a virtual machine, see docs/windows.md.
+windows-shared: cli-windows desktop-windows
+	mkdir -p bin/windows
+	cp bin/keyz.exe bin/keyz-desktop.exe bin/windows/
+	sed "s/$$/\r/" packaging/windows-vm/try.bat > bin/windows/try.bat
+
+windows: windows-shared
+	docker compose -f packaging/windows-vm/compose.yaml up -d
+	@echo "Windows: http://127.0.0.1:8006"
+
+windows-stop:
+	docker compose -f packaging/windows-vm/compose.yaml stop
+
+windows-keyboard: windows-shared
+	packaging/windows-vm/try-keyboard.sh
 
 deb: build
 	sh packaging/build-deb.sh "$$VERSION"

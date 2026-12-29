@@ -254,7 +254,8 @@ the selected **Respire** effect. Remapping and macros are plans only:
 they do not read keystrokes, inject input, or modify the system.
 
 See the [roadmap](ROADMAP.md), [protocol notes](docs/protocol/README.md),
-and [development AppImage instructions](docs/appimage.md). These detailed
+[development AppImage instructions](docs/appimage.md)
+and [Windows trial instructions](docs/windows.md). These detailed
 references are currently in French.
 
 ## License
