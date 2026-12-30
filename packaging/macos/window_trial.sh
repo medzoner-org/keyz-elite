@@ -3,11 +3,13 @@
 # picture of the screen, then checks that it closes by itself on SIGTERM.
 set -eu
 program="$1/Contents/MacOS/keyz-desktop"
+work=$(mktemp -d)
+pid=
+trap '[ -z "$pid" ] || kill -9 "$pid" 2>/dev/null || true; rm -rf "$work"' EXIT
 "$program" &
 pid=$!
-trap 'kill -9 $pid 2>/dev/null || true' EXIT
 
-cat >"${TMPDIR:-/tmp}/windows.swift" <<'S'
+cat >"$work/windows.swift" <<'S'
 import CoreGraphics
 import Foundation
 let pid = Int(CommandLine.arguments[1])!
@@ -19,9 +21,9 @@ let found = windows.contains { window in
 }
 exit(found ? 0 : 1)
 S
-swiftc -o "${TMPDIR:-/tmp}/windows" "${TMPDIR:-/tmp}/windows.swift"
+swiftc -o "$work/windows" "$work/windows.swift"
 tries=0
-until "${TMPDIR:-/tmp}/windows" $pid; do
+until "$work/windows" $pid; do
 	tries=$((tries + 1))
 	if [ $tries -ge 30 ] || ! kill -0 $pid; then echo "the window did not open" >&2; exit 1; fi
 	sleep 1
