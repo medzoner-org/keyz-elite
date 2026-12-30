@@ -279,7 +279,8 @@ they do not read keystrokes, inject input, or modify the system.
 
 See the [roadmap](ROADMAP.md), [protocol notes](docs/protocol/README.md),
 [development AppImage instructions](docs/appimage.md)
-and [Windows trial instructions](docs/windows.md). These detailed
+[Windows trial instructions](docs/windows.md)
+and [macOS trial instructions](docs/macos.md) (read-only command line). These detailed
 references are currently in French.
 
 ## License
