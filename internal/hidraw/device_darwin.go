@@ -1,6 +1,6 @@
 // Package hidraw implements the Feature-report transport.
 //
-// On macOS, Send only accepts queries: writes have not been tried on that system.
+// On macOS, Send only accepts queries and lighting profiles.
 package hidraw
 
 /*
@@ -58,6 +58,8 @@ import (
 	"unsafe"
 
 	"keyz-elite-400/internal/keyz"
+	"keyz-elite-400/internal/privatefile"
+	"keyz-elite-400/internal/statedir"
 )
 
 const (
@@ -148,6 +150,7 @@ func identify(service C.io_service_t) (string, bool) {
 type Connection string
 
 type Device struct {
+	lock       *os.File
 	ref        C.IOHIDDeviceRef
 	connection Connection
 }
@@ -155,8 +158,9 @@ type Device struct {
 func (d *Device) Connection() Connection { return d.connection }
 
 // Open shares the interface: seizing it would also take its other collections, such as
-// the media keys, away from macOS. Another program can thus answer between two reports,
-// which the headers and the repeated reads of the engine only make unlikely to pass.
+// the media keys, away from macOS. A lock keeps the other KEYZ programs of the user away.
+// Any other program can still answer between two reports, which the headers and the
+// repeated reads of the engine only make unlikely to pass.
 func Open(ctx context.Context, path string) (*Device, error) {
 	id, err := strconv.ParseUint(path, 10, 64)
 	if err != nil {
@@ -173,20 +177,46 @@ func Open(ctx context.Context, path string) (*Device, error) {
 	if actual, ok := identify(service); !ok || actual != path {
 		return nil, errors.New("unexpected USB identity or HID collection")
 	}
+	lock, err := acquire()
+	if err != nil {
+		return nil, fmt.Errorf("exclusive keyboard lock (close other clients): %w", err)
+	}
+	ref, err := openService(service)
+	if err != nil {
+		return nil, errors.Join(err, lock.Close())
+	}
+	return &Device{lock: lock, ref: ref, connection: Connection(path)}, nil
+}
+
+// acquire never waits.
+func acquire() (*os.File, error) {
+	dir, _, err := statedir.Open()
+	if err != nil {
+		return nil, err
+	}
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	return privatefile.Lock(root, "keyboard.lock", privatefile.Exclusive)
+}
+
+func openService(service C.io_service_t) (C.IOHIDDeviceRef, error) {
 	ref := C.IOHIDDeviceCreate(C.kCFAllocatorDefault, service)
 	if ref == 0 {
-		return nil, errors.New("HID device unavailable")
+		return 0, errors.New("HID device unavailable")
 	}
 	if err := check(C.IOHIDDeviceOpen(ref, C.kIOHIDOptionsTypeNone)); err != nil {
 		C.CFRelease(C.CFTypeRef(ref))
-		return nil, fmt.Errorf("HID open: %w", err)
+		return 0, fmt.Errorf("HID open: %w", err)
 	}
-	return &Device{ref: ref, connection: Connection(path)}, nil
+	return ref, nil
 }
 
 // Send cannot be interrupted once macOS has started the request, nor can Receive.
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
-	if !keyz.IsQuery(report) {
+	if !keyz.IsQuery(report) && !keyz.IsProfileWrite(report) {
 		return ErrUnsupported
 	}
 	if err := ctx.Err(); err != nil {
@@ -218,5 +248,5 @@ func (d *Device) Receive(ctx context.Context) ([]byte, error) {
 func (d *Device) Close() error {
 	err := check(C.IOHIDDeviceClose(d.ref, C.kIOHIDOptionsTypeNone))
 	C.CFRelease(C.CFTypeRef(d.ref))
-	return err
+	return errors.Join(err, d.lock.Close())
 }

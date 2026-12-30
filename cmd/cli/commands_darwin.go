@@ -2,10 +2,8 @@ package main
 
 import "slices"
 
-const usage = "Usage: keyz version | discover | identify | status | animation | power | effects | backup PATH | keys status\n" +
-	"This macOS build is experimental and only reads the keyboard."
-
-// commands are the ones which only read the lighting.
-var commands = []string{"discover", "identify", "status", "animation", "power", "effects", "backup"}
+const usage = "Usage: keyz version | discover | identify | status | animation | power | effects | backup PATH | " +
+	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP | keys status\n" +
+	"This macOS build is experimental and never changes the keys."
 
 func supportsKeys(args []string) bool { return slices.Equal(args, []string{"status"}) }

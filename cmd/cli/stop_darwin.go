@@ -1,9 +1,16 @@
 package main
 
-import "context"
+import (
+	"context"
+	"os"
+	"os/signal"
+	"syscall"
+)
 
-// untilStopped leaves the signals to the system: IOKit requests ignore ctx, and nothing
-// has to be restored since this build only reads the keyboard.
+// untilStopped cancels the context on the first stop signal, so that a write can still
+// be rolled back. The next one ends the program: IOKit requests ignore the context.
 func untilStopped(ctx context.Context) (context.Context, context.CancelFunc) {
-	return context.WithCancel(ctx)
+	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	context.AfterFunc(ctx, stop)
+	return ctx, stop
 }

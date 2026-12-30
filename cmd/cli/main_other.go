@@ -21,6 +21,12 @@ import (
 // rolls the write back.
 const budget = 30 * time.Second
 
+// commands are the ones which only concern the lighting.
+var commands = []string{
+	"discover", "identify", "status", "animation", "power", "effects",
+	"backup", "restore", "brightness", "effect",
+}
+
 func main() { os.Exit(execute()) }
 
 func execute() int {

@@ -276,7 +276,7 @@ Les tests du navigateur simulent l’application et ne touchent jamais à l’US
 cli` compile la CLI sans Node ni GTK. `make deb VERSION=0.3.0~dev1` construit un
 paquet local. L’[assemblage AppImage](docs/appimage.md) reste expérimental.
 La version Windows s’[essaie dans une machine virtuelle](docs/windows.md).
-Une [version macOS](docs/macos.md) expérimentale lit seulement le clavier.
+Une [version macOS](docs/macos.md) expérimentale lit le clavier et change son éclairage.
 
 ### Publication
 

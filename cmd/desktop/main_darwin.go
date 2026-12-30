@@ -13,7 +13,8 @@ func newKeyboard() *Keyboard {
 	return &Keyboard{discover: hidraw.Discover, open: openKeyboard, recovery: recoveryPath, drawings: stateRoot}
 }
 
-// readOnly makes the interface hide the writes, which the macOS transport refuses anyway.
+// readOnly makes the interface hide the writes, until those of the command line have been
+// tried on a real keyboard.
 func readOnly() {
 	if hidpolicy.Check(hidpolicy.Write) != nil {
 		return // Already read-only, or off.

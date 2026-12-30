@@ -8,19 +8,27 @@ import (
 	"testing"
 
 	"keyz-elite-400/internal/keyz"
+	"keyz-elite-400/internal/privatefile"
 )
 
-func TestSendRefusesEveryWrite(t *testing.T) {
+func TestSendOnlyWritesLighting(t *testing.T) {
 	profile, err := keyz.WriteReport(keyz.Profile{10: 1, 0x38: 0xff, 0x39: 0xff, 0x3a: 20, 126: 0x5a, 127: 0xa5})
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A cancelled context stops an accepted report before the missing device.
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := (&Device{}).Send(cancelled, profile); !errors.Is(err, context.Canceled) {
+		t.Errorf("profile: %v", err)
+	}
+	profile[len(profile)-1] = 1
 	colors, err := keyz.Drawing{}.Report()
 	if err != nil {
 		t.Fatal(err)
 	}
 	for name, report := range map[string]keyz.Report{
-		"empty": {}, "profile": profile, "colors": colors,
+		"empty": {}, "altered profile": profile, "colors": colors,
 		"keys": keyz.FactoryKeymap().Report(), "macros": keyz.MacroBlock{}.Report(),
 	} {
 		if err := (&Device{}).Send(context.Background(), report); !errors.Is(err, ErrUnsupported) {
@@ -53,4 +61,23 @@ func TestOpenRefusesOtherDevices(t *testing.T) {
 			t.Errorf("%q opened", path)
 		}
 	}
+}
+
+func TestOnlyOneProgramAtATime(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	first, err := acquire()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := acquire(); !errors.Is(err, privatefile.ErrBusy) {
+		t.Errorf("second lock: %v", err)
+	}
+	if err := first.Close(); err != nil {
+		t.Fatal(err)
+	}
+	again, err := acquire()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = again.Close()
 }
