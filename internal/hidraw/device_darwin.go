@@ -9,15 +9,10 @@ package hidraw
 #include <IOKit/hid/IOHIDDevice.h>
 #include <IOKit/hid/IOHIDKeys.h>
 
-static int numberValue(CFTypeRef value) {
-	int number = -1;
-	if (value && CFGetTypeID(value) == CFNumberGetTypeID()) CFNumberGetValue(value, kCFNumberIntType, &number);
-	return number;
-}
-
 static int numberProperty(io_service_t service, CFStringRef key) {
 	CFTypeRef value = IORegistryEntryCreateCFProperty(service, key, kCFAllocatorDefault, 0);
-	int number = numberValue(value);
+	int number = -1;
+	if (value && CFGetTypeID(value) == CFNumberGetTypeID()) CFNumberGetValue(value, kCFNumberIntType, &number);
 	if (value) CFRelease(value);
 	return number;
 }
@@ -29,21 +24,14 @@ static bool isUSB(io_service_t service) {
 	return usb;
 }
 
-// hasUsage searches the top-level collections of the interface: macOS shows a single
-// device for all of them.
-static bool hasUsage(io_service_t service, int page, int usage) {
-	CFTypeRef pairs = IORegistryEntryCreateCFProperty(service, CFSTR(kIOHIDDeviceUsagePairsKey), kCFAllocatorDefault, 0);
-	bool found = false;
-	if (pairs && CFGetTypeID(pairs) == CFArrayGetTypeID()) {
-		for (CFIndex i = 0; i < CFArrayGetCount(pairs) && !found; i++) {
-			CFTypeRef pair = CFArrayGetValueAtIndex(pairs, i);
-			found = CFGetTypeID(pair) == CFDictionaryGetTypeID() &&
-				numberValue(CFDictionaryGetValue(pair, CFSTR(kIOHIDDeviceUsagePageKey))) == page &&
-				numberValue(CFDictionaryGetValue(pair, CFSTR(kIOHIDDeviceUsageKey))) == usage;
-		}
+// copyDescriptor returns NULL when there is none.
+static CFDataRef copyDescriptor(io_service_t service) {
+	CFTypeRef value = IORegistryEntryCreateCFProperty(service, CFSTR(kIOHIDReportDescriptorKey), kCFAllocatorDefault, 0);
+	if (value && CFGetTypeID(value) != CFDataGetTypeID()) {
+		CFRelease(value);
+		return NULL;
 	}
-	if (pairs) CFRelease(pairs);
-	return found;
+	return value;
 }
 
 static int vendorOf(io_service_t service) { return numberProperty(service, CFSTR(kIOHIDVendorIDKey)); }
@@ -60,6 +48,7 @@ static io_service_t findDevice(uint64_t id) {
 import "C"
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -74,8 +63,6 @@ import (
 const (
 	vendorID  = 0x258a
 	productID = 0x019d
-	usagePage = 0xff02
-	usage     = 0x02
 	size      = len(keyz.Report{})
 )
 
@@ -136,9 +123,18 @@ func Discover() ([]string, error) {
 	return found, nil
 }
 
+func descriptor(service C.io_service_t) []byte {
+	data := C.copyDescriptor(service)
+	if data == 0 {
+		return nil
+	}
+	defer C.CFRelease(C.CFTypeRef(data))
+	return C.GoBytes(unsafe.Pointer(C.CFDataGetBytePtr(data)), C.int(C.CFDataGetLength(data)))
+}
+
 func identify(service C.io_service_t) (string, bool) {
 	if C.vendorOf(service) != vendorID || C.productOf(service) != productID ||
-		!bool(C.isUSB(service)) || !bool(C.hasUsage(service, usagePage, usage)) {
+		!bool(C.isUSB(service)) || !bytes.Contains(descriptor(service), []byte(vendorCollection)) {
 		return "", false
 	}
 	var id C.uint64_t
@@ -188,6 +184,7 @@ func Open(ctx context.Context, path string) (*Device, error) {
 	return &Device{ref: ref, connection: Connection(path)}, nil
 }
 
+// Send cannot be interrupted once macOS has started the request, nor can Receive.
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
 	if !keyz.IsQuery(report) {
 		return ErrUnsupported

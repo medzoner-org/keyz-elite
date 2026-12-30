@@ -27,10 +27,6 @@ const (
 	feature    = (3 << 30) | (size << 16) | ('H' << 8)
 )
 
-const vendorCollection = "\x06\x02\xff\x09\x02\xa1\x01\x85\x09\x15\x00\x26\xff\x00\x75\x08" +
-	"\x95\x07\x09\x02\x81\x00\x15\x00\x26\xff\x00\x19\x01\x29\x02" +
-	"\x75\x08\x96\x07\x02\xb1\x02\xc0"
-
 var nodeName = regexp.MustCompile(`^hidraw[0-9]+$`)
 
 func Discover() ([]string, error) { return discover("/sys/class/hidraw") }

@@ -7,11 +7,9 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"os/signal"
 	"path/filepath"
 	"slices"
 	"strconv"
-	"syscall"
 
 	"keyz-elite-400/internal/engine"
 	"keyz-elite-400/internal/hidpolicy"
@@ -23,12 +21,6 @@ type spec struct {
 	cmd    string
 	path   string
 	change keyz.Change
-}
-
-// untilStopped cancels the context on a stop signal, so that a preview can still
-// restore the lighting.
-func untilStopped(ctx context.Context) (context.Context, context.CancelFunc) {
-	return signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 }
 
 // runKeyboard runs a validated command on the only connected keyboard.
