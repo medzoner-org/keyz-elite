@@ -54,4 +54,8 @@ On 29 December 2026, the user did the same from the Windows app, in a Windows 11
 virtual machine: Caps Lock wrote `b`, F9 played a two-key macro, then the factory keys
 came back. A separate read from Linux showed the factory keys and no macro.
 
+On 30 December 2026, the user sent a two-key macro on F9 from the Linux app, version
+`0.12.0`, and confirmed that it played. A separate read showed only F9 changed and a
+stored macro, then the factory keys and no macro after **Restore factory keys**.
+
 Keep the `WIN/IOS` switch on `WIN`: `IOS` swaps modifier keys.
