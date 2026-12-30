@@ -86,6 +86,16 @@ func WriteReport(p Profile) (Report, error) {
 	return report, nil
 }
 
+// IsQuery reports whether report only asks the wired keyboard for data.
+func IsQuery(report Report) bool {
+	for _, query := range []Query{IdentityQuery(), ProfileQuery(), KeymapQuery(), MacroQuery()} {
+		if report == query.Report() {
+			return true
+		}
+	}
+	return false
+}
+
 // IsProfileWrite reports whether report is exactly the one WriteReport builds for
 // a supported profile.
 func IsProfileWrite(report Report) bool {

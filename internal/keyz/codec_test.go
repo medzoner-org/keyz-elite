@@ -188,3 +188,27 @@ func TestIsProfileWrite(t *testing.T) {
 		}
 	}
 }
+
+func TestIsQuery(t *testing.T) {
+	for _, query := range []Query{IdentityQuery(), ProfileQuery(), KeymapQuery(), MacroQuery()} {
+		report := query.Report()
+		if !IsQuery(report) {
+			t.Errorf("query % x refused", report[:8])
+		}
+		report[len(report)-1] = 1
+		if IsQuery(report) {
+			t.Errorf("altered query % x accepted", report[:8])
+		}
+	}
+	drawing, err := Drawing{}.Report()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, report := range map[string]Report{
+		"empty": {}, "keys": FactoryKeymap().Report(), "macros": MacroBlock{}.Report(), "colors": drawing,
+	} {
+		if IsQuery(report) {
+			t.Errorf("%s accepted", name)
+		}
+	}
+}

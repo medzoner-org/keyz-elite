@@ -1,3 +1,5 @@
+//go:build windows || darwin
+
 package main
 
 import (
@@ -15,19 +17,9 @@ import (
 	"keyz-elite-400/internal/keyz"
 )
 
-const usage = "Usage: keyz version | discover | identify | status | animation | power | effects | backup PATH | " +
-	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP\n" + keysUsage + "\n" +
-	"This Windows build is experimental."
-
 // budget leaves room for a slow write after retried reads: running out of time then
 // rolls the write back.
 const budget = 30 * time.Second
-
-// commands are the ones which only concern the lighting.
-var commands = []string{
-	"discover", "identify", "status", "animation", "power", "effects",
-	"backup", "restore", "brightness", "effect",
-}
 
 func main() { os.Exit(execute()) }
 
@@ -55,7 +47,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		_, err := fmt.Fprintln(out, "keyz", buildinfo.Read())
 		return err
 	}
-	if args[0] == "keys" {
+	if args[0] == "keys" && supportsKeys(args[1:]) {
 		return keysCommand(ctx, args[1:], out)
 	}
 	if !slices.Contains(commands, args[0]) {

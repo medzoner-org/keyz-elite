@@ -1,3 +1,5 @@
+//go:build unix
+
 package privatefile
 
 import (
@@ -12,7 +14,7 @@ import (
 // OpenFlags refuses a link, and never waits on a special file.
 const OpenFlags = unix.O_NOFOLLOW | unix.O_NONBLOCK
 
-// tryLock never waits. On Linux EAGAIN and EWOULDBLOCK are the same value.
+// tryLock never waits. On Linux and macOS EAGAIN and EWOULDBLOCK are the same value.
 func tryLock(f *os.File, mode LockMode) error {
 	how := unix.LOCK_SH
 	if mode == Exclusive {

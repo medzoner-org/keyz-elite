@@ -9,14 +9,6 @@ import (
 	"keyz-elite-400/internal/hidpolicy"
 )
 
-func countDiscoveries(t *testing.T) *int {
-	t.Helper()
-	calls, previous := 0, discover
-	discover = func() ([]string, error) { calls++; return nil, nil }
-	t.Cleanup(func() { discover = previous })
-	return &calls
-}
-
 func TestOtherCommandsNeverReachTheKeyboard(t *testing.T) {
 	calls := countDiscoveries(t)
 	for _, args := range [][]string{
