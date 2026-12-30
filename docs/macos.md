@@ -7,7 +7,7 @@ aucune version publiée ne la contient.
 
 La CI la compile pour les Mac Apple Silicon et la teste sans clavier. Le programme est
 l’artefact `keyz-macos-…` de la dernière
-[exécution réussie sur `main`](https://github.com/medzoner-org/keyz-elite/actions/workflows/ci.yml?query=branch%3Amain+is%3Asuccess),
+[exécution réussie sur `main`](https://github.com/medzoner-org/keyz-elite/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess),
 gardé sept jours et réservé aux personnes connectées à GitHub. Pour le compiler soi-même, il faut
 Go et les outils en ligne de commande de Xcode, puis `make cli-macos`, qui crée
 `bin/keyz-macos`.
