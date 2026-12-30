@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"keyz-elite-400/internal/localprofile"
+	"keyz-elite-400/internal/statedir"
 )
 
 func TestLocalProfilesBridgeRoundTripWithHIDOff(t *testing.T) {
@@ -136,19 +137,22 @@ func TestLocalProfilesBridgeRejectsInvalidInput(t *testing.T) {
 func TestLocalProfilesExportRefusesStateDirectoryAndSymlinkAlias(t *testing.T) {
 	t.Setenv("KEYZ_HID_MODE", "off")
 	home := filepath.Join(t.TempDir(), "missing", "state")
-	t.Setenv("XDG_STATE_HOME", home)
-	t.Setenv("LocalAppData", home)
+	setStateHome(t, home)
+	state, err := statedir.Path()
+	if err != nil {
+		t.Fatal(err)
+	}
 	binding := &LocalProfiles{library: desktopProfileLibrary}
 	entry, err := binding.Create("Night", "static", 20)
 	if err != nil {
 		t.Fatal(err)
 	}
-	internal := filepath.Join(home, "keyz-elite-400", profileLibraryDir)
+	internal := filepath.Join(state, profileLibraryDir)
 	alias := filepath.Join(t.TempDir(), "alias")
 	if err := os.Symlink(internal, alias); err != nil {
 		t.Fatal(err)
 	}
-	for _, path := range []string{internal, alias, filepath.Join(alias, string(entry.ID)), filepath.Join(home, "keyz-elite-400")} {
+	for _, path := range []string{internal, alias, filepath.Join(alias, string(entry.ID)), state} {
 		binding.savePath = func() (string, error) { return filepath.Join(path, "export.json"), nil }
 		if ok, err := binding.Export(entry.ID, entry.Revision); ok || !errors.Is(err, errInsideState) {
 			t.Fatalf("export into application state accepted: %t, %v", ok, err)

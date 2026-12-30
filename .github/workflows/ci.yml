@@ -72,10 +72,10 @@ jobs:
           path: bin/window.png
           retention-days: 7
 
-  # Experimental: the command line, which only reads the keyboard.
+  # Experimental: the programs only read the keyboard.
   macos:
     runs-on: macos-26
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -83,21 +83,43 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version: "1.27.1"
-      - run: make cli-macos
-      - run: |
-          packages="./cmd/cli ./internal/buildinfo ./internal/engine ./internal/hidpolicy ./internal/hidraw ./internal/keyconfig ./internal/keyz ./internal/macrolibrary ./internal/privatefile ./internal/statedir"
-          go vet -mod=readonly $packages
-          go test -mod=readonly -race $packages
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.16.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci --no-audit --no-fund
+      - run: make cli-macos desktop-macos
+      - env:
+          CGO_LDFLAGS: -framework UniformTypeIdentifiers
+        run: |
+          packages="./cmd/cli ./cmd/desktop ./internal/buildinfo ./internal/engine ./internal/hidpolicy ./internal/hidraw ./internal/keyconfig ./internal/keyz ./internal/localprofile ./internal/macrolibrary ./internal/privatefile ./internal/statedir"
+          go vet -mod=readonly -tags production $packages
+          go test -mod=readonly -tags production -race $packages
       - name: Run the program without a keyboard
         run: |
           bin/keyz-macos version
           test "$(bin/keyz-macos discover)" = "[]"
           codesign --verify --verbose bin/keyz-macos
+          for program in bin/keyz-macos bin/keyz-desktop-macos; do
+            xcrun vtool -show-build $program | grep "minos 13.0"
+          done
+      - name: Open and close the application
+        run: |
+          sh packaging/macos/window_trial.sh "bin/KEYZ Elite 400.app" bin/window.png
+          ditto -c -k --keepParent "bin/KEYZ Elite 400.app" bin/keyz-desktop-macos.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: keyz-macos-${{ github.run_attempt }}
-          path: bin/keyz-macos
+          path: |
+            bin/keyz-macos
+            bin/keyz-desktop-macos.zip
           if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-window-${{ github.run_attempt }}
+          path: bin/window.png
           retention-days: 7
 
   browser:

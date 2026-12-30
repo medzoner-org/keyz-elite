@@ -46,7 +46,7 @@
   <h2 id="about-title" class="text-lg font-medium">{t("About")}</h2>
   <p class="mt-2 text-sm text-zinc-300">
     {t(
-      "Unofficial Linux configurator for the wired The G-Lab KEYZ Elite 400. This project is not affiliated with The G-Lab.",
+      "Unofficial configurator for the wired The G-Lab KEYZ Elite 400. This project is not affiliated with The G-Lab.",
     )}
   </p>
   <p class="mt-1 text-sm text-zinc-400">{t("Apache License 2.0")}</p>

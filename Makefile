@@ -6,7 +6,7 @@ export VERSION
 APPIMAGE_OUTPUT ?= bin
 export APPIMAGE_OUTPUT APPIMAGE_RUNTIME APPIMAGE_MKSQUASHFS APPIMAGE_MKSQUASHFS_SHA256
 
-.PHONY: check-version all deps ui build cli cli-macos cli-windows desktop-windows installer-windows windows-shared windows windows-stop windows-keyboard deb appdir appimage test test-evdev-trial-guards e2e lint fmt check
+.PHONY: check-version all deps ui build cli cli-macos desktop-macos cli-windows desktop-windows installer-windows windows-shared windows windows-stop windows-keyboard deb appdir appimage test test-evdev-trial-guards e2e lint fmt check
 all: check
 
 deps:
@@ -31,8 +31,13 @@ cli-windows: check-version
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz.exe ./cmd/cli
 
 # On a Mac only: IOKit needs its SDK. Experimental, reads only.
+cli-macos desktop-macos: export MACOSX_DEPLOYMENT_TARGET = 13.0
 cli-macos: check-version
 	GOOS=darwin CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz-macos ./cmd/cli
+
+desktop-macos: check-version ui
+	GOOS=darwin CGO_ENABLED=1 CGO_LDFLAGS="-framework UniformTypeIdentifiers" go build -mod=readonly -trimpath $(LDFLAGS) -tags production -o bin/keyz-desktop-macos ./cmd/desktop
+	sh packaging/macos/build-app.sh bin/keyz-desktop-macos "$$VERSION"
 
 desktop-windows: check-version ui
 	go run github.com/tc-hib/go-winres@v0.3.3 make --in packaging/windows/winres.json --out cmd/desktop/rsrc --arch amd64 \

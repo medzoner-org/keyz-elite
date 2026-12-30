@@ -7,11 +7,14 @@ import (
 )
 
 // useStateHome keeps a test away from the real recovery backup on every system.
-func useStateHome(t *testing.T) {
+func useStateHome(t *testing.T) { t.Helper(); setStateHome(t, t.TempDir()) }
+
+// setStateHome covers Linux, Windows and macOS, in this order.
+func setStateHome(t *testing.T, dir string) {
 	t.Helper()
-	dir := t.TempDir()
 	t.Setenv("XDG_STATE_HOME", dir)
 	t.Setenv("LocalAppData", dir)
+	t.Setenv("HOME", dir)
 }
 
 // private is not checked on Windows, which has no permission bits.
