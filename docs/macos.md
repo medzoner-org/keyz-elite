@@ -38,20 +38,27 @@ Le 30 décembre 2026, ces trois commandes ont lu un vrai clavier sur un Mac M5 P
 l’autorisation décrite plus bas : `static` à 100 %, touches d’usine, aucune macro, comme
 sous Linux. L’application et les changements d’éclairage restent à essayer.
 
-Pour changer l’éclairage, fermer d’abord l’application :
+Pour changer l’éclairage, fermer d’abord l’application et tout autre logiciel du clavier.
+Lancer les commandes une par une et **s’arrêter à la première erreur** :
 
 ```sh
-./keyz-macos backup avant.json              # à garder jusqu’à la fin de l’essai
-./keyz-macos effect breathe avant.json
-./keyz-macos restore avant.json
-./keyz-macos brightness 40 avant.json
-./keyz-macos restore avant.json
+avant="avant-$(date +%Y%m%d-%H%M%S).json"    # un nouveau fichier à chaque essai
+./keyz-macos backup "$avant"
+./keyz-macos effect breathe "$avant"
+./keyz-macos restore "$avant"
+./keyz-macos brightness 40 "$avant"
+./keyz-macos restore "$avant"
 ./keyz-macos status                         # comme au départ
 ```
 
+Garder la sauvegarde jusqu’à ce que `status` confirme l’état de départ. `restore` rend tout
+le profil sauvegardé, anti-rebond et mise en veille compris.
+
 Un changement n’est accepté que si le clavier est encore dans l’état de la sauvegarde. Un
-seul programme KEYZ accède au clavier à la fois. Le premier Ctrl + C remet l’éclairage de
-départ ; un second arrête tout de suite, sans le remettre : utiliser alors `restore`.
+verrou écarte les autres programmes KEYZ du même utilisateur, mais pas les autres
+logiciels. Pendant un changement, le premier Ctrl + C demande le retour à l’éclairage de
+départ, qui peut échouer ; un second arrête tout de suite, sans retour. Dans les deux cas,
+vérifier avec `status`, puis utiliser `restore` si besoin.
 
 Ouvrir ensuite **KEYZ Elite 400** et lire l’éclairage du clavier. Les profils locaux et les
 macros s’enregistrent sur le disque ; l’application n’envoie rien au clavier. Les
