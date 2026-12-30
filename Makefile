@@ -31,12 +31,15 @@ cli-windows: check-version
 	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz.exe ./cmd/cli
 
 # On a Mac only: IOKit needs its SDK. Experimental, reads only.
-cli-macos desktop-macos: export MACOSX_DEPLOYMENT_TARGET = 13.0
+# Unlike MACOSX_DEPLOYMENT_TARGET, these flags are part of the key of the Go cache.
+cli-macos desktop-macos: export CGO_CFLAGS = -mmacosx-version-min=13.0
+cli-macos desktop-macos: export CGO_LDFLAGS = -mmacosx-version-min=13.0
+desktop-macos: export CGO_LDFLAGS += -framework UniformTypeIdentifiers
 cli-macos: check-version
 	GOOS=darwin CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz-macos ./cmd/cli
 
 desktop-macos: check-version ui
-	GOOS=darwin CGO_ENABLED=1 CGO_LDFLAGS="-framework UniformTypeIdentifiers" go build -mod=readonly -trimpath $(LDFLAGS) -tags production -o bin/keyz-desktop-macos ./cmd/desktop
+	GOOS=darwin CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -tags production -o bin/keyz-desktop-macos ./cmd/desktop
 	sh packaging/macos/build-app.sh bin/keyz-desktop-macos "$$VERSION"
 
 desktop-windows: check-version ui
