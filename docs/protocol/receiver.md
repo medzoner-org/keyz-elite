@@ -232,7 +232,7 @@ conserve donc sa valeur actuelle au lieu de refuser la sauvegarde.
 
 **Essai de l’anti-rebond, 26 décembre 2026.** Niveau 4 écrit et relu en USB, puis
 niveau 1 restauré et relu. L’effet à la frappe n’est pas
-établi : la commande `keyz debounce` a donc été retirée après la `v0.13.0`.
+établi : la commande `keyz debounce` a donc été retirée dans la `v1.0.0`.
 
 **Essais de la veille.** Le 26 décembre 2026, `keyz sleep 30` a été écrit et relu en
 USB, puis relu par le dongle : la valeur est conservée après débranchement. Mais

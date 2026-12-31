@@ -32,7 +32,7 @@ lancer dans le dossier de téléchargement :
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.13.0_amd64.deb
+sudo apt install ./keyz-elite-400_1.0.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -43,14 +43,14 @@ Le paquet n’active ni service ni règle udev et ne donne aucun accès au clavi
 
 ## Installer sous Windows 11 (expérimental)
 
-Télécharger `keyz-elite-400_0.13.0_setup.exe` depuis la même
+Télécharger `keyz-elite-400_1.0.0_setup.exe` depuis la même
 [version GitHub](https://github.com/medzoner-org/keyz-elite/releases), puis l’ouvrir. Il
 installe KEYZ pour votre compte, sans droits administrateur. Le fichier n’est pas signé :
 Windows peut afficher un avertissement SmartScreen. Pour vérifier le téléchargement,
 comparer le résultat de cette commande PowerShell avec le fichier `.sha256` :
 
 ```powershell
-Get-FileHash keyz-elite-400_0.13.0_setup.exe
+Get-FileHash keyz-elite-400_1.0.0_setup.exe
 ```
 
 Brancher le clavier avec son câble et fermer le logiciel du fabricant. L’application change
@@ -65,13 +65,13 @@ profils et les macros restent dans `%LOCALAPPDATA%\keyz-elite-400`.
 ## Installer sous macOS (expérimental)
 
 Il faut un Mac Apple Silicon et macOS 13 ou plus récent. Télécharger
-`keyz-elite-400_0.13.0_macos_arm64.zip` depuis la même
+`keyz-elite-400_1.0.0_macos_arm64.zip` depuis la même
 [version GitHub](https://github.com/medzoner-org/keyz-elite/releases), le décompresser et
 déplacer **KEYZ Elite 400** dans **Applications**. Pour vérifier le téléchargement, lancer
 cette commande à côté du zip et de son fichier `.sha256` :
 
 ```sh
-shasum -a 256 -c keyz-elite-400_0.13.0_macos_arm64.zip.sha256
+shasum -a 256 -c keyz-elite-400_1.0.0_macos_arm64.zip.sha256
 ```
 
 L’application n’est pas signée par un compte développeur Apple : macOS refuse la première
@@ -251,19 +251,24 @@ distinct : l’éclairage d’avant le jeu peut encore revenir.
 
 `keyz keys`, ou **Touches dans le clavier** dans l’application une fois
 autorisé, change des touches et enregistre des macros que le clavier
-filaire exécute lui-même. C’est expérimental et cela remplace toutes les
+filaire exécute lui-même. Cela remplace toutes les
 affectations déjà enregistrées : lire d’abord
 [le format et ses limites](docs/protocol/keys.md) (en anglais).
 
 ## Éclairage par jeu Steam
 
 `keyz games watch FICHIER` applique un effet ou une luminosité pendant un jeu Steam,
-puis rétablit l’éclairage précédent. C’est expérimental et confirmé sur le clavier
-avec deux jeux : voir [le format et ses limites](docs/games.md) (en anglais). Il se
+puis rétablit l’éclairage précédent. C’est confirmé sur le clavier
+avec trois jeux, deux sous Proton et un natif : voir [le format et ses limites](docs/games.md) (en anglais). Il se
 règle dans l’application, sous **Éclairage > Jeux Steam**. Un service facultatif peut
 le [lancer à l’ouverture de session](docs/games.md#start-with-your-session).
 
 ## Version et diagnostic
+
+Depuis la `1.0.0`, un changement qui casse les commandes Linux, leur sortie JSON ou les
+fichiers lus et écrits par KEYZ demande une nouvelle version majeure. Ce qui reste
+expérimental n’est pas concerné : les versions Windows et macOS, le dongle, l’import DCT et
+l’option `KEYZ_DESKTOP_PREVIEW`.
 
 `keyz version` affiche la version et le commit. **Réglages > À propos** montre aussi les
 informations système utiles à un rapport de bug ; **Copier les détails** les copie sans nom

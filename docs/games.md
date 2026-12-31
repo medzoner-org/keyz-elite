@@ -1,6 +1,6 @@
 # Lighting per Steam game
 
-Experimental, wired USB only. `keyz games watch` applies one setting while a
+Wired USB only, on Linux. `keyz games watch` applies one setting while a
 listed Steam game runs, then restores the previous lighting.
 
 ```sh

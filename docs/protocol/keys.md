@@ -1,6 +1,6 @@
 # Keys and macros run by the keyboard (`keyz-keys-v1`)
 
-Experimental, wired USB only. The keyboard stores the result: no program needs
+Wired USB only. The keyboard stores the result: no program needs
 to run on the computer afterwards. See the [example](../examples/keys-trial.json).
 
 ```sh

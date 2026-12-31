@@ -156,7 +156,7 @@
   </h2>
   <p class="mt-2 text-sm text-zinc-400">
     {t(
-      "Experimental, wired USB only. The keyboard runs these keys and macros by itself. The list starts from the last configuration verified from this computer, not from a reading of the keyboard. Keep its WIN/IOS switch on WIN.",
+      "Wired USB only. The keyboard runs these keys and macros by itself. The list starts from the last configuration verified from this computer, not from a reading of the keyboard. Keep its WIN/IOS switch on WIN.",
     )}
   </p>
 

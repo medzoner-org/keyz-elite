@@ -138,7 +138,7 @@
   </h2>
   <p class="mt-2 text-sm text-zinc-400">
     {t(
-      "Experimental, wired USB only. The keyboard changes when a game starts, then returns to its usual lighting when the game closes. Some effects flash quickly.",
+      "Wired USB only. The keyboard changes when a game starts, then returns to its usual lighting when the game closes. Some effects flash quickly.",
     )}
   </p>
 

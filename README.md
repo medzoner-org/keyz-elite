@@ -28,7 +28,7 @@ Then run these commands from the download directory:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.13.0_amd64.deb
+sudo apt install ./keyz-elite-400_1.0.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -39,14 +39,14 @@ The development AppDir is not a finished or portable AppImage.
 
 ## Install on Windows 11 (experimental)
 
-Download `keyz-elite-400_0.13.0_setup.exe` from the same
+Download `keyz-elite-400_1.0.0_setup.exe` from the same
 [GitHub release](https://github.com/medzoner-org/keyz-elite/releases) and open it. It
 installs KEYZ for your account, without administrator rights. The file is not signed, so
 Windows may show a SmartScreen warning. To check your download, compare the result of
 this PowerShell command with the `.sha256` file:
 
 ```powershell
-Get-FileHash keyz-elite-400_0.13.0_setup.exe
+Get-FileHash keyz-elite-400_1.0.0_setup.exe
 ```
 
 Plug the keyboard in with its cable and close the manufacturer's software. The app changes
@@ -60,13 +60,13 @@ Uninstall it from the Windows settings. Lighting backups, profiles and macros st
 ## Install on macOS (experimental)
 
 This version needs a Mac with Apple silicon and macOS 13 or later. Download
-`keyz-elite-400_0.13.0_macos_arm64.zip` from the same
+`keyz-elite-400_1.0.0_macos_arm64.zip` from the same
 [GitHub release](https://github.com/medzoner-org/keyz-elite/releases), unpack it and move
 **KEYZ Elite 400** to **Applications**. To check your download, run this command next to the
 zip and its `.sha256` file:
 
 ```sh
-shasum -a 256 -c keyz-elite-400_0.13.0_macos_arm64.zip.sha256
+shasum -a 256 -c keyz-elite-400_1.0.0_macos_arm64.zip.sha256
 ```
 
 The app is not signed with an Apple developer account, so macOS refuses the first opening:
@@ -274,18 +274,23 @@ the lighting from before the game may still come back.
 
 `keyz keys`, or **Keys in the keyboard** in the desktop app once
 allowed there, can remap keys and store macros that the wired keyboard
-runs by itself. It is experimental and replaces every assignment already stored; read
+runs by itself. It replaces every assignment already stored; read
 [the format and its limits](docs/protocol/keys.md) first.
 
 ## Lighting per Steam game
 
 `keyz games watch FILE` applies an effect or a brightness while a Steam game
-runs, then restores the previous lighting. It is experimental and was
-confirmed on hardware with two games; see the [format and its limits](docs/games.md).
+runs, then restores the previous lighting. It was
+confirmed on hardware with three games, two through Proton and a native one; see the [format and its limits](docs/games.md).
 Set it up in the desktop app, under **Lighting > Steam games**.
 An optional user service can [start it with your session](docs/games.md#start-with-your-session).
 
 ## Version details
+
+Since `1.0.0`, a change which breaks the Linux commands, their JSON output or the files KEYZ
+reads and writes needs a new major version. This does not cover what is still experimental:
+the Windows and macOS versions, the dongle, the DCT import, and the
+`KEYZ_DESKTOP_PREVIEW` option.
 
 `keyz version` prints the version and commit. **Settings > About** in the desktop
 app also shows the system details useful in a bug report; **Copy details** copies
@@ -308,7 +313,7 @@ the selected **Respire** effect. Remapping and macros are plans only:
 they do not read keystrokes, inject input, or modify the system.
 
 See the [roadmap](ROADMAP.md), [protocol notes](docs/protocol/README.md),
-[development AppImage instructions](docs/appimage.md)
+[development AppImage instructions](docs/appimage.md),
 [Windows trial instructions](docs/windows.md)
 and [macOS trial instructions](docs/macos.md). These detailed
 references are currently in French.

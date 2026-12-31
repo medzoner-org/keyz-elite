@@ -1,6 +1,6 @@
 # KEYZ Elite 400 — feuille de route
 
-État au 31 décembre 2026, avec la `v0.13.0`. Les essais matériels cités portent
+État au 31 décembre 2026, avec la `v1.0.0`. Les essais matériels cités portent
 sur **un seul clavier filaire**.
 
 ## Livré
@@ -18,21 +18,21 @@ sur **un seul clavier filaire**.
 | `0.11.0` | Première version Windows, expérimentale : effets, luminosité, installateur. `keyz restore` annule ensemble un effet et une luminosité. |
 | `0.12.0` | **Rupture :** `KEYZ_DESKTOP_APPLY` remplacée par une autorisation dans l’application. Sous Windows : profils locaux, touches, macros et couleurs par touche. |
 | `0.13.0` | Première version macOS, expérimentale, pour les Mac Apple Silicon : éclairage, couleurs par touche, touches, macros et profils locaux. |
+| `1.0.0` | **Rupture :** `keyz debounce` retirée. Première version stable sous Linux : éclairage par jeu, reprise après incident, récupération et coupure d’alimentation essayés sur le clavier. |
 
 Détail dans les
 [notes de version](https://github.com/medzoner-org/keyz-elite/releases).
 Les versions antérieures à la `0.8.0` datent d’avant l’ouverture du dépôt et n’y
 figurent pas.
 
-## À faire avant la 1.0
+## Encore expérimental
 
 | Sujet | État | Reste à faire |
 | --- | --- | --- |
-| Windows | Éclairage, touches, macros et profils essayés sous Windows 11, publiés à titre expérimental | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet, luminosité, annulation et « garder ce réglage » confirmés sur le clavier. Icône et installateur contrôlés en CI et essayés à la main (`make installer-windows`). Profils locaux : export, import, annulation et suppression essayés à la main, sans clavier. Une touche changée, une macro et le retour aux touches d’usine confirmés sur le clavier depuis l’application, après autorisation ; `keyz keys apply` et `reset` testés avec un clavier simulé seulement. Envoi d’un dessin par touche et retour à l’éclairage précédent confirmés sur le clavier depuis l’application. |
-| macOS | [Publié à titre expérimental](docs/macos.md) : lecture, effet, luminosité, macro, touches d’usine, dessin par touche et retour à l’éclairage précédent confirmés sur le clavier | `keyz keys apply` et `reset` non essayés sur macOS. Ne bloque pas la `1.0`. |
-
-La `1.0.0` demande que les parcours publics soient documentés et validés sur le
-clavier, procédure de récupération comprise.
+| Windows | [Éclairage, touches, macros et couleurs par touche essayés sur le clavier](docs/windows.md#essais-sur-le-clavier), dans une machine virtuelle | Essayer sur un PC Windows, et `keyz keys apply` et `reset` sur le clavier. Signer l’installateur. |
+| macOS | [Mêmes essais](docs/macos.md#essais-sur-le-clavier) sur un Mac M5 Pro | Essayer `keyz keys apply` et `reset` sur le clavier. Signer l’application. |
+| Dongle | [Lecture de l’éclairage seulement](docs/protocol/receiver.md) | Rien de prévu. |
+| Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`, aucun n’étant disponible. |
 
 ## Bloqué ou écarté
 
@@ -44,8 +44,7 @@ clavier, procédure de récupération comprise.
 | Sauvegarde des couleurs par touche et de toutes les touches | Le clavier ne permet pas de tout relire. Leur perte doit être acceptée avant l’envoi. |
 | Palette, vitesse et multicolore permanents | Palette non relisible en entier ; vitesse et multicolore disponibles en aperçu de cinq secondes. |
 | Mise en veille | [Valeur enregistrée, aucun effet constaté](docs/protocol/receiver.md#veille-et-anti-rebond) avec ou sans dongle. Commande retirée dans la `0.9.0`. |
-| Anti-rebond | [Valeur enregistrée, effet non établi](docs/protocol/receiver.md#veille-et-anti-rebond). Commande `keyz debounce` retirée après la `0.13.0`. |
-| Import DCT au-delà de l’expérimental | Testé avec des fichiers synthétiques, effet **Respire** uniquement. Aucun vrai `profile.dct` d’utilisateur disponible. |
+| Anti-rebond | [Valeur enregistrée, effet non établi](docs/protocol/receiver.md#veille-et-anti-rebond). Commande `keyz debounce` retirée dans la `1.0.0`. |
 | Audio réactif | Simulation seulement. Pas de micro ni de capture audio. |
 | Firmware | Ni mise à jour, ni modification. |
 | Écran LCD et GIF du 450 WB, autres modèles | Hors périmètre tant qu’aucun équipement correspondant n’est confirmé sur le 400. |
@@ -64,8 +63,9 @@ Les observations matérielles sont dans les
 
 ## Versionnement
 
-SemVer, tags `vMAJEUR.MINEUR.CORRECTIF`. Avant 1.0, signaler les ruptures
-dans les notes de version et incrémenter la version mineure. Après 1.0,
-une rupture du contrat public requiert une version majeure. Les formats
+SemVer, tags `vMAJEUR.MINEUR.CORRECTIF`. Depuis la `1.0.0`, une rupture du
+contrat public requiert une version majeure. Ce contrat couvre, sous Linux, les commandes
+`keyz`, leur sortie JSON et les fichiers lus et écrits par KEYZ, sauf ce qui est encore
+expérimental. Les formats
 sur disque évoluent indépendamment : lecteur compatible avant nouveau
 producteur, conservation de l'original, migration et retour arrière testés.

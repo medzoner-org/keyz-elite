@@ -1,7 +1,7 @@
 # Essayer la version Windows
 
 La version Windows est expérimentale. Une machine
-virtuelle Windows 11, dans Docker, permet de les essayer sans PC Windows.
+virtuelle Windows 11, dans Docker, permet de l’essayer sans PC Windows.
 
 Il faut les outils de compilation du projet (Go et Node, puis `make deps`), Docker
 avec Compose, KVM (`/dev/kvm`), 8 Go de mémoire libre et environ 64 Go de disque.
@@ -60,13 +60,25 @@ reçoit que le clavier.
 Le disque de Windows est dans le volume Docker `keyz-windows_storage`. Le
 supprimer efface cette installation de Windows.
 
+## Essais sur le clavier
+
+Essais de décembre 2026, dans une machine virtuelle Windows 11, avec un seul clavier :
+
+- **Ligne de commande :** lecture, sauvegarde, luminosité, effet et retour exact au réglage de
+  départ. `keyz keys apply` et `keyz keys reset` n’ont été testés qu’avec un clavier simulé.
+- **Application :** effet, luminosité, annulation et **Garder l’éclairage actuel** ; une touche
+  changée, une macro, puis retour aux touches d’usine ; envoi d’un dessin par touche, puis
+  retour à l’éclairage précédent.
+- **Sans clavier :** installateur, et export, import, annulation et suppression de profils
+  locaux.
+
 ## Fabriquer l’installateur
 
 Docker n’est pas nécessaire. En plus des outils de compilation, il faut `makensis`
 (`sudo apt install nsis`) :
 
 ```sh
-make installer-windows VERSION=0.13.0~dev1
+make installer-windows VERSION=1.0.1~dev1
 ```
 
 Le fichier `bin/keyz-elite-400_…_setup.exe` installe KEYZ sur un
