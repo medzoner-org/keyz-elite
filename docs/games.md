@@ -100,5 +100,14 @@ On 28 December 2026, with version 0.8.0, Grand Theft Auto V Enhanced was set to 
 brightness instead of an effect. The user confirmed the result, and the service log
 shows the lighting applied, then restored, in three runs in a row.
 
-Native games, crash recovery and changes made during a game have only been tested
-with a simulated keyboard and simulated processes.
+On 31 December 2026, with version 0.12.0 and the user service, the native Linux version of
+Half-Life switched the keyboard from `neon-stream` to `static`. The user confirmed three
+cases, which the service log and separate reads agree with:
+
+- the previous lighting came back when the game closed;
+- a brightness changed with Fn + ↓ during the game was kept when it closed;
+- after the service was killed with `SIGKILL` during the game, the lighting stayed as it was,
+  then the original came back when the service started again.
+
+A crash during the write itself, and unplugging the keyboard during a game, have only been
+tested with a simulated keyboard.
