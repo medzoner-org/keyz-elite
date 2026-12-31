@@ -71,8 +71,9 @@ keyz restore "$avant"
 keyz status                                 # comme au départ
 ```
 
-Garder la sauvegarde jusqu’à ce que `status` confirme l’état de départ. `restore` rend tout
-le profil sauvegardé, anti-rebond et mise en veille compris.
+Garder la sauvegarde jusqu’à ce que `restore` ait réussi : `status` ne montre que l’effet et la
+luminosité. `restore` peut aussi remettre l’anti-rebond et la mise en veille sauvegardés, mais
+refuse de les changer en même temps que l’éclairage.
 
 Un changement n’est accepté que si le clavier est encore dans l’état de la sauvegarde. Un
 verrou écarte les autres programmes KEYZ du même utilisateur, mais pas les autres
