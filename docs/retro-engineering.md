@@ -478,6 +478,22 @@ chronométrées, 21 ont répondu en 0,2 s environ, 3 ont abouti en 5,4 à 5,8 s,
 un renvoi, et 1 a échoué après 16 s. Brancher le clavier directement sur le PC reste
 préférable, d’autant que le moteur ne renvoie pas les écritures.
 
+## Essai de la récupération
+
+Essai filaire du 31 décembre 2026, application `0.12.0` sous Linux, en suivant la
+[procédure](../README.fr.md#récupération) :
+
+1. Clavier sur `neon-stream` à 80 %, effet `breathe` appliqué, puis application tuée avec
+   `SIGKILL` sans annuler ni garder l’éclairage.
+2. Clavier débranché puis rebranché : `keyz status` lit toujours `breathe`.
+3. `keyz restore` avec `recovery-backup.json` : retour confirmé, puis relu, à `neon-stream`
+   80 %.
+4. L’utilisateur confirme que l’application refuse un nouvel effet tant que la sauvegarde
+   est en place, puis l’accepte une fois le fichier déplacé.
+
+L’application a été tuée après l’écriture. Un arrêt pendant l’écriture elle-même n’a été
+testé que sur un clavier simulé.
+
 ## Suite
 
 1. Les couleurs par touche déjà enregistrées dans le clavier ne sont pas
