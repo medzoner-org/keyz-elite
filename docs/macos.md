@@ -1,59 +1,74 @@
 # Essayer la version macOS
 
-La version macOS est expérimentale : une application et une ligne de commande. Comme
-sous Windows, elles changent l’effet, la luminosité, les touches et les macros ; l’application
-dessine aussi les couleurs par touche. Aucune version publiée ne les contient.
+La version macOS est expérimentale et réservée aux Mac Apple Silicon, à partir de
+macOS 13. Un seul fichier, `keyz-elite-400_…_macos_arm64.zip`, contient l’application
+**KEYZ Elite 400** et la ligne de commande `keyz`. Comme sous Windows, elles changent
+l’effet, la luminosité, les touches et les macros ; l’application dessine aussi les
+couleurs par touche. Les jeux et le récepteur sans fil restent propres à Linux.
 
-La CI la compile pour les Mac Apple Silicon (macOS 13 ou plus récent), la teste sans
-clavier et ouvre l’application. Les deux programmes sont dans l’artefact `keyz-macos-…` de
-la dernière
-[exécution réussie sur `main`](https://github.com/medzoner-org/keyz-elite/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess),
-gardé sept jours et réservé aux personnes connectées à GitHub. Pour le compiler soi-même, il faut
-Go, Node et les outils en ligne de commande de Xcode, puis
-`make deps cli-macos desktop-macos`, qui crée `bin/keyz-macos` et `bin/KEYZ Elite 400.app`.
+## Obtenir l’application
 
+Hors d’une version publiée, la CI compile l’application, la teste sans clavier et la garde
+sept jours pour les personnes connectées à GitHub : prendre l’artefact `keyz-macos-…` de la
+dernière
+[exécution réussie sur `main`](https://github.com/medzoner-org/keyz-elite/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush+is%3Asuccess).
 **Ne pas prendre celui d’une autre branche ou d’une pull request :** son code n’est pas
-forcément relu, et la commande ci-dessous lève une protection de macOS.
+forcément relu.
 
-Les programmes ne sont pas signés par un compte développeur Apple : macOS les bloque s’ils
-viennent d’un navigateur. Dans le dossier où l’artefact est décompressé :
+Pour la compiler, il faut Go, Node et les outils en ligne de commande de Xcode, puis
+`make deps desktop-macos` ; le résultat est dans `bin/macos`.
+
+Le fichier `.sha256` permet de vérifier le téléchargement :
 
 ```sh
-ditto -x -k keyz-desktop-macos.zip .
-chmod +x keyz-macos
-# lève le blocage, pour ces deux programmes seulement
-xattr -dr com.apple.quarantine keyz-macos "KEYZ Elite 400.app"
+shasum -a 256 -c keyz-elite-400_*_macos_arm64.zip.sha256
 ```
 
-Brancher le clavier avec son câble, interrupteur `WIN/IOS` sur `WIN`, puis :
+## Ouvrir l’application
+
+Décompresser le fichier et déplacer l’application dans **Applications**. Elle n’est pas
+signée par un compte développeur Apple : macOS refuse la première ouverture. Aller alors
+dans **Réglages Système → Confidentialité et sécurité** et choisir **Ouvrir quand même**.
+Dans le Terminal, cette commande a le même but, pour cette application seulement :
 
 ```sh
-./keyz-macos discover      # n’ouvre rien : liste les interfaces de réglage trouvées
-./keyz-macos status        # effet et luminosité
-./keyz-macos keys status   # touches modifiées
+xattr -dr com.apple.quarantine "/Applications/KEYZ Elite 400.app"
 ```
 
-Le 30 décembre 2026, ces trois commandes ont lu un vrai clavier sur un Mac M5 Pro, après
-l’autorisation décrite plus bas : `static` à 100 %, touches d’usine, aucune macro, comme
-sous Linux. L’application a affiché le même éclairage.
+Brancher le clavier avec son câble, interrupteur `WIN/IOS` sur `WIN`, et lire l’éclairage.
+macOS demande d’autoriser KEYZ dans **Confidentialité et sécurité → Surveillance de
+l’entrée** ; le rouvrir ensuite. KEYZ n’enregistre pas les frappes.
 
-Le 31 décembre, `effect`, `brightness` et `restore` ont changé puis remis l’éclairage. Le
-même jour, l’application a changé l’effet et la luminosité, les a annulés, a envoyé une
-macro sur F9 et remis les touches d’usine, puis a envoyé un dessin par touche et remis
-l’éclairage précédent. Des lectures séparées ont retrouvé l’éclairage de départ et les
-touches d’usine. `keys apply` et `keys reset` n’ont pas été essayés sur macOS.
-
-Pour changer l’éclairage, fermer d’abord l’application et tout autre logiciel du clavier.
-Lancer les commandes une par une et **s’arrêter à la première erreur** :
+**Après une mise à jour**, l’ancienne autorisation ne vaut plus, même si elle semble encore
+active. Fermer KEYZ, l’effacer avec cette commande, puis autoriser de nouveau :
 
 ```sh
+tccutil reset ListenEvent io.github.medzoner-org.keyz-elite
+```
+
+L’effet et la luminosité s’annulent avec le bouton prévu. **Envoyer des touches, une macro
+ou un dessin remplace définitivement ceux du clavier**, que KEYZ ne peut pas sauvegarder :
+l’application demande une autorisation, puis une confirmation à chaque envoi.
+
+Pour désinstaller, mettre l’application à la corbeille. Les sauvegardes, les profils et les
+macros restent dans `~/Library/Application Support/keyz-elite-400`.
+
+## Ligne de commande
+
+C’est alors le Terminal qui doit avoir l’autorisation **Surveillance de l’entrée**. La lui
+retirer après usage : elle vaut pour tout ce qu’il lance. Fermer d’abord l’application et
+tout autre logiciel du clavier, lancer les commandes une par une et **s’arrêter à la première
+erreur** :
+
+```sh
+alias keyz="'/Applications/KEYZ Elite 400.app/Contents/MacOS/keyz'"
 avant="avant-$(date +%Y%m%d-%H%M%S).json"    # un nouveau fichier à chaque essai
-./keyz-macos backup "$avant"
-./keyz-macos effect breathe "$avant"
-./keyz-macos restore "$avant"
-./keyz-macos brightness 40 "$avant"
-./keyz-macos restore "$avant"
-./keyz-macos status                         # comme au départ
+keyz status
+keyz keys status
+keyz backup "$avant"
+keyz effect breathe "$avant"
+keyz restore "$avant"
+keyz status                                 # comme au départ
 ```
 
 Garder la sauvegarde jusqu’à ce que `status` confirme l’état de départ. `restore` rend tout
@@ -65,16 +80,18 @@ logiciels. Pendant un changement, le premier Ctrl + C demande le retour à l’�
 départ, qui peut échouer ; un second arrête tout de suite, sans retour. Dans les deux cas,
 vérifier avec `status`, puis utiliser `restore` si besoin.
 
-Dans l’application, l’effet et la luminosité s’annulent avec le bouton prévu. **Envoyer des
-touches, une macro ou un dessin remplace définitivement ceux du clavier**, que KEYZ ne peut
-pas sauvegarder : l’application demande une autorisation, puis une confirmation à chaque
-envoi. Les jeux et le récepteur sans fil restent propres à Linux.
-
-Si macOS refuse l’accès, autoriser le Terminal, ou **KEYZ Elite 400**, dans **Réglages Système →
-Confidentialité et sécurité → Surveillance de l’entrée**, puis le
-rouvrir. Retirer celle du Terminal après l’essai : elle vaut pour tout ce qu’il lance. Celle
-de l’application est à redonner après chaque nouvelle version, faute de signature Apple. KEYZ
-n’enregistre pas les frappes.
-
 Si une commande ne répond plus, deux Ctrl + C l’arrêtent ; débrancher puis rebrancher le
 clavier si elle reste bloquée.
+
+## Essais sur le clavier
+
+Les 30 et 31 décembre 2026, un utilisateur a essayé cette version avec un clavier branché à
+un Mac M5 Pro :
+
+- **Ligne de commande :** lecture de l’éclairage et des touches, `effect`, `brightness` et
+  `restore`.
+- **Application :** effet et luminosité puis annulation, macro sur F9 puis retour aux touches
+  d’usine, dessin par touche puis retour à l’éclairage précédent.
+
+Des lectures séparées ont retrouvé l’éclairage de départ et les touches d’usine.
+`keyz keys apply` et `keyz keys reset` n’ont pas été essayés sur macOS.

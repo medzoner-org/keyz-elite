@@ -38,9 +38,9 @@ desktop-macos: export CGO_LDFLAGS += -framework UniformTypeIdentifiers
 cli-macos: check-version
 	GOOS=darwin CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz-macos ./cmd/cli
 
-desktop-macos: check-version ui
+desktop-macos: cli-macos ui
 	GOOS=darwin CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -tags production -o bin/keyz-desktop-macos ./cmd/desktop
-	sh packaging/macos/build-app.sh bin/keyz-desktop-macos "$$VERSION"
+	sh packaging/macos/build-app.sh "$$VERSION"
 
 desktop-windows: check-version ui
 	go run github.com/tc-hib/go-winres@v0.3.3 make --in packaging/windows/winres.json --out cmd/desktop/rsrc --arch amd64 \
