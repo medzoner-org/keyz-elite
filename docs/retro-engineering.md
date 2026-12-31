@@ -462,6 +462,10 @@ du câble, et relu dans le profil. Un seul effet a été essayé ainsi ; la posi
 l’interrupteur n’a pas été notée, donc une coupure complète de l’alimentation,
 batterie comprise, n’est pas établie.
 
+Le 31 décembre 2026, la coupure complète a été essayée : câble débranché pendant 1 min 42 s,
+interrupteur sur arrêt et clavier éteint d’après l’utilisateur. Au rebranchement, le profil
+relu était inchangé, `static` à 20 %.
+
 Derrière un hub USB, 3 lectures sur 9 ont échoué avec `SET_FEATURE: connection timed
 out`. Branché directement sur le PC, le même clavier a répondu à 9 lectures sur 9. Le
 hub est donc suspecté, sur un seul poste et peu de lectures.

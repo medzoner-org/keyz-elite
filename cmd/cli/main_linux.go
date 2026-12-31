@@ -16,7 +16,7 @@ import (
 
 const usage = "Usage: keyz discover | diagnose | identify | status | receiver-status | receiver-diagnose | remap-preflight | remap-recovery-status | animation | effects | backup PATH | " +
 	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP | " +
-	"power | debounce 1-5 BACKUP | " +
+	"power | " +
 	"preview NAME BACKUP | preview-speed TIER BACKUP | preview-colorful on|off BACKUP\n" + profileUsage + "\n" + inputPlanUsage + "\n" + macroUsage + "\n" + keysUsage + "\n" + gamesUsage + "\nUsage: keyz version"
 
 const (

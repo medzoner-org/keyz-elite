@@ -52,7 +52,7 @@ func hardwareAccess(cmd string) hidpolicy.Access {
 	switch cmd {
 	case "discover", "identify", "status", "receiver-status", "receiver-diagnose", "remap-preflight", "remap-recovery-status", "animation", "power", "backup":
 		return hidpolicy.Read
-	case "restore", "brightness", "effect", "debounce", "preview", "preview-speed", "preview-colorful":
+	case "restore", "brightness", "effect", "preview", "preview-speed", "preview-colorful":
 		return hidpolicy.Write
 	default:
 		return 0
@@ -85,7 +85,7 @@ func validateArgs(args []string) (spec, error) {
 }
 
 func isSetting(cmd string) bool {
-	return slices.Contains([]string{"brightness", "effect", "debounce"}, cmd)
+	return slices.Contains([]string{"brightness", "effect"}, cmd)
 }
 
 func usablePath(path string) bool { return path != "" && path != "-" }
@@ -103,12 +103,6 @@ func newChange(cmd, value string) (change keyz.Change, err error) {
 			return change, errors.New("colorful must be on or off")
 		}
 		return keyz.ColorfulPreview(value == "on"), nil
-	case "debounce":
-		level, err := strconv.Atoi(value)
-		if err != nil {
-			return change, errors.New("debounce must be an integer from 1 to 5")
-		}
-		return keyz.DebounceChange(level)
 	case "effect", "preview":
 		return keyz.EffectChange(value)
 	}
@@ -132,7 +126,7 @@ func checkPaths(command spec) error {
 	switch command.cmd {
 	case "backup":
 		return checkNewBackup(command.path)
-	case "restore", "brightness", "effect", "debounce", "preview", "preview-speed", "preview-colorful":
+	case "restore", "brightness", "effect", "preview", "preview-speed", "preview-colorful":
 		return engine.CheckBackup(command.path)
 	}
 	return nil
@@ -161,7 +155,7 @@ func operate(ctx context.Context, device engine.Transport, command spec, out io.
 		}
 		_, err := fmt.Fprintln(out, "Backup profile present and verified.")
 		return err
-	case "brightness", "effect", "debounce", "preview", "preview-speed", "preview-colorful":
+	case "brightness", "effect", "preview", "preview-speed", "preview-colorful":
 		return applyLighting(ctx, device, command, out)
 	}
 	if command.cmd != "backup" {
@@ -185,11 +179,7 @@ func applyLighting(ctx context.Context, device engine.Transport, command spec, o
 	if err := engine.ApplyLighting(ctx, device, command.path, command.change); err != nil {
 		return err
 	}
-	message := "Setting applied and kept."
-	if command.cmd == "debounce" {
-		message = "Requested setting confirmed in the profile; its effect was not checked."
-	}
-	_, err := fmt.Fprintln(out, message)
+	_, err := fmt.Fprintln(out, "Setting applied and kept.")
 	return err
 }
 

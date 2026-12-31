@@ -16,8 +16,9 @@ const (
 	observedSleep = 12
 )
 
-// sleepValues are the choices of the OEM driver. KEYZ no longer writes them, as
-// no effect was seen, but still restores a backup over an earlier change.
+// sleepValues are the choices of the OEM driver. KEYZ no longer changes
+// them or the debounce level, as no effect was established, but still restores a backup
+// over an earlier change.
 var sleepValues = []byte{0, 1, 2, 3, 4, 6, 8, 10, observedSleep, 20, 30, maxSleepRaw}
 
 // PowerSettings are stored in the lighting profile. Debounce is the level
@@ -36,22 +37,6 @@ func (p Profile) PowerSettings() (PowerSettings, error) {
 		return PowerSettings{}, errors.New("unrecognized sleep or debounce value")
 	}
 	return PowerSettings{SleepRaw: int(p[sleepOffset]), Debounce: int(p[debounceOffset]) + 1}, nil
-}
-
-// DebounceChange uses the levels of PowerSettings.
-func DebounceChange(level int) (Change, error) {
-	if level < 1 || level > maxDebounce+1 {
-		return Change{}, errors.New("debounce must be between 1 and 5")
-	}
-	return Change{kind: changeDebounce, raw: byte(level - 1)}, nil
-}
-
-func (c Change) applyDebounce(p Profile) (Profile, error) {
-	if !p.knownPower() {
-		return Profile{}, errors.New("the current sleep or debounce value could not be restored")
-	}
-	p[debounceOffset] = c.raw
-	return p, nil
 }
 
 // differsOnlyInPower also requires values known to be safe on both sides.

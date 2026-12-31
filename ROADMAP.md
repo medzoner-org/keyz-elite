@@ -28,9 +28,6 @@ figurent pas.
 
 | Sujet | État | Reste à faire |
 | --- | --- | --- |
-| Effets | [Les 15 effets essayés](docs/retro-engineering.md#essai-des-effets-et-du-hub-usb) sur le clavier ; `static` conservé après débranchement du câble | Vérifier la conservation après une coupure complète, batterie comprise. |
-| Import DCT | Testé avec des fichiers synthétiques, effet **Respire** uniquement | Essayer un vrai `profile.dct`. |
-| Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Windows | Éclairage, touches, macros et profils essayés sous Windows 11, publiés à titre expérimental | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet, luminosité, annulation et « garder ce réglage » confirmés sur le clavier. Icône et installateur contrôlés en CI et essayés à la main (`make installer-windows`). Profils locaux : export, import, annulation et suppression essayés à la main, sans clavier. Une touche changée, une macro et le retour aux touches d’usine confirmés sur le clavier depuis l’application, après autorisation ; `keyz keys apply` et `reset` testés avec un clavier simulé seulement. Envoi d’un dessin par touche et retour à l’éclairage précédent confirmés sur le clavier depuis l’application. |
 | macOS | [Publié à titre expérimental](docs/macos.md) : lecture, effet, luminosité, macro, touches d’usine, dessin par touche et retour à l’éclairage précédent confirmés sur le clavier | `keyz keys apply` et `reset` non essayés sur macOS. Ne bloque pas la `1.0`. |
 
@@ -47,6 +44,8 @@ clavier, procédure de récupération comprise.
 | Sauvegarde des couleurs par touche et de toutes les touches | Le clavier ne permet pas de tout relire. Leur perte doit être acceptée avant l’envoi. |
 | Palette, vitesse et multicolore permanents | Palette non relisible en entier ; vitesse et multicolore disponibles en aperçu de cinq secondes. |
 | Mise en veille | [Valeur enregistrée, aucun effet constaté](docs/protocol/receiver.md#veille-et-anti-rebond) avec ou sans dongle. Commande retirée dans la `0.9.0`. |
+| Anti-rebond | [Valeur enregistrée, effet non établi](docs/protocol/receiver.md#veille-et-anti-rebond). Commande `keyz debounce` retirée après la `0.13.0`. |
+| Import DCT au-delà de l’expérimental | Testé avec des fichiers synthétiques, effet **Respire** uniquement. Aucun vrai `profile.dct` d’utilisateur disponible. |
 | Audio réactif | Simulation seulement. Pas de micro ni de capture audio. |
 | Firmware | Ni mise à jour, ni modification. |
 | Écran LCD et GIF du 450 WB, autres modèles | Hors périmètre tant qu’aucun équipement correspondant n’est confirmé sur le 400. |

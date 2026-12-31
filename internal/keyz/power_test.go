@@ -20,16 +20,9 @@ func TestPowerSettingsAreIsolatedAndRestorable(t *testing.T) {
 	baseline := baselineProfile()
 	// Values read on hardware; 12 is not a choice of the OEM driver.
 	baseline[debounceOffset], baseline[sleepOffset] = 0, 12
-	slowest, err := DebounceChange(5)
-	if err != nil {
-		t.Fatal(err)
-	}
+	// Earlier versions could write both values.
 	debounced := baseline
 	debounced[0x03] = 4
-	if got, err := slowest.Apply(baseline); err != nil || got != debounced {
-		t.Fatalf("debounce: %v", err)
-	}
-	// Earlier versions could write the sleep value.
 	never, longest, both := baseline, baseline, debounced
 	never[0x18], longest[0x18], both[0x18] = 0, 40, 10
 	for _, current := range []Profile{debounced, never, longest, both} {
@@ -51,9 +44,6 @@ func TestPowerSettingsAreIsolatedAndRestorable(t *testing.T) {
 		unknown[sleepOffset] = raw
 		if unknown.CanRestoreFrom(baseline) == nil || baseline.CanRestoreFrom(unknown) == nil {
 			t.Fatalf("sleep value %d accepted", raw)
-		}
-		if _, err := slowest.Apply(unknown); err == nil {
-			t.Fatalf("setting changed next to the unknown sleep value %d", raw)
 		}
 	}
 }

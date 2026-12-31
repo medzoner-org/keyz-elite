@@ -11,7 +11,7 @@ type Change struct {
 	kind   changeKind
 	level  Brightness
 	effect EffectID
-	raw    byte // Stored value of an animation or debounce change.
+	raw    byte // Stored value of an animation change.
 }
 
 type changeKind uint8
@@ -22,7 +22,6 @@ const (
 	changeEffect
 	changeSpeed
 	changeColorful
-	changeDebounce
 )
 
 // Effect is one ordinary RGB effect of the device table.
@@ -85,9 +84,6 @@ func (c Change) Apply(profile Profile) (Profile, error) {
 	status, err := profile.Status()
 	if err != nil {
 		return Profile{}, err
-	}
-	if c.kind == changeDebounce {
-		return c.applyDebounce(profile)
 	}
 	if c.kind == changeEffect {
 		return applyEffect(profile, c.effect)

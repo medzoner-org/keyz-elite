@@ -30,7 +30,7 @@ func operatePower(t *testing.T, device engine.Transport, args ...string) (string
 	return out.String(), err
 }
 
-func TestPowerSettingsReadWriteAndRestore(t *testing.T) {
+func TestPowerSettingsReadAndRestore(t *testing.T) {
 	baseline := powerProfile()
 	device := &fakeKEYZ{profile: baseline}
 	out, err := operatePower(t, device, "power")
@@ -38,13 +38,8 @@ func TestPowerSettingsReadWriteAndRestore(t *testing.T) {
 		t.Fatalf("%q, %v, %d writes", out, err, device.writes)
 	}
 	path := saveFixture(t, baseline)
-	want := baseline
-	want[0x03] = 3
-	if _, err := operatePower(t, device, "debounce", "4", path); err != nil || device.profile != want || device.writes != 1 {
-		t.Fatalf("write: %v, %d writes", err, device.writes)
-	}
-	device.profile[0x18] = 1 // As left by an earlier version.
-	if _, err := operatePower(t, device, "restore", path); err != nil || device.profile != baseline || device.writes != 2 {
+	device.profile[0x03], device.profile[0x18] = 3, 1 // As left by earlier versions.
+	if _, err := operatePower(t, device, "restore", path); err != nil || device.profile != baseline || device.writes != 1 {
 		t.Fatalf("restore: %v, %d writes", err, device.writes)
 	}
 }
@@ -57,34 +52,27 @@ func (d *unstableKEYZ) Receive(ctx context.Context) ([]byte, error) {
 	return d.fakeKEYZ.Receive(ctx)
 }
 
-func TestPowerSettingsRefuseUnsafeWrites(t *testing.T) {
+func TestUnsafeWritesAreRefused(t *testing.T) {
 	baseline := powerProfile()
 	path := saveFixture(t, baseline)
 	stale := &fakeKEYZ{profile: baseline}
 	stale.profile[78] = 12
-	if _, err := operatePower(t, stale, "debounce", "4", path); !errors.Is(err, engine.ErrChanged) || stale.writes != 0 {
+	if _, err := operatePower(t, stale, "effect", "static", path); !errors.Is(err, engine.ErrChanged) || stale.writes != 0 {
 		t.Fatalf("stale backup: %v, %d writes", err, stale.writes)
 	}
 	unstable := &unstableKEYZ{fakeKEYZ{profile: baseline}}
-	if _, err := operatePower(t, unstable, "debounce", "4", path); !errors.Is(err, engine.ErrUnstable) || unstable.writes != 0 {
+	if _, err := operatePower(t, unstable, "effect", "static", path); !errors.Is(err, engine.ErrUnstable) || unstable.writes != 0 {
 		t.Fatalf("unstable profile: %v, %d writes", err, unstable.writes)
-	}
-
-	unlisted := baseline
-	unlisted[0x18] = 5 // Readable, but restore would refuse it.
-	device := &fakeKEYZ{profile: unlisted}
-	if _, err := operatePower(t, device, "debounce", "4", saveFixture(t, unlisted)); err == nil || device.writes != 0 {
-		t.Fatalf("unrestorable value: %v, %d writes", err, device.writes)
 	}
 
 	stubDiscover(t)
 	missing := filepath.Join(t.TempDir(), "missing.json")
 	t.Setenv(hidpolicy.Environment, "read-only")
-	if err := run(t.Context(), []string{"debounce", "4", path}, &bytes.Buffer{}); err == nil {
+	if err := run(t.Context(), []string{"effect", "static", path}, &bytes.Buffer{}); err == nil {
 		t.Fatal("write allowed in read-only mode")
 	}
 	t.Setenv(hidpolicy.Environment, "enabled")
-	if err := run(t.Context(), []string{"debounce", "4", missing}, &bytes.Buffer{}); err == nil {
+	if err := run(t.Context(), []string{"effect", "static", missing}, &bytes.Buffer{}); err == nil {
 		t.Fatal("write allowed without a backup")
 	}
 }

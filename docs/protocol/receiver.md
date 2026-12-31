@@ -220,25 +220,10 @@ clavier testé, jamais réglé avec le logiciel officiel, la lecture filaire don
 le sens de l’octet. Une première version de cette page annonçait 120 s et le
 niveau 4 ; c’était une erreur de lecture.
 
-`keyz power` affiche donc seulement la valeur brute. En USB filaire :
-
-```sh
-keyz power
-
-keyz backup avant-rebond.json
-keyz debounce 4 avant-rebond.json
-keyz restore avant-rebond.json
-```
-
-Une sauvegarde doit correspondre exactement à l’état actuel. Après un réglage
-conservé, il en faut donc une nouvelle avant le suivant. KEYZ n’écrit
-plus la veille, mais `restore` remet encore une ancienne valeur : celles du
-tableau et le `12` observé.
-
-Le profil est relu après l’écriture. En cas d’échec, la commande ne remet l’ancien
-profil que si elle relit deux fois exactement celui qu’elle voulait écrire. Si le
-retour arrière n’est pas confirmé, garder la sauvegarde. `restore` peut aussi
-refuser si le profil diffère par d’autres réglages. Une relecture correcte ne prouve pas l’effet réel.
+`keyz power` affiche donc seulement la valeur brute de la veille et le niveau
+d’anti-rebond. KEYZ ne les change plus, mais `restore` remet encore une ancienne valeur :
+celles du tableau et le `12` observé. Il refuse si le profil diffère aussi par d’autres
+réglages.
 
 **Octet `0x36`.** Il est passé de `1` à `0` pendant les essais sans fil du
 26 décembre 2026, sans écriture de KEYZ ; il valait aussi `0` le 21 décembre. Son
@@ -246,7 +231,8 @@ rôle est inconnu et l’encodeur OEM (`0x49e950`) ne le modifie pas. `restore`
 conserve donc sa valeur actuelle au lieu de refuser la sauvegarde.
 
 **Essai de l’anti-rebond, 26 décembre 2026.** Niveau 4 écrit et relu en USB, puis
-niveau 1 restauré et relu. L’effet à la frappe n’est pas établi.
+niveau 1 restauré et relu. L’effet à la frappe n’est pas
+établi : la commande `keyz debounce` a donc été retirée après la `v0.13.0`.
 
 **Essais de la veille.** Le 26 décembre 2026, `keyz sleep 30` a été écrit et relu en
 USB, puis relu par le dongle : la valeur est conservée après débranchement. Mais
