@@ -1,9 +1,8 @@
 # Essayer la version macOS
 
-La version macOS est expérimentale : une application et une ligne de commande. L’application lit
-seulement le clavier. La ligne de commande change aussi l’effet et la luminosité, avec
-sauvegarde et relecture. **Aucune ne touche aux touches, aux macros ni aux couleurs par
-touche** : l’accès USB refuse ces envois. Aucune version publiée ne la contient.
+La version macOS est expérimentale : une application et une ligne de commande. Comme
+sous Windows, elles changent l’effet, la luminosité, les touches et les macros ; l’application
+dessine aussi les couleurs par touche. Aucune version publiée ne les contient.
 
 La CI la compile pour les Mac Apple Silicon (macOS 13 ou plus récent), la teste sans
 clavier et ouvre l’application. Les deux programmes sont dans l’artefact `keyz-macos-…` de
@@ -36,7 +35,10 @@ Brancher le clavier avec son câble, interrupteur `WIN/IOS` sur `WIN`, puis :
 
 Le 30 décembre 2026, ces trois commandes ont lu un vrai clavier sur un Mac M5 Pro, après
 l’autorisation décrite plus bas : `static` à 100 %, touches d’usine, aucune macro, comme
-sous Linux. L’application et les changements d’éclairage restent à essayer.
+sous Linux. L’application a
+affiché le même éclairage. Le 31 décembre, `effect`, `brightness` et `restore` ont changé puis
+remis l’éclairage. **Rien n’a encore été envoyé au clavier depuis l’application, et ni les
+touches, ni les macros, ni les couleurs par touche depuis macOS.**
 
 Pour changer l’éclairage, fermer d’abord l’application et tout autre logiciel du clavier.
 Lancer les commandes une par une et **s’arrêter à la première erreur** :
@@ -60,9 +62,10 @@ logiciels. Pendant un changement, le premier Ctrl + C demande le retour à l’�
 départ, qui peut échouer ; un second arrête tout de suite, sans retour. Dans les deux cas,
 vérifier avec `status`, puis utiliser `restore` si besoin.
 
-Ouvrir ensuite **KEYZ Elite 400** et lire l’éclairage du clavier. Les profils locaux et les
-macros s’enregistrent sur le disque ; l’application n’envoie rien au clavier. Les
-jeux et le récepteur sans fil restent propres à Linux.
+Dans l’application, l’effet et la luminosité s’annulent avec le bouton prévu. **Envoyer des
+touches, une macro ou un dessin remplace définitivement ceux du clavier**, que KEYZ ne peut
+pas sauvegarder : l’application demande une autorisation, puis une confirmation à chaque
+envoi. Les jeux et le récepteur sans fil restent propres à Linux.
 
 Si macOS refuse l’accès, autoriser le Terminal, ou **KEYZ Elite 400**, dans **Réglages Système →
 Confidentialité et sécurité → Surveillance de l’entrée**, puis le

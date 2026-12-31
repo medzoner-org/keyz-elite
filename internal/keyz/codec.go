@@ -96,6 +96,11 @@ func IsQuery(report Report) bool {
 	return false
 }
 
+// IsWrite reports whether report is one of the supported changes.
+func IsWrite(report Report) bool {
+	return IsProfileWrite(report) || IsKeysWrite(report) || IsDrawingWrite(report)
+}
+
 // IsProfileWrite reports whether report is exactly the one WriteReport builds for
 // a supported profile.
 func IsProfileWrite(report Report) bool {

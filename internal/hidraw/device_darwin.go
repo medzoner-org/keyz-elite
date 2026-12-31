@@ -1,6 +1,6 @@
 // Package hidraw implements the Feature-report transport.
 //
-// On macOS, Send only accepts queries and lighting profiles.
+// On macOS, Send only accepts the known queries and changes.
 package hidraw
 
 /*
@@ -69,7 +69,7 @@ const (
 )
 
 // ErrUnsupported is returned before the report reaches the keyboard.
-var ErrUnsupported = errors.New("this operation is not supported on macOS yet")
+var ErrUnsupported = errors.New("this operation is not supported on macOS")
 
 // ioError is an IOReturn.
 type ioError uint32
@@ -216,7 +216,7 @@ func openService(service C.io_service_t) (C.IOHIDDeviceRef, error) {
 
 // Send cannot be interrupted once macOS has started the request, nor can Receive.
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
-	if !keyz.IsQuery(report) && !keyz.IsProfileWrite(report) {
+	if !keyz.IsQuery(report) && !keyz.IsWrite(report) {
 		return ErrUnsupported
 	}
 	if err := ctx.Err(); err != nil {

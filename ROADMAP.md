@@ -1,6 +1,6 @@
 # KEYZ Elite 400 — feuille de route
 
-État au 29 décembre 2026, avec la `v0.12.0`. Les essais matériels cités portent
+État au 31 décembre 2026, avec la `v0.12.0`. Les essais matériels cités portent
 sur **un seul clavier filaire**.
 
 ## Livré
@@ -33,7 +33,7 @@ figurent pas.
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
 | Windows | Éclairage, touches, macros et profils essayés sous Windows 11, publiés à titre expérimental | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet, luminosité, annulation et « garder ce réglage » confirmés sur le clavier. Icône et installateur contrôlés en CI et essayés à la main (`make installer-windows`). Profils locaux : export, import, annulation et suppression essayés à la main, sans clavier. Une touche changée, une macro et le retour aux touches d’usine confirmés sur le clavier depuis l’application, après autorisation ; `keyz keys apply` et `reset` testés avec un clavier simulé seulement. Envoi d’un dessin par touche et retour à l’éclairage précédent confirmés sur le clavier depuis l’application. |
-| macOS | [Expérimental, non publié](docs/macos.md) : lecture d’un vrai clavier en ligne de commande, application en lecture seule ouverte en CI | Essayer l’application, puis l’effet et la luminosité en ligne de commande. Ensuite les touches, les macros et les couleurs. Ne bloque pas la `1.0`. |
+| macOS | [Expérimental, non publié](docs/macos.md) : lecture, effet, luminosité et retour au départ confirmés sur le clavier en ligne de commande ; lecture confirmée dans l’application | Depuis l’application : effet, luminosité et annulation, puis une touche, une macro, le retour aux touches d’usine et un dessin. Ne bloque pas la `1.0`. |
 
 La `1.0.0` demande que les parcours publics soient documentés et validés sur le
 clavier, procédure de récupération comprise.

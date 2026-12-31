@@ -11,28 +11,31 @@ import (
 	"keyz-elite-400/internal/privatefile"
 )
 
-func TestSendOnlyWritesLighting(t *testing.T) {
+func TestSendRefusesUnsupportedReports(t *testing.T) {
 	profile, err := keyz.WriteReport(keyz.Profile{10: 1, 0x38: 0xff, 0x39: 0xff, 0x3a: 20, 126: 0x5a, 127: 0xa5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	colors, err := keyz.Drawing{}.Report()
 	if err != nil {
 		t.Fatal(err)
 	}
 	// A cancelled context stops an accepted report before the missing device.
 	cancelled, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := (&Device{}).Send(cancelled, profile); !errors.Is(err, context.Canceled) {
-		t.Errorf("profile: %v", err)
-	}
-	profile[len(profile)-1] = 1
-	colors, err := keyz.Drawing{}.Report()
-	if err != nil {
-		t.Fatal(err)
+	if err := (&Device{}).Send(cancelled, keyz.Report{}); !errors.Is(err, ErrUnsupported) {
+		t.Errorf("empty: %v", err)
 	}
 	for name, report := range map[string]keyz.Report{
-		"empty": {}, "altered profile": profile, "colors": colors,
+		"query": keyz.ProfileQuery().Report(), "profile": profile, "colors": colors,
 		"keys": keyz.FactoryKeymap().Report(), "macros": keyz.MacroBlock{}.Report(),
 	} {
-		if err := (&Device{}).Send(context.Background(), report); !errors.Is(err, ErrUnsupported) {
+		if err := (&Device{}).Send(cancelled, report); !errors.Is(err, context.Canceled) {
 			t.Errorf("%s: %v", name, err)
+		}
+		report[len(report)-1] ^= 1
+		if err := (&Device{}).Send(cancelled, report); !errors.Is(err, ErrUnsupported) {
+			t.Errorf("altered %s: %v", name, err)
 		}
 	}
 }

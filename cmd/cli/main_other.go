@@ -21,6 +21,10 @@ import (
 // rolls the write back.
 const budget = 30 * time.Second
 
+const usage = "Usage: keyz version | discover | identify | status | animation | power | effects | backup PATH | " +
+	"restore PATH | brightness PERCENTAGE BACKUP | effect NAME BACKUP\n" + keysUsage + "\n" +
+	"This build is experimental."
+
 // commands are the ones which only concern the lighting.
 var commands = []string{
 	"discover", "identify", "status", "animation", "power", "effects",
@@ -53,7 +57,7 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 		_, err := fmt.Fprintln(out, "keyz", buildinfo.Read())
 		return err
 	}
-	if args[0] == "keys" && supportsKeys(args[1:]) {
+	if args[0] == "keys" {
 		return keysCommand(ctx, args[1:], out)
 	}
 	if !slices.Contains(commands, args[0]) {

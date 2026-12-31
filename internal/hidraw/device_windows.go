@@ -169,7 +169,7 @@ func Open(ctx context.Context, path string) (*Device, error) {
 }
 
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
-	write := keyz.IsProfileWrite(report) || keyz.IsKeysWrite(report) || keyz.IsDrawingWrite(report)
+	write := keyz.IsWrite(report)
 	if !write && !keyz.IsQuery(report) {
 		return ErrUnsupported
 	}
