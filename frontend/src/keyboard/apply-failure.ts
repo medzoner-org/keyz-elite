@@ -13,7 +13,7 @@ export function applyFailure(error: unknown): string {
   switch (codeOf(error)) {
     case "lighting-access-denied":
       return t(
-        "Linux denied access to the wired keyboard. Check the temporary permissions on its hidraw node. No write performed.",
+        "The system denied access to the wired keyboard. On Linux, check the permissions on its hidraw node; on macOS, allow KEYZ in Input Monitoring. No write performed.",
       );
     case "lighting-no-wired-keyboard":
       return t(

@@ -215,6 +215,7 @@ func openService(service C.io_service_t) (C.IOHIDDeviceRef, error) {
 }
 
 // Send cannot be interrupted once macOS has started the request, nor can Receive.
+// A late success stays a success: the engine reads the result back.
 func (d *Device) Send(ctx context.Context, report keyz.Report) error {
 	if !keyz.IsQuery(report) && !keyz.IsWrite(report) {
 		return ErrUnsupported
@@ -226,7 +227,7 @@ func (d *Device) Send(ctx context.Context, report keyz.Report) error {
 		(*C.uint8_t)(unsafe.Pointer(&report[0])), C.CFIndex(size))); err != nil {
 		return fmt.Errorf("SET_FEATURE: %w", err)
 	}
-	return ctx.Err()
+	return nil
 }
 
 func (d *Device) Receive(ctx context.Context) ([]byte, error) {

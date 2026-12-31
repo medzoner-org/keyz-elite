@@ -353,7 +353,7 @@
   "Send keys to the keyboard": "Envoyer les touches au clavier",
   "Restore factory keys": "Restaurer les touches d’usine",
   "Stored keys feedback": "Résultat de l’envoi des touches",
-  "Linux denied access to the wired keyboard. Check the temporary permissions on its hidraw node. No write performed.": "Linux a refusé l’accès au clavier filaire. Vérifier les permissions temporaires de son nœud hidraw. Aucune écriture effectuée.",
+  "The system denied access to the wired keyboard. On Linux, check the permissions on its hidraw node; on macOS, allow KEYZ in Input Monitoring. No write performed.": "Le système a refusé l’accès au clavier filaire. Sous Linux, vérifier les permissions de son nœud hidraw ; sous macOS, autoriser KEYZ dans Surveillance de l’entrée. Aucune écriture effectuée.",
   "No wired KEYZ detected. Connect via USB; the receiver is read-only. No write performed.": "Aucun KEYZ filaire détecté. Le brancher en USB ; le récepteur est en lecture seule. Aucune écriture effectuée.",
   "A recovery backup exists or is inaccessible. An earlier lighting change is still pending. If the keyboard looks right, keep the current lighting; otherwise follow the recovery procedure.": "Une sauvegarde de récupération existe ou est inaccessible. Un changement d’éclairage précédent est encore en attente. Si le clavier a l’air correct, garder l’éclairage actuel ; sinon, suivre la procédure de récupération.",
   "The drawing could not be saved locally. No write performed.": "Le dessin n’a pas pu être enregistré sur cet ordinateur. Aucune écriture effectuée.",

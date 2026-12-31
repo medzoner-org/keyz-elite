@@ -219,7 +219,7 @@ test("successive brightness adjustments keep a single undo action", async ({
 });
 
 for (const [code, message] of [
-  ["lighting-access-denied", "Linux denied access"],
+  ["lighting-access-denied", "The system denied access"],
   ["lighting-no-wired-keyboard", "No wired KEYZ detected"],
   ["lighting-recovery-pending", "A recovery backup exists or is inaccessible"],
   ["unrecognised failure /dev/hidraw7", "Apply not confirmed"],
