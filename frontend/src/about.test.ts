@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatDetails, parseDetails } from "./about";
+import { formatDetails, isExperimental, parseDetails } from "./about";
 
 const build = {
   version: "0.6.0",
@@ -17,6 +17,16 @@ test("details are ordered and unknown values are left out", () => {
   expect(report).toContain("Commit date: 2026-12-27\n");
   expect(report).toContain("KEYZ_HID_MODE: not set");
   expect(report).not.toContain("Wails");
+});
+
+test.each([
+  ["linux/amd64", false],
+  ["windows/amd64", true],
+  ["darwin/arm64", true],
+  ["", false],
+])("platform %j is experimental: %j", (platform, expected) => {
+  const details = parseDetails({ build: { ...build, platform } });
+  expect(isExperimental(details)).toBe(expected);
 });
 
 test("an unexpected answer is refused", () => {

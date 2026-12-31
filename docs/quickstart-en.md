@@ -20,7 +20,7 @@ The keyboard diagram, local profiles, and input plans do not require a USB
 device. Input plans **do not** read keystrokes, inject events, or remap the
 keyboard. To store keys and macros in a wired keyboard, see
 [`keyz keys`](protocol/keys.md). A development Debian package can be built with
-`make deb VERSION=0.3.0~dev1`; it does not install permissions or a service.
+`make deb VERSION=1.0.1~dev1`; it does not enable its service or its optional udev rule.
 
 ## Read a connected keyboard
 

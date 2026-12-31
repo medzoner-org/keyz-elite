@@ -50,6 +50,12 @@ export function parseDetails(payload: unknown): Detail[] {
   return details.filter(({ value }) => value !== "");
 }
 
+/** Only the Linux version is stable. */
+export const isExperimental = (details: readonly Detail[]): boolean =>
+  details.some(
+    ({ label, value }) => label === "Platform" && !value.startsWith("linux/"),
+  );
+
 export function formatDetails(details: readonly Detail[]): string {
   return [
     "KEYZ Elite 400",

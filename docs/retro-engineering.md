@@ -501,10 +501,9 @@ testé que sur un clavier simulé.
 ## Suite
 
 1. Les couleurs par touche déjà enregistrées dans le clavier ne sont pas
-   sauvegardables avec les méthodes connues. Hors essai volontaire
-   ci-dessus, garder les écritures RGB par touche, de palette et de matrice
-   désactivées. Tout essai de `0x06`
-   demanderait d'accepter explicitement la perte des couleurs de la banque
-   visée : restaurer le profil de 128 octets ne les rétablirait pas.
+   sauvegardables avec les méthodes connues. Pendant les premiers essais, ces
+   écritures étaient donc désactivées par défaut. KEYZ les propose maintenant, après
+   accord explicite : elles remplacent définitivement les couleurs de la banque visée,
+   et restaurer le profil de 128 octets ne les rétablit pas.
 2. Vérifier les dossiers, les touches spéciales et les modes de répétition.
 3. Tester le récepteur 2,4 GHz séparément. Ne pas extrapoler à partir du mode USB.

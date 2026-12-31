@@ -38,6 +38,22 @@ test("the version details can be copied and links open in the browser", async ({
   expect(calls[1]).toMatch(/\/releases$/);
 });
 
+for (const [platform, count] of [
+  ["linux/amd64", 0],
+  ["windows/amd64", 1],
+  ["darwin/arm64", 1],
+] as const)
+  test(`the experimental label is right on ${platform}`, async ({ page }) => {
+    await page.addInitScript((platform) => {
+      const Details = async () => ({ build: { version: "1.0.0", platform } });
+      Object.assign(window, { go: { main: { About: { Details } } } });
+    }, platform);
+    await page.goto("/");
+    await openSection(page, "Settings", "About");
+    await expect(page.getByText(platform, { exact: true })).toBeVisible();
+    await expect(page.getByText("Experimental version")).toHaveCount(count);
+  });
+
 test("without the desktop app the section keeps its text and links", async ({
   page,
 }) => {

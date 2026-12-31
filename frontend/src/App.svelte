@@ -2,6 +2,7 @@
   import { LOCALES, locale, msg, setLocale, t } from "./i18n.svelte";
   import { onDestroy, onMount, tick } from "svelte";
   import About from "./About.svelte";
+  import { isExperimental, loadDetails } from "./about";
   import Keyboard from "./keyboard/Keyboard.svelte";
   import AudioRGBPreview from "./keyboard/AudioRGBPreview.svelte";
   import RGBDraft from "./keyboard/RGBDraft.svelte";
@@ -275,6 +276,15 @@
         {t("Offline demo")}
       </span>
     {/if}
+    {#await loadDetails() then details}
+      {#if isExperimental(details ?? [])}
+        <span class="rounded-full bg-accent/10 px-3 py-1 text-sm text-accent">
+          {t("Experimental version")}
+        </span>
+      {/if}
+    {:catch}
+      <!-- The About section reports this failure. -->
+    {/await}
   </header>
 
   <div class="flex min-h-0 flex-1">
