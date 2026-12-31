@@ -50,10 +50,11 @@ export function parseDetails(payload: unknown): Detail[] {
   return details.filter(({ value }) => value !== "");
 }
 
-/** Only the Linux version is stable. */
+/** The Windows and macOS versions are not stable yet. */
 export const isExperimental = (details: readonly Detail[]): boolean =>
   details.some(
-    ({ label, value }) => label === "Platform" && !value.startsWith("linux/"),
+    ({ label, value }) =>
+      label === "Platform" && /^(windows|darwin)\//.test(value),
   );
 
 export function formatDetails(details: readonly Detail[]): string {

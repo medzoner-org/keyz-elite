@@ -23,6 +23,7 @@ test.each([
   ["linux/amd64", false],
   ["windows/amd64", true],
   ["darwin/arm64", true],
+  ["unknown", false],
   ["", false],
 ])("platform %j is experimental: %j", (platform, expected) => {
   const details = parseDetails({ build: { ...build, platform } });
