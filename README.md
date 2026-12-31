@@ -91,8 +91,9 @@ its downloads against the tested files, and publish it. `vX.Y.Z-rc.N` tags
 produce prereleases; `vX.Y.Z` tags produce stable releases. Nothing is
 installed on a user's machine by this workflow.
 
-Never move or delete a published tag. If an upload is interrupted, rerun the
-publish job to upload only missing files. If existing files do not match the
+Never move or delete a published tag. If an upload is interrupted, choose
+**Re-run failed jobs**, never **Re-run all jobs**: only the tested files which are missing
+are then uploaded, while a new build would differ. If existing files do not match the
 verified build, the draft stays private.
 
 ## Connect the keyboard

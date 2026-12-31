@@ -36,10 +36,10 @@ cli-macos desktop-macos: export CGO_CFLAGS = -mmacosx-version-min=13.0
 cli-macos desktop-macos: export CGO_LDFLAGS = -mmacosx-version-min=13.0
 desktop-macos: export CGO_LDFLAGS += -framework UniformTypeIdentifiers
 cli-macos: check-version
-	GOOS=darwin CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz-macos ./cmd/cli
+	GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -o bin/keyz-macos ./cmd/cli
 
 desktop-macos: cli-macos ui
-	GOOS=darwin CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -tags production -o bin/keyz-desktop-macos ./cmd/desktop
+	GOOS=darwin GOARCH=arm64 CGO_ENABLED=1 go build -mod=readonly -trimpath $(LDFLAGS) -tags production -o bin/keyz-desktop-macos ./cmd/desktop
 	sh packaging/macos/build-app.sh "$$VERSION"
 
 desktop-windows: check-version ui

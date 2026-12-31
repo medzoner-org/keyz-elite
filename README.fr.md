@@ -283,7 +283,8 @@ Une [version macOS](docs/macos.md) expérimentale n’est pas encore publiée.
 Un tag `vX.Y.Z` publie une version stable, `vX.Y.Z-rc.N` une préversion. La CI teste
 d’abord une installation neuve et une mise à niveau dans des conteneurs Ubuntu
 propres, sans clavier, puis l’installateur sous Windows. Ne jamais déplacer ni
-supprimer un tag publié.
+supprimer un tag publié. Si l’envoi des fichiers est interrompu, choisir **Re-run failed
+jobs** et non **Re-run all jobs**, qui fabriquerait des fichiers différents.
 
 ## En savoir plus
 
