@@ -183,8 +183,9 @@ l’autre automatiquement. Voir les [notes sur le récepteur](docs/protocol/rece
   clavier.
 - 15 effets et six luminosités sont pris en charge. Les 15 effets ont été essayés sur un
   clavier. Certains clignotent rapidement.
-- `keyz power` affiche la valeur brute de veille et le niveau d’anti-rebond. KEYZ
-  ne les change pas : pendant nos essais, le clavier les a enregistrés sans effet établi.
+- `keyz power` affiche la valeur brute de veille et le niveau d’anti-rebond. Leurs
+  commandes ont été retirées : pendant nos essais, le clavier a enregistré ces valeurs sans
+  effet établi. `keyz restore` peut encore remettre celles d’une sauvegarde.
   Voir les [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
 
 ### En ligne de commande

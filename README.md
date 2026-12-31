@@ -200,9 +200,9 @@ See the [receiver protocol notes](docs/protocol/receiver.md).
   tried on one keyboard. Five-second speed and multicolor
   previews have been verified through the CLI on wired Neon Stream only.
   Some effects flash rapidly.
-- `keyz power` shows the raw sleep value and the debounce level. KEYZ
-  does not change them: in our trials, the keyboard stored both values without any
-  established effect.
+- `keyz power` shows the raw sleep value and the debounce level. Their
+  commands were removed: in our trials, the keyboard stored both values without any
+  established effect. `keyz restore` can still put back those of a backup.
   See the [notes](docs/protocol/receiver.md#veille-et-anti-rebond).
 - **Hardware lighting** in the desktop app permanently applies one effect or
   sets the active effect’s brightness, with a confirmation, a private backup and
