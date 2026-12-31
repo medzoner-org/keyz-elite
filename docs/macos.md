@@ -35,10 +35,13 @@ Brancher le clavier avec son câble, interrupteur `WIN/IOS` sur `WIN`, puis :
 
 Le 30 décembre 2026, ces trois commandes ont lu un vrai clavier sur un Mac M5 Pro, après
 l’autorisation décrite plus bas : `static` à 100 %, touches d’usine, aucune macro, comme
-sous Linux. L’application a
-affiché le même éclairage. Le 31 décembre, `effect`, `brightness` et `restore` ont changé puis
-remis l’éclairage. **Rien n’a encore été envoyé au clavier depuis l’application, et ni les
-touches, ni les macros, ni les couleurs par touche depuis macOS.**
+sous Linux. L’application a affiché le même éclairage.
+
+Le 31 décembre, `effect`, `brightness` et `restore` ont changé puis remis l’éclairage. Le
+même jour, l’application a changé l’effet et la luminosité, les a annulés, a envoyé une
+macro sur F9 et remis les touches d’usine, puis a envoyé un dessin par touche et remis
+l’éclairage précédent. Des lectures séparées ont retrouvé l’éclairage de départ et les
+touches d’usine. `keys apply` et `keys reset` n’ont pas été essayés sur macOS.
 
 Pour changer l’éclairage, fermer d’abord l’application et tout autre logiciel du clavier.
 Lancer les commandes une par une et **s’arrêter à la première erreur** :
