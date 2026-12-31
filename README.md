@@ -1,10 +1,10 @@
-# KEYZ Elite 400 for Linux and Windows
+# KEYZ Elite 400 for Linux, Windows and macOS
 
 [Français](README.fr.md)
 
 An unofficial configurator for the **wired** The G-Lab KEYZ Elite 400, for Linux.
-An experimental [Windows version](#install-on-windows-11-experimental) covers lighting,
-local profiles, keys and macros.
+Experimental versions for [Windows](#install-on-windows-11-experimental) and
+[macOS](#install-on-macos-experimental) cover lighting, local profiles, keys and macros.
 
 On Linux, it includes a desktop application and a CLI for reading the keyboard's RGB
 profile, changing supported lighting settings, and previewing an effect.
@@ -28,7 +28,7 @@ Then run these commands from the download directory:
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.12.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.13.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -39,14 +39,14 @@ The development AppDir is not a finished or portable AppImage.
 
 ## Install on Windows 11 (experimental)
 
-Download `keyz-elite-400_0.12.0_setup.exe` from the same
+Download `keyz-elite-400_0.13.0_setup.exe` from the same
 [GitHub release](https://github.com/medzoner-org/keyz-elite/releases) and open it. It
 installs KEYZ for your account, without administrator rights. The file is not signed, so
 Windows may show a SmartScreen warning. To check your download, compare the result of
 this PowerShell command with the `.sha256` file:
 
 ```powershell
-Get-FileHash keyz-elite-400_0.12.0_setup.exe
+Get-FileHash keyz-elite-400_0.13.0_setup.exe
 ```
 
 Plug the keyboard in with its cable and close the manufacturer's software. The app changes
@@ -56,6 +56,34 @@ keyboard, on Windows 11 in a virtual machine.
 
 Uninstall it from the Windows settings. Lighting backups, profiles and macros stay in
 `%LOCALAPPDATA%\keyz-elite-400`.
+
+## Install on macOS (experimental)
+
+This version needs a Mac with Apple silicon and macOS 13 or later. Download
+`keyz-elite-400_0.13.0_macos_arm64.zip` from the same
+[GitHub release](https://github.com/medzoner-org/keyz-elite/releases), unpack it and move
+**KEYZ Elite 400** to **Applications**. To check your download, run this command next to the
+zip and its `.sha256` file:
+
+```sh
+shasum -a 256 -c keyz-elite-400_0.13.0_macos_arm64.zip.sha256
+```
+
+The app is not signed with an Apple developer account, so macOS refuses the first opening:
+go to **System Settings > Privacy & Security** and choose **Open Anyway**. Plug the keyboard
+in with its cable, read its lighting, then allow KEYZ in **Privacy & Security > Input
+Monitoring** and open it again. KEYZ does not record what you type.
+
+After an update, the old permission no longer works, even if it still looks active. Close
+KEYZ, clear it with this command, then allow KEYZ again:
+
+```sh
+tccutil reset ListenEvent io.github.medzoner-org.keyz-elite
+```
+
+The app has the same features and limits as the Windows one. It was tried with one keyboard,
+on an M5 Pro Mac. To uninstall it, move it to the Bin; lighting backups, profiles and macros
+stay in `~/Library/Application Support/keyz-elite-400`.
 
 ## Build from source
 
@@ -85,7 +113,8 @@ people; scripts should use the existing JSON output where available.
 GitHub Actions runs Linux checks, browser tests, and package builds in
 parallel. A version tag adds two independent tests on clean Ubuntu
 containers: a fresh installation and an upgrade from a previous release. The Windows
-installer is installed, updated and removed on a Windows machine without a keyboard.
+installer is installed, updated and removed on a Windows machine without a keyboard. The
+macOS app is unpacked, opened and closed on a Mac, also without a keyboard.
 Only after all checks pass does CI upload a draft GitHub release, verify
 its downloads against the tested files, and publish it. `vX.Y.Z-rc.N` tags
 produce prereleases; `vX.Y.Z` tags produce stable releases. Nothing is
@@ -281,7 +310,7 @@ they do not read keystrokes, inject input, or modify the system.
 See the [roadmap](ROADMAP.md), [protocol notes](docs/protocol/README.md),
 [development AppImage instructions](docs/appimage.md)
 [Windows trial instructions](docs/windows.md)
-and [macOS trial instructions](docs/macos.md) (experimental). These detailed
+and [macOS trial instructions](docs/macos.md). These detailed
 references are currently in French.
 
 ## License

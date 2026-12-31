@@ -1,10 +1,11 @@
-# KEYZ Elite 400 sous Linux et Windows
+# KEYZ Elite 400 sous Linux, Windows et macOS
 
 [English](README.md)
 
 Configurateur non officiel pour le clavier The G-Lab KEYZ Elite 400 **filaire**, sous
-Linux. Une [version Windows](#installer-sous-windows-11-expérimental) expérimentale
-couvre l’éclairage, les profils locaux, les touches et les macros.
+Linux. Des versions expérimentales pour [Windows](#installer-sous-windows-11-expérimental)
+et [macOS](#installer-sous-macos-expérimental) couvrent l’éclairage, les profils locaux, les
+touches et les macros.
 
 Sous Linux, il comprend une application de bureau et une CLI pour lire l’éclairage
 du clavier, le modifier et prévisualiser un effet. Le projet est indépendant de
@@ -31,7 +32,7 @@ lancer dans le dossier de téléchargement :
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./keyz-elite-400_0.12.0_amd64.deb
+sudo apt install ./keyz-elite-400_0.13.0_amd64.deb
 KEYZ_HID_MODE=off keyz diagnose
 KEYZ_HID_MODE=off keyz-desktop
 ```
@@ -42,14 +43,14 @@ Le paquet n’active ni service ni règle udev et ne donne aucun accès au clavi
 
 ## Installer sous Windows 11 (expérimental)
 
-Télécharger `keyz-elite-400_0.12.0_setup.exe` depuis la même
+Télécharger `keyz-elite-400_0.13.0_setup.exe` depuis la même
 [version GitHub](https://github.com/medzoner-org/keyz-elite/releases), puis l’ouvrir. Il
 installe KEYZ pour votre compte, sans droits administrateur. Le fichier n’est pas signé :
 Windows peut afficher un avertissement SmartScreen. Pour vérifier le téléchargement,
 comparer le résultat de cette commande PowerShell avec le fichier `.sha256` :
 
 ```powershell
-Get-FileHash keyz-elite-400_0.12.0_setup.exe
+Get-FileHash keyz-elite-400_0.13.0_setup.exe
 ```
 
 Brancher le clavier avec son câble et fermer le logiciel du fabricant. L’application change
@@ -60,6 +61,37 @@ virtuelle.
 
 La désinstaller depuis les paramètres de Windows. Les sauvegardes d’éclairage, les
 profils et les macros restent dans `%LOCALAPPDATA%\keyz-elite-400`.
+
+## Installer sous macOS (expérimental)
+
+Il faut un Mac Apple Silicon et macOS 13 ou plus récent. Télécharger
+`keyz-elite-400_0.13.0_macos_arm64.zip` depuis la même
+[version GitHub](https://github.com/medzoner-org/keyz-elite/releases), le décompresser et
+déplacer **KEYZ Elite 400** dans **Applications**. Pour vérifier le téléchargement, lancer
+cette commande à côté du zip et de son fichier `.sha256` :
+
+```sh
+shasum -a 256 -c keyz-elite-400_0.13.0_macos_arm64.zip.sha256
+```
+
+L’application n’est pas signée par un compte développeur Apple : macOS refuse la première
+ouverture. Aller dans **Réglages Système → Confidentialité et sécurité** et choisir **Ouvrir
+quand même**. Brancher le clavier avec son câble, lire l’éclairage, puis autoriser KEYZ dans
+**Confidentialité et sécurité → Surveillance de l’entrée** et le rouvrir. KEYZ n’enregistre
+pas les frappes.
+
+Après une mise à jour, l’ancienne autorisation ne vaut plus, même si elle semble encore
+active. Fermer KEYZ, l’effacer avec cette commande, puis autoriser KEYZ de nouveau :
+
+```sh
+tccutil reset ListenEvent io.github.medzoner-org.keyz-elite
+```
+
+L’application a les mêmes fonctions et les mêmes limites que sous Windows. Elle a été essayée
+avec un seul clavier, sur un Mac M5 Pro. Pour la désinstaller, la mettre à la corbeille ; les
+sauvegardes d’éclairage, les profils et les macros restent dans
+`~/Library/Application Support/keyz-elite-400`. Le [guide macOS](docs/macos.md) décrit aussi
+la ligne de commande.
 
 ## Brancher le clavier
 
@@ -276,13 +308,12 @@ Les tests du navigateur simulent l’application et ne touchent jamais à l’US
 cli` compile la CLI sans Node ni GTK. `make deb VERSION=0.3.0~dev1` construit un
 paquet local. L’[assemblage AppImage](docs/appimage.md) reste expérimental.
 La version Windows s’[essaie dans une machine virtuelle](docs/windows.md).
-Une [version macOS](docs/macos.md) expérimentale n’est pas encore publiée.
 
 ### Publication
 
 Un tag `vX.Y.Z` publie une version stable, `vX.Y.Z-rc.N` une préversion. La CI teste
 d’abord une installation neuve et une mise à niveau dans des conteneurs Ubuntu
-propres, sans clavier, puis l’installateur sous Windows. Ne jamais déplacer ni
+propres, sans clavier, puis l’installateur sous Windows et l’application sous macOS. Ne jamais déplacer ni
 supprimer un tag publié. Si l’envoi des fichiers est interrompu, choisir **Re-run failed
 jobs** et non **Re-run all jobs**, qui fabriquerait des fichiers différents.
 

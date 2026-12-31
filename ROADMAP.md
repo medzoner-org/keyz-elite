@@ -1,6 +1,6 @@
 # KEYZ Elite 400 — feuille de route
 
-État au 31 décembre 2026, avec la `v0.12.0`. Les essais matériels cités portent
+État au 31 décembre 2026, avec la `v0.13.0`. Les essais matériels cités portent
 sur **un seul clavier filaire**.
 
 ## Livré
@@ -17,6 +17,7 @@ sur **un seul clavier filaire**.
 | `0.10.0` | Application de bureau en français et en anglais, icône du lanceur et de la fenêtre. |
 | `0.11.0` | Première version Windows, expérimentale : effets, luminosité, installateur. `keyz restore` annule ensemble un effet et une luminosité. |
 | `0.12.0` | **Rupture :** `KEYZ_DESKTOP_APPLY` remplacée par une autorisation dans l’application. Sous Windows : profils locaux, touches, macros et couleurs par touche. |
+| `0.13.0` | Première version macOS, expérimentale, pour les Mac Apple Silicon : éclairage, couleurs par touche, touches, macros et profils locaux. |
 
 Détail dans les
 [notes de version](https://github.com/medzoner-org/keyz-elite/releases).
@@ -33,7 +34,7 @@ figurent pas.
 | Anti-rebond | Réglage enregistré, effet non établi | Le mesurer, ou retirer la commande. |
 | Récupération | Testée sur clavier simulé, restauration simple validée sur le clavier | Vérifier sur le clavier la procédure complète décrite dans la documentation. |
 | Windows | Éclairage, touches, macros et profils essayés sous Windows 11, publiés à titre expérimental | Ligne de commande (`make cli-windows`) : lecture, sauvegarde, luminosité, effet et retour exact au réglage de départ, dans une machine virtuelle avec le vrai clavier. Application (`make desktop-windows`) : effet, luminosité, annulation et « garder ce réglage » confirmés sur le clavier. Icône et installateur contrôlés en CI et essayés à la main (`make installer-windows`). Profils locaux : export, import, annulation et suppression essayés à la main, sans clavier. Une touche changée, une macro et le retour aux touches d’usine confirmés sur le clavier depuis l’application, après autorisation ; `keyz keys apply` et `reset` testés avec un clavier simulé seulement. Envoi d’un dessin par touche et retour à l’éclairage précédent confirmés sur le clavier depuis l’application. |
-| macOS | [Expérimental, non publié](docs/macos.md) : lecture, effet, luminosité, macro, touches d’usine, dessin par touche et retour à l’éclairage précédent confirmés sur le clavier | Publier l’application. `keyz keys apply` et `reset` non essayés sur macOS. Ne bloque pas la `1.0`. |
+| macOS | [Publié à titre expérimental](docs/macos.md) : lecture, effet, luminosité, macro, touches d’usine, dessin par touche et retour à l’éclairage précédent confirmés sur le clavier | `keyz keys apply` et `reset` non essayés sur macOS. Ne bloque pas la `1.0`. |
 
 La `1.0.0` demande que les parcours publics soient documentés et validés sur le
 clavier, procédure de récupération comprise.
